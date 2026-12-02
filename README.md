@@ -36,7 +36,11 @@ Quy trình gồm ba bước:
   - dashboard 8.000 ảnh.
 
   Ứng dụng đóng gói được thành `.exe` chạy không cần cài Python.
-- **347 bài kiểm thử** pytest.
+- **Cải tiến Phase 7 (tùy chọn, mặc định tắt):**
+  - C1: nén không mất dữ liệu trước khi mã hóa (`zlib`, `lzma`, `png`), giải nén tự nhận biết;
+  - C2: LSB matching ±1 / OPAP thay cho LSB replacement, kèm kiểm định χ²;
+  - có trong cả CLI và ứng dụng desktop. Xem [`Plans/05_IMPROVEMENTS/`](Plans/05_IMPROVEMENTS/README.md).
+- **712 bài kiểm thử** pytest (710 bài nhanh + 2 bài `slow` cần bộ dữ liệu).
 
 ---
 
@@ -55,10 +59,10 @@ Project/                         ← gốc repository git
 │       └── Slide/               ← slide thuyết trình (.pptx)
 └── SOURCES/                     ← toàn bộ mã nguồn Python (xem SOURCES/README.md)
     ├── app.py                   ← ứng dụng desktop Tkinter
-    ├── configs/default.yaml     ← nguồn tham số duy nhất
-    ├── src/                     ← crypto/, stego/, metrics/, pipeline.py, ui/
-    ├── scripts/                 ← run_single.py, run_benchmark.py
-    ├── tests/                   ← 347 bài kiểm thử
+    ├── configs/                 ← default.yaml (tham số phục dựng), improvements.yaml (Phase 7)
+    ├── src/                     ← crypto/, stego/, metrics/, pipeline.py, ui/, improvements/
+    ├── scripts/                 ← run_single.py, run_benchmark.py, run_improvements_*.py, make_manifest.py
+    ├── tests/                   ← 712 bài kiểm thử
     ├── notebooks/               ← visualize_results.ipynb
     ├── packaging/               ← ct204_app.spec (PyInstaller)
     ├── data/                    ← sample/ (ảnh mẫu), linnaeus5/ (tự tải, không commit)
@@ -125,6 +129,18 @@ Thư mục này đã được `.gitignore` bỏ qua. Lệnh tái hiện Bảng 2
 
 Kết quả được ghi vào `results/benchmark_results.csv` (từng ảnh) và `results/benchmark_summary_table2.csv` (trung bình). Các tùy chọn khác như `--limit`, `--vary-key-per-image`, `--out-dir` và `--quiet` được liệt kê trong [SOURCES/README.md](SOURCES/README.md).
 
+Benchmark các cải tiến Phase 7 (thuật toán × codec × kiểu nhúng) ghi vào `results/improvements/`:
+
+```powershell
+.\.venv\Scripts\python.exe -m scripts.run_improvements_benchmark --secret-size 156 156 --cache-chaotic-mask
+```
+
+Bản một cặp ảnh:
+
+```powershell
+.\.venv\Scripts\python.exe -m scripts.run_improvements_single
+```
+
 ---
 
 ## Kết quả chính (8.000 ảnh, 1-LSB)
@@ -167,6 +183,14 @@ Ghi chú:
 - **Passphrase**: khóa sinh từ SHA-256 của mật khẩu.
 
 Ảnh stego chỉ lưu dạng PNG, vì JPEG phá hủy các bit LSB.
+
+Cải tiến Phase 7 trong ứng dụng:
+- Tab 1 bật được nén trước mã hóa (chọn codec) và LSB matching ±1;
+- Tab 2 tự nhận biết ảnh có nén (dòng *Phát hiện nén*), không cần tích gì;
+- Tab 3 so sánh 3 thuật toán theo cùng cấu hình cải tiến;
+- Tab 4 đọc CSV cải tiến và lọc theo codec / kiểu nhúng.
+
+Mặc định mọi cải tiến đều tắt, nên ứng dụng cho kết quả giống hệt bài báo.
 
 Đóng gói thành thư mục độc lập `dist/CT204_CryptoStego/`:
 

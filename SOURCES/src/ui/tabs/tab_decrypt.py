@@ -131,6 +131,9 @@ class DecryptTab(TwoPaneTab):
         details = ttk.Frame(self.right, style="Card.TFrame", padding=10)
         details.pack(fill="x")
         ttk.Label(details, text="Chi tiết kỹ thuật", style="CardTitle.TLabel").pack(anchor="w")
+        # Compression is detected automatically from the plaintext length (no option here).
+        self.compress_label = ttk.Label(details, text="Phát hiện nén: —", style="Mono.TLabel")
+        self.compress_label.pack(anchor="w", pady=(4, 0))
         self.details_label = ttk.Label(details, text="—", style="Mono.TLabel", justify="left",
                                        wraplength=800)
         self.details_label.pack(anchor="w", pady=(4, 0))
@@ -167,6 +170,7 @@ class DecryptTab(TwoPaneTab):
         self._refresh_stego()
         self.banner.set("Đã nạp ảnh Stego — bấm “🔓 Trích xuất & Giải mã”.", "info")
         self.details_label.configure(text="—")
+        self.compress_label.configure(text="Phát hiện nén: —", style="Mono.TLabel")
         self._update_buttons()
 
     def receive_from_encrypt(self, res: EncryptWorkflowResult, *, key_mode: str,
@@ -363,6 +367,7 @@ class DecryptTab(TwoPaneTab):
         self._refresh_stego()
         self.banner.set("Đã khôi phục ảnh Stego gốc ban đầu (trạng thái sạch).", "info")
         self.details_label.configure(text="—")
+        self.compress_label.configure(text="Phát hiện nén: —", style="Mono.TLabel")
         self._update_buttons()
         self.app.set_status("Đã khôi phục ảnh Stego gốc.", tone="info")
 
@@ -386,7 +391,11 @@ class DecryptTab(TwoPaneTab):
             self.card_recovered.set_image(image, "Giải mã CBC thô — sai khóa ⇒ nhiễu tuyết", tone="bad")
         else:
             self.card_recovered.set_title("Ảnh Secret khôi phục")
-            self.card_recovered.set_image(None, "Không trích xuất được payload", tone="bad")
+            empty = {
+                "decompress": "Giải nén thất bại — không có bản xem trước",
+                "decrypt": "Bản rõ ngắn hơn H×W — không có bản xem trước",
+            }.get(res.stage, "Không trích xuất được payload")
+            self.card_recovered.set_image(None, empty, tone="bad")
 
         prefix = f"{res.key_description}\n" if res.key_description else ""
         if res.success and res.is_exact:
@@ -399,7 +408,8 @@ class DecryptTab(TwoPaneTab):
             tone = "ok"
         else:
             reason = {"header": "Header bị hỏng", "extract": "Không trích xuất được payload",
-                      "decrypt": "Giải mã thất bại", "ok": "Ảnh khôi phục sai lệch"}[res.stage]
+                      "decrypt": "Giải mã thất bại", "decompress": "Giải nén thất bại",
+                      "ok": "Ảnh khôi phục sai lệch"}.get(res.stage, "Thất bại")
             text = f"❌ {reason}: {res.message}"
             tone = "bad"
         self.banner.set(prefix + text, tone)
@@ -410,6 +420,8 @@ class DecryptTab(TwoPaneTab):
                          f"{res.ciphertext_len:,} byte bản mã ở {res.num_lsb}-LSB")
         if res.dec_time_s is not None:
             lines.append(f"Thời gian giải mã: {res.dec_time_s * 1e6:,.1f} µs")
+        if res.was_compressed and "decompress_time_s" in res.extra:
+            lines.append(f"Thời gian giải nén: {res.extra['decompress_time_s'] * 1e6:,.1f} µs")
         if res.recovery_mse is not None:
             lines.append(f"So với ảnh gốc: MSE = {fmt_num(res.recovery_mse, 6)}, "
                          f"PSNR = {fmt_num(res.recovery_psnr, 3)} dB, BER = {res.bit_error_rate:.4%}")
@@ -419,6 +431,9 @@ class DecryptTab(TwoPaneTab):
         if self.tamper_note:
             lines.append(f"Ảnh đang bị tấn công: {self.tamper_note}")
         self.details_label.configure(text="\n".join(lines))
+        bad = res.stage == "decompress"
+        self.compress_label.configure(text=res.compression_text,
+                                      style="Bad.TLabel" if bad else "Mono.TLabel")
         self.app.set_status(text.splitlines()[0][:160], tone=tone)
 
     def save_recovered(self) -> None:

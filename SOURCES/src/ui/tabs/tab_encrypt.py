@@ -13,11 +13,17 @@ from src.pipeline import read_gray, read_rgb, save_stego_png
 from src.ui import plots
 from src.ui.controller import (
     CIPHER_LABELS,
+    CODEC_ORDER,
     KEY_MODE_LABELS,
+    STEGO_MODE_LABELS,
+    STEGO_MODE_MATCHING,
+    STEGO_MODE_ORDER,
+    STEGO_MODE_REPLACEMENT,
     TABLE2_SECRET_SIZE,
     EncryptWorkflowResult,
     fmt_num,
     fmt_time_us,
+    improvement_defaults,
     load_sample_cover,
     load_sample_secret,
     run_encrypt_workflow,
@@ -103,7 +109,9 @@ class EncryptTab(TwoPaneTab):
         ttk.Checkbutton(box, text="Pre-cache mặt nạ Chaotic (BM-10)",
                         variable=self.cache_var).pack(anchor="w", pady=(8, 0))
 
-        box = self.section("4. Hành động")
+        self._build_improvement_controls()
+
+        box = self.section("5. Hành động")
         self.run_btn = ttk.Button(box, text="▶ Mã hóa & Giấu tin", style="Primary.TButton",
                                   command=self.run)
         self.run_btn.pack(fill="x")
@@ -113,6 +121,51 @@ class EncryptTab(TwoPaneTab):
         self.send_btn = ttk.Button(box, text="➡ Chuyển sang Tab Giải mã", command=self.send_to_decrypt,
                                    state="disabled")
         self.send_btn.pack(fill="x", pady=(6, 0))
+
+    def _build_improvement_controls(self) -> None:
+        """Phase 7 options (C1 compression, C2 embedding), compact for 1366×768."""
+        defaults = improvement_defaults()
+        box = self.section("4. Cải tiến (tùy chọn — mặc định = bài báo)")
+        row = ttk.Frame(box, style="Plain.TFrame")
+        row.pack(fill="x")
+        self.compress_var = tk.BooleanVar(value=defaults["enabled"])
+        ttk.Checkbutton(row, text="Nén lossless trước mã hóa", variable=self.compress_var,
+                        command=self._compression_changed).pack(side="left")
+        self.codec_var = tk.StringVar(value=defaults["codec"])
+        self.codec_combo = ttk.Combobox(row, textvariable=self.codec_var, state="readonly",
+                                        width=6, values=list(CODEC_ORDER))
+        self.codec_combo.pack(side="right")
+        self._mode_by_label = {STEGO_MODE_LABELS[m]: m for m in STEGO_MODE_ORDER}
+        row = ttk.Frame(box, style="Plain.TFrame")
+        row.pack(fill="x", pady=(6, 0))
+        ttk.Label(row, text="Nhúng:").pack(side="left")
+        self.stego_mode_var = tk.StringVar(value=STEGO_MODE_LABELS[defaults["stego_mode"]])
+        self.stego_mode_combo = ttk.Combobox(row, textvariable=self.stego_mode_var, state="readonly",
+                                             values=list(self._mode_by_label))
+        self.stego_mode_combo.pack(side="left", fill="x", expand=True, padx=(6, 0))
+        # packed only once a result exists, to keep the column short on 1366×768 / High-DPI
+        self.improve_info = ttk.Label(box, text="", style="Muted.TLabel", wraplength=290,
+                                      justify="left")
+        self._compression_changed()
+
+    def _compression_changed(self) -> None:
+        self.codec_combo.configure(state="readonly" if self.compress_var.get() else "disabled")
+
+    @property
+    def compression(self) -> str | None:
+        return str(self.codec_var.get()) if self.compress_var.get() else None
+
+    @property
+    def stego_mode(self) -> str:
+        return self._mode_by_label.get(self.stego_mode_var.get(), STEGO_MODE_REPLACEMENT)
+
+    def set_improvements(self, compression: str | None, stego_mode: str) -> None:
+        """Programmatic setter (tests / scripted demos)."""
+        self.compress_var.set(compression is not None)
+        if compression is not None:
+            self.codec_var.set(compression)
+        self.stego_mode_var.set(STEGO_MODE_LABELS[stego_mode])
+        self._compression_changed()
 
     def _size_mode_changed(self) -> None:
         state = "normal" if self.size_var.get() == SIZE_CUSTOM else "disabled"
@@ -229,6 +282,7 @@ class EncryptTab(TwoPaneTab):
             cipher_name=self.key_selector.cipher_name, key_mode=self.key_selector.key_mode,
             passphrase=self.key_selector.passphrase, cache_chaotic_mask=bool(self.cache_var.get()),
             normalize=bool(self.normalize_var.get()), secret_size=self.selected_secret_size(),
+            compression=self.compression, stego_mode=self.stego_mode,
         )
 
     def run(self) -> None:
@@ -264,20 +318,40 @@ class EncryptTab(TwoPaneTab):
         self.card_cover.set_image(res.cover_used_rgb, cover_caption, tone="bad" if res.was_scaled_up else None)
         sh, sw = res.secret_gray.shape
         self.card_secret.set_image(res.secret_gray, f"{sh}×{sw}")
+        vh, vw = res.encrypted_view.shape[:2]
         self.card_cipher.set_image(res.encrypted_view,
-                                   f"{res.ciphertext_len:,} byte (hiển thị {sh * sw:,} — BM-05)")
+                                   f"{res.ciphertext_len:,} byte (hiển thị {vh * vw:,} — BM-05)")
         self._refresh_stego_card()
 
         exact = res.is_exact
-        self.kpis.set_items([
-            ("Số bit LSB", f"k = {res.num_lsb}", "info"),
-            ("Kích thước bản mã", f"{res.ciphertext_len:,} bytes", "neutral"),
+        if res.compressed:
+            size_value = f"{res.raw_len:,} → {res.ciphertext_len:,} B (×{res.compress_ratio:.2f})"
+        else:
+            size_value = f"{res.ciphertext_len:,} bytes"
+        items = [
+            ("Số bit LSB", f"k = {res.num_lsb}" + (" · phóng ảnh" if res.was_scaled_up else ""),
+             "bad" if res.was_scaled_up else "info"),
+            ("Bản rõ → bản mã" if res.compressed else "Kích thước bản mã", size_value,
+             "info" if res.compressed else "neutral"),
             ("MSE", fmt_num(m["mse"]), "neutral"),
             ("PSNR (dB)", fmt_num(m["psnr"], 3), "neutral"),
             ("SSIM", fmt_num(m["ssim"], 5), "neutral"),
             ("EncTime", fmt_time_us(res.enc_time_s), "neutral"),
-            ("Kiểm chứng vòng kín", "MSE = 0 ✅" if exact else "MSE ≠ 0 ❌", "ok" if exact else "bad"),
-        ])
+        ]
+        if res.is_improved:
+            items += [
+                ("Change rate", f"{res.change_rate:.2%}", "neutral"),
+                ("χ² p (PoV)", fmt_num(res.chi2_p, 3), "bad" if res.chi2_flagged else "ok"),
+            ]
+        items.append(("Kiểm chứng vòng kín", "MSE = 0 ✅" if exact else "MSE ≠ 0 ❌",
+                      "ok" if exact else "bad"))
+        self.kpis.set_items(items)
+        flagged = " (bị phát hiện)" if res.chi2_flagged else ""
+        if not self.improve_info.winfo_manager():
+            self.improve_info.pack(anchor="w", pady=(4, 0))
+        self.improve_info.configure(text=(
+            f"{res.summary_text}\n{res.stego_mode} · change rate {res.change_rate:.2%} · "
+            f"χ² p = {fmt_num(res.chi2_p, 3)}{flagged}"))
         self.table.set_rows([
             ("Bản mã (Secret vs Encrypted)", fmt_num(m["npcr_enc"]), fmt_num(m["uaci_enc"]),
              fmt_num(m["corr_enc"], 5), fmt_num(m["entropy_enc"])),
@@ -285,9 +359,11 @@ class EncryptTab(TwoPaneTab):
              fmt_num(m["corr_stego"], 5), fmt_num(m["entropy_stego"])),
         ])
         self.hist_card.draw(lambda fig: plots.draw_triple_histograms(
-            fig, res.cover_used_rgb, res.encrypted_view, res.stego_rgb))
+            fig, res.cover_used_rgb, res.ciphertext_1d, res.stego_rgb))
+        extra = f" [{res.codec or 'không nén'} · {res.stego_mode}]" if res.is_improved else ""
         self.app.set_status(
-            f"Hoàn tất {res.cipher_label} ({KEY_MODE_LABELS[res.key_mode]}): k = {res.num_lsb}, "
+            f"Hoàn tất {res.cipher_label}{extra} ({KEY_MODE_LABELS[res.key_mode]}): "
+            f"k = {res.num_lsb}, "
             f"PSNR = {fmt_num(m['psnr'], 3)} dB, khôi phục {'MSE = 0 ✅' if exact else 'LỖI ❌'}",
             tone="ok" if exact else "bad")
 
@@ -301,14 +377,15 @@ class EncryptTab(TwoPaneTab):
             self.card_stego.set_image(res.diff_heatmap,
                                       f"|Cover − Stego| × {res.diff_gain:g} — {changed:,} kênh đổi")
         else:
-            self.card_stego.set_image(res.stego_rgb, f"{h}×{w} — {res.num_lsb}-LSB")
+            mode = " · matching" if res.stego_mode == STEGO_MODE_MATCHING else ""
+            self.card_stego.set_image(res.stego_rgb, f"{h}×{w} — {res.num_lsb}-LSB{mode}")
 
     def save_stego(self) -> None:
         if self.result is None:
             return
         path = filedialog.asksaveasfilename(
             parent=self, title="Lưu ảnh Stego (PNG lossless)", defaultextension=".png",
-            filetypes=PNG_FILETYPES, initialfile=f"{self.result.cipher_name}_stego.png",
+            filetypes=PNG_FILETYPES, initialfile=self.default_stego_filename(),
             initialdir=existing_dir(get_default_export_dir()))
         if not path:
             return
@@ -318,6 +395,14 @@ class EncryptTab(TwoPaneTab):
             self.app.show_error("Không lưu được ảnh", str(exc))
             return
         self.app.set_status(f"Đã lưu ảnh Stego lossless: {saved}", tone="ok")
+
+    def default_stego_filename(self) -> str:
+        res = self.result
+        if res is None:
+            return "stego.png"
+        if not res.is_improved:
+            return f"{res.cipher_name}_stego.png"
+        return f"{res.cipher_name}_{res.codec or 'none'}_{res.stego_mode}_stego.png"
 
     def send_to_decrypt(self) -> None:
         if self.result is None:

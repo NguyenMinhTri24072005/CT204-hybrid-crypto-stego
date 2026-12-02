@@ -21,6 +21,7 @@ if TYPE_CHECKING:
     from src.ui.app_window import CT204App
 
 ALL = "Tất cả"
+NO_VARIANT = "— (CSV gốc)"
 CHART_PAPER = "Đối chiếu Bài báo vs Thực nghiệm (PSNR, NPCR, UACI, EncTime log)"
 CHART_CLASSES = "Phân bố PSNR / SSIM / Entropy Stego theo 5 lớp ảnh"
 CHART_TIME = "Phân bố thời gian mã hóa EncTime (µs) của 3 thuật toán"
@@ -42,6 +43,9 @@ class BenchmarkTab(ttk.Frame):
         self.source_label = ttk.Label(bar, text="Chưa nạp dữ liệu benchmark.", style="Muted.TLabel")
         self.source_label.pack(side="left")
         ttk.Button(bar, text="📂 Nạp file CSV khác...", command=self.choose_csv).pack(side="right")
+        self.improvements_btn = ttk.Button(bar, text="🧪 Nạp CSV cải tiến (results/improvements/)",
+                                           command=self.load_improvements)
+        self.improvements_btn.pack(side="right", padx=(0, 8))
         self.reload_btn = ttk.Button(bar, text="🔄 Nạp lại results/", command=self.load_default)
         self.reload_btn.pack(side="right", padx=(0, 8))
 
@@ -88,10 +92,26 @@ class BenchmarkTab(ttk.Frame):
         self.chart_combo = ttk.Combobox(filters, textvariable=self.chart_var, state="readonly",
                                         width=58, values=[CHART_PAPER, CHART_CLASSES, CHART_TIME])
         self.chart_combo.grid(row=0, column=5, padx=(6, 0))
+        # Phase 7 CSVs hold one row per (cipher, codec, stego_mode): pick ONE variant (R-UI-7).
+        ttk.Label(filters, text="Codec (C1):").grid(row=1, column=0, sticky="w", pady=(6, 0))
+        self.codec_var = tk.StringVar(value=NO_VARIANT)
+        self.codec_combo = ttk.Combobox(filters, textvariable=self.codec_var, state="disabled",
+                                        width=10, values=[NO_VARIANT])
+        self.codec_combo.grid(row=1, column=1, padx=(6, 16), pady=(6, 0))
+        ttk.Label(filters, text="Kiểu nhúng (C2):").grid(row=1, column=2, sticky="w", pady=(6, 0))
+        self.mode_var = tk.StringVar(value=NO_VARIANT)
+        self.mode_combo = ttk.Combobox(filters, textvariable=self.mode_var, state="disabled",
+                                       width=12, values=[NO_VARIANT])
+        self.mode_combo.grid(row=1, column=3, padx=(6, 16), pady=(6, 0))
+        self.variant_info = ttk.Label(filters, text="Bộ lọc codec / kiểu nhúng chỉ dùng cho CSV cải tiến.",
+                                      style="Muted.TLabel")
+        self.variant_info.grid(row=1, column=4, columnspan=2, sticky="w", pady=(6, 0))
         self.filter_info = ttk.Label(filters, text="", style="Muted.TLabel")
-        self.filter_info.grid(row=1, column=0, columnspan=6, sticky="w", pady=(6, 0))
+        self.filter_info.grid(row=2, column=0, columnspan=6, sticky="w", pady=(6, 0))
         for combo in (self.split_combo, self.class_combo, self.chart_combo):
             combo.bind("<<ComboboxSelected>>", lambda _e: self.refresh())
+        for combo in (self.codec_combo, self.mode_combo):
+            combo.bind("<<ComboboxSelected>>", lambda _e: self._variant_changed())
 
         self.chart = MatplotlibCard(body, figsize=(11.5, 3.9), toolbar=True)
         self.chart.pack(fill="x")
@@ -105,9 +125,12 @@ class BenchmarkTab(ttk.Frame):
     def load_default(self) -> None:
         self._load(results_dir=Path(self.cfg["paths"]["results_dir"]))
 
+    def load_improvements(self) -> None:
+        self._load(results_dir=Path(self.cfg["paths"]["results_dir"]), improvements=True)
+
     def choose_csv(self) -> None:
         path = filedialog.askopenfilename(
-            parent=self, title="Chọn benchmark_summary_table2.csv (file chi tiết cùng thư mục sẽ tự nạp)",
+            parent=self, title="Chọn file *_summary_table2.csv (file chi tiết cùng thư mục sẽ tự nạp)",
             initialdir=existing_dir(self.cfg["paths"]["results_dir"]),
             filetypes=[("CSV", "*.csv")])
         if path:
@@ -133,9 +156,20 @@ class BenchmarkTab(ttk.Frame):
         self._loaded_once = True
         self.reload_btn.configure(state="normal")
         self.bundle = bundle
-        ov = bundle.overview()
         details = "" if bundle.details_path is None else f" + {bundle.details_path.name}"
         self.source_label.configure(text=f"Nguồn: {bundle.summary_path}{details}")
+        has_details = bundle.details is not None
+        for combo in (self.split_combo, self.class_combo):
+            combo.configure(state="readonly" if has_details else "disabled")
+        self._sync_variant_filters()
+        ov = self._update_kpis()
+        self.refresh()
+        kind = "cải tiến" if bundle.is_improvement else "gốc"
+        self.app.set_status(f"Đã nạp benchmark {kind}: {ov['n_runs']:,} lượt trên "
+                            f"{ov['n_images']:,} ảnh.", tone="ok")
+
+    def _update_kpis(self) -> dict:
+        ov = self.bundle.overview()
         exact = ov["exact_rate"]
         self.kpis.set_items([
             ("Tổng số ảnh", f"{ov['n_images']:,}", "info"),
@@ -144,12 +178,38 @@ class BenchmarkTab(ttk.Frame):
              "ok" if exact == 1.0 else "bad"),
             ("Cấu hình", ov["config"], "neutral"),
         ])
-        has_details = bundle.details is not None
-        for combo in (self.split_combo, self.class_combo):
-            combo.configure(state="readonly" if has_details else "disabled")
+        return ov
+
+    def _sync_variant_filters(self) -> None:
+        """Enable the codec / stego_mode filters only for an improvement CSV."""
+        bundle = self.bundle
+        if bundle is None or not bundle.is_improvement:
+            for combo, var in ((self.codec_combo, self.codec_var), (self.mode_combo, self.mode_var)):
+                combo.configure(values=[NO_VARIANT], state="disabled")
+                var.set(NO_VARIANT)
+            self.variant_info.configure(text="CSV gốc (Bảng 2) — bộ lọc codec / kiểu nhúng bị tắt.")
+            return
+        codec, mode = bundle.variant
+        self.codec_combo.configure(values=bundle.codecs, state="readonly")
+        self.mode_combo.configure(values=bundle.stego_modes, state="readonly")
+        self.codec_var.set(codec)
+        self.mode_var.set(mode)
+        self.variant_info.configure(
+            text=f"{len(bundle.variants)} cấu hình trong CSV — bảng & biểu đồ chỉ tính 1 cấu hình.")
+
+    def _variant_changed(self) -> None:
+        bundle = self.bundle
+        if bundle is None or not bundle.is_improvement:
+            return
+        try:
+            bundle.select_variant(self.codec_var.get(), self.mode_var.get())
+        except ValueError as exc:
+            self.app.set_status(str(exc), tone="warn")
+            self.codec_var.set(bundle.variant[0])
+            self.mode_var.set(bundle.variant[1])
+            return
+        self._update_kpis()
         self.refresh()
-        self.app.set_status(f"Đã nạp benchmark: {ov['n_runs']:,} lượt trên {ov['n_images']:,} ảnh.",
-                            tone="ok")
 
     # ------------------------------------------------------------------ rendering
     def _filtered(self):
@@ -191,7 +251,8 @@ class BenchmarkTab(ttk.Frame):
             ours = bundle.ours(details if details is not None and not details.empty else None)
             self.chart.draw(lambda fig: plots.draw_paper_vs_ours(fig, ours, bundle.paper_reference))
         elif details is None:
-            self.chart.show_message("Biểu đồ phân bố cần file benchmark_results.csv (chi tiết từng ảnh).")
+            self.chart.show_message("Biểu đồ phân bố cần file chi tiết từng ảnh "
+                                    "(benchmark_results.csv / improvements_results.csv).")
         elif chart == CHART_CLASSES:
             self.chart.draw(lambda fig: plots.draw_class_distributions(fig, details))
         else:

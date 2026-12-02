@@ -33,6 +33,9 @@ from skimage import data as skdata  # noqa: E402
 from src.config import load_config  # noqa: E402
 from src.crypto import AESCipher, ChaoticCipher, DES3Cipher, create_cipher  # noqa: E402
 from src.crypto.base import ciphertext_to_image_view  # noqa: E402
+
+# PoV χ² (Westfeld–Pfitzmann): shared definition with the benchmark and the UI (Phase 7, I2).
+from src.improvements.steganalysis import pov_chi_square_pvalue  # noqa: E402
 from src.metrics.security import (  # noqa: E402
     adjacent_pixel_correlation,
     npcr,
@@ -90,17 +93,6 @@ def chi_square_uniform(img: np.ndarray) -> float:
     counts = np.bincount(img.reshape(-1), minlength=256).astype(np.float64)
     expected = img.size / 256.0
     return float(np.sum((counts - expected) ** 2 / expected))
-
-
-def pov_chi_square_pvalue(img: np.ndarray) -> float:
-    """Westfeld–Pfitzmann pairs-of-values test: p ≈ 1 ⇒ LSB plane looks fully embedded."""
-    h = np.bincount(img.reshape(-1), minlength=256).astype(np.float64)
-    even, odd = h[0::2], h[1::2]
-    expected = (even + odd) / 2.0
-    keep = expected > 0
-    stat = float(np.sum((even[keep] - expected[keep]) ** 2 / expected[keep]))
-    dof = int(keep.sum()) - 1
-    return float(chi2_dist.sf(stat, dof)) if dof > 0 else 0.0
 
 
 def main() -> None:

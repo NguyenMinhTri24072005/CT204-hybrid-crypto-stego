@@ -41,11 +41,18 @@ def plot_hist256(ax: Axes, img: np.ndarray, title: str, *, color: str = HIST_COL
     _style_axes(ax)
 
 
-def draw_triple_histograms(fig: Figure, cover: np.ndarray, encrypted_view: np.ndarray,
+def draw_triple_histograms(fig: Figure, cover: np.ndarray, ciphertext: np.ndarray,
                            stego: np.ndarray) -> None:
+    """Cover / ciphertext / stego histograms.
+
+    ``ciphertext`` should be the 1D ciphertext bytes (``EncryptWorkflowResult.ciphertext_1d``,
+    exactly ``ct_len`` values), not the 2D display view, which is zero-padded when a
+    compressed ciphertext is shorter than H·W.
+    """
     axes = fig.subplots(1, 3)
+    n = int(np.asarray(ciphertext).size)
     plot_hist256(axes[0], cover, "Cover Histogram")
-    plot_hist256(axes[1], encrypted_view, "Encrypted Secret Histogram")
+    plot_hist256(axes[1], ciphertext, f"Ciphertext Histogram ({n:,} B)")
     plot_hist256(axes[2], stego, "Stego Histogram")
     fig.tight_layout()
 
@@ -66,21 +73,28 @@ def draw_figure4(fig: Figure, cover: np.ndarray, secret: np.ndarray) -> None:
     fig.tight_layout()
 
 
-def draw_figure5(fig: Figure, panels: Mapping[str, tuple[np.ndarray, np.ndarray]]) -> None:
+def draw_figure5(fig: Figure, panels: Mapping[str, Sequence[np.ndarray]]) -> None:
     """Paper Figure 5: columns = ciphers; rows = encrypted image, its histogram, stego histogram.
 
-    ``panels`` maps cipher name -> ``(encrypted_view, stego_rgb)``.
+    ``panels`` maps cipher name -> ``(encrypted_view, ciphertext_1d, stego_rgb)``; the
+    histogram row uses ``ciphertext_1d`` (exactly ``ct_len`` bytes, no zero padding). The
+    legacy 2-tuple ``(encrypted_view, stego_rgb)`` is still accepted.
     """
     names = list(panels)
     axes = fig.subplots(3, len(names), squeeze=False)
     for col, name in enumerate(names):
-        enc, stego = panels[name]
+        panel = tuple(panels[name])
+        if len(panel) == 3:
+            enc, ct_bytes, stego = panel
+        else:
+            enc, stego = panel
+            ct_bytes = enc
         title = CIPHER_TITLES.get(name, name.upper())
         axes[0, col].imshow(enc, cmap="gray", vmin=0, vmax=255, interpolation="nearest")
         axes[0, col].set_title(f"{title}\nEncrypted Secret Image", fontsize=9, fontweight="bold",
                                color=COLORS["navy"])
         axes[0, col].axis("off")
-        plot_hist256(axes[1, col], enc, "Histogram of Encrypted Secret")
+        plot_hist256(axes[1, col], ct_bytes, "Histogram of Encrypted Secret")
         plot_hist256(axes[2, col], stego, "Stego Histogram")
     fig.tight_layout()
 

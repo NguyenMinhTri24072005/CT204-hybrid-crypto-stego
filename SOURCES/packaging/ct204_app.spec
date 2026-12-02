@@ -8,6 +8,9 @@ ROOT = Path(SPECPATH).resolve().parent
 # 1. Chọn đúng tài nguyên cần nhúng (không nhúng 8.000 ảnh gốc Linnaeus 5)
 datas = [
     (str(ROOT / "configs" / "default.yaml"), "configs"),
+    # Phase 7: codec levels, matching seed and UI defaults (src/improvements/config_ext.py
+    # reads it from _MEIPASS/configs when frozen)
+    (str(ROOT / "configs" / "improvements.yaml"), "configs"),
     (str(ROOT / "data" / "sample" / "cover.jpg"), "data/sample"),
 ]
 
@@ -15,6 +18,9 @@ optional_files = [
     (ROOT / "data" / "sample" / "secret.png", "data/sample"),
     (ROOT / "results" / "benchmark_summary_table2.csv", "results"),
     (ROOT / "results" / "benchmark_results.csv", "results"),
+    # Phase 7 benchmark (Tab 4 "Nạp CSV cải tiến"), only when the full run has produced them
+    (ROOT / "results" / "improvements" / "improvements_summary_table2.csv", "results/improvements"),
+    (ROOT / "results" / "improvements" / "improvements_results.csv", "results/improvements"),
 ]
 for src_path, dest_dir in optional_files:
     if src_path.is_file():

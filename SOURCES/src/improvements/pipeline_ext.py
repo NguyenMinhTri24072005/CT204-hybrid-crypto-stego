@@ -35,6 +35,14 @@ from src.improvements.compression import (
     encode_payload,
     normalize_codec,
 )
+from src.improvements.lsb_matching import (
+    STEGO_MODES,
+    apply_matching,
+    change_rate,
+    check_stego_mode,
+    resolve_rng,
+)
+from src.improvements.steganalysis import DEFAULT_THRESHOLD, pov_chi_square_pvalue
 from src.metrics import (
     compute_all_metrics,
     compute_visual_metrics,
@@ -47,20 +55,15 @@ from src.metrics import (
 from src.pipeline import PipelineResult, _secret_bytes, read_rgb, save_stego_png
 from src.stego.lsb import EmbedResult, embed, extract
 
-STEGO_MODES: tuple[str, ...] = ("replacement", "matching")
-#: Modes implemented so far. "matching" (C2, LSB matching / OPAP) is added in phase I2.
-SUPPORTED_STEGO_MODES: tuple[str, ...] = ("replacement",)
+#: Modes implemented: LSB replacement (paper) and LSB matching ±1 / OPAP (C2, phase I2).
+SUPPORTED_STEGO_MODES: tuple[str, ...] = STEGO_MODES
 
 
 # ------------------------------------------------------------------------------ helpers
 def _check_stego_mode(stego_mode: str) -> str:
-    mode = str(stego_mode).strip().lower()
-    if mode not in STEGO_MODES:
-        raise ValueError(f"unknown stego_mode {stego_mode!r}; expected one of {STEGO_MODES}")
-    if mode not in SUPPORTED_STEGO_MODES:
-        raise NotImplementedError(
-            f"stego_mode={mode!r} is not available yet (LSB matching arrives in phase I2)"
-        )
+    mode = check_stego_mode(stego_mode)
+    if mode not in SUPPORTED_STEGO_MODES:  # pragma: no cover - every mode is supported
+        raise NotImplementedError(f"stego_mode={mode!r} is not available")
     return mode
 
 
@@ -78,10 +81,12 @@ def _apply_stego_mode(
     stego_mode: str,
     rng: np.random.Generator | int | None,
 ) -> EmbedResult:
-    """Post-processing hook after ``lsb.embed`` (D3). Replacement returns ``result`` as is."""
+    """Post-processing hook after ``lsb.embed`` (D3). Replacement returns ``result`` as is;
+    matching applies ±1 / OPAP with ``rng`` (Generator, int seed, or ``None`` =
+    ``stego_ext.matching_seed`` from ``configs/improvements.yaml``)."""
     if stego_mode == "replacement":
         return result
-    raise NotImplementedError(stego_mode)  # pragma: no cover - guarded by _check_stego_mode
+    return apply_matching(result, resolve_rng(rng))
 
 
 def encrypted_display_view(ciphertext: bytes, secret_shape: tuple[int, int]) -> np.ndarray:
@@ -142,15 +147,6 @@ def plaintext_sensitivity(
     a = np.frombuffer(ciphertext, dtype=np.uint8, count=m).reshape(1, m)
     b = np.frombuffer(ciphertext2, dtype=np.uint8, count=m).reshape(1, m)
     return {"npcr_ps": npcr(a, b), "uaci_ps": uaci(a, b)}
-
-
-def change_rate(cover_used_rgb: np.ndarray, stego_rgb: np.ndarray) -> float:
-    """Fraction of channel values that differ between ``cover_used`` and ``stego`` [0, 1]."""
-    a = np.asarray(cover_used_rgb)
-    b = np.asarray(stego_rgb)
-    if a.shape != b.shape:
-        raise ValueError(f"shapes differ: {a.shape} vs {b.shape}")
-    return float(np.count_nonzero(a != b) / a.size) if a.size else 0.0
 
 
 def payload_bpp(ct_len: int, cover_used_shape: tuple[int, ...]) -> float:
@@ -251,6 +247,9 @@ class PipelineExtResult(PipelineResult):
     compress_time_s: float = 0.0
     total_time_s: float = 0.0  # compress_time_s + enc_time_s
     was_compressed_detected: bool = False  # what reveal_ext detected on the receiving side
+    chi2_p: float | None = None  # PoV chi-square p-value of the stego image
+    chi2_flagged: bool | None = None  # chi2_p > 0.95 (flagged as stego)
+    chi2_p_cover: float | None = None  # same test on cover_used (natural background)
 
     @property
     def ciphertext_1d(self) -> np.ndarray:
@@ -368,6 +367,8 @@ def run_pipeline_ext(
                 inner_cipher.combined_mask(len(plaintext))
         metrics["npcr_ps"] = float(ps["npcr_ps"])
         metrics["uaci_ps"] = float(ps["uaci_ps"])
+        metrics["chi2_p"] = pov_chi_square_pvalue(stego)
+        metrics["chi2_p_cover"] = pov_chi_square_pvalue(result.cover_used_rgb)
 
     raw_len = len(raw)
     blob_len = len(plaintext)
@@ -394,6 +395,11 @@ def run_pipeline_ext(
         compress_time_s=compress_time_s,
         total_time_s=compress_time_s + float(enc_time_s),
         was_compressed_detected=revealed.was_compressed,
+        chi2_p=metrics.get("chi2_p"),
+        chi2_flagged=(
+            bool(metrics["chi2_p"] > DEFAULT_THRESHOLD) if "chi2_p" in metrics else None
+        ),
+        chi2_p_cover=metrics.get("chi2_p_cover"),
     )
 
 

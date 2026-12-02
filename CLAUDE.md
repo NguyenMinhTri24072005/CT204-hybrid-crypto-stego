@@ -21,6 +21,11 @@ Python 3.12 (`pyenv-win`, `SOURCES/.python-version`) with the venv at `SOURCES/.
 .\.venv\Scripts\python.exe -m scripts.run_single                # demo: one cover/secret pair → images + histograms
 .\.venv\Scripts\python.exe -m scripts.run_benchmark             # batch over Linnaeus 5 → CSV
 .\.venv\Scripts\python.exe app.py                               # offline Tkinter desktop UI (Phase 6A)
+.\.venv\Scripts\python.exe app.py --smoke                       # build all 4 tabs, then exit 0 (R-INT-3)
+.\.venv\Scripts\pytest.exe -q -m "not slow"                     # fast suite (slow = dataset / multi-image tests)
+.\.venv\Scripts\python.exe -m scripts.run_improvements_single   # Phase 7: cipher × codec × stego mode on one pair
+.\.venv\Scripts\python.exe -m scripts.run_improvements_benchmark --secret-size 156 156 --cache-chaotic-mask  # Phase 7 batch → results/improvements/
+.\.venv\Scripts\python.exe -m scripts.make_manifest --out <json> -- <recorded args>       # reproducibility manifest
 ```
 
 Imports are package-absolute (`from src.crypto.aes_cipher import AESCipher`); pytest resolves them via `pythonpath = .` in its config.
@@ -63,12 +68,24 @@ Keys/IVs are generated deterministically from the config seed so encrypt/decrypt
 - `security.py`: `EncTime`, NPCR, UACI, entropy (`−Σ p log2 p`, 256 bins), correlation coefficient. Functions accept any two images so they can run on **secret vs encrypted** and on **stego** images.
   - `EncTime` times only `cipher.encrypt` with `time.perf_counter()`; call the chaotic cipher once on a dummy input before timing to exclude Numba JIT compilation.
 
+### Phase 7 improvements — `configs/improvements.yaml`, `src/improvements/`
+Optional, **all OFF by default** (default options ⇒ ciphertext/stego bit-identical to the reproduction). Spec: `Plans/05_IMPROVEMENTS/` (01 compression, 02 LSB matching, 03 plan I0–I6, 04 checklist, 05 test rules R-*). Never modifies Phase 1–4 core files; `v1.0-baseline` tag marks the reproduction (`git diff --stat v1.0-baseline -- <core files>` must stay empty).
+- `configs/improvements.yaml` (load with `src.improvements.config_ext.load_improvements_config()`, `_MEIPASS`-aware): `compression` (enabled, codec zlib|lzma|png, levels), `stego_ext` (mode replacement|matching, `matching_seed`), `benchmark_ext` (codecs, modes, secret_mode, csv_name).
+- `compression.py` (C1): blob = `codec_id` byte (0x01 zlib, 0x02 lzma, 0x03 png) + data; raw fallback when `len(blob) >= H·W`. No header flag: `decode_payload` detects by plaintext length (`== H·W` raw, `< H·W` blob, `>` → `PayloadLengthError`). Errors subclass `CompressionError(ValueError)`. `CompressingCipher` decorator exists, but pipeline/UI call `encode_payload`/`decode_payload` around the **inner** cipher (compression timed separately from `EncTime`).
+- `lsb_matching.py` (C2): ±1 matching at k = 1 (header region first), OPAP at k = 2, 3; post-processing of `EmbedResult`, extraction unchanged; vectorized (an AST test forbids Python loops).
+- `steganalysis.py`: PoV χ² `pov_chi_square_pvalue` (flagged when p > 0.95), shared with `Reports/.../tools/run_experiments.py`.
+- `pipeline_ext.py`: `run_pipeline_ext(secret, cover, inner_cipher, *, codec, level, stego_mode, rng, ...)` → `PipelineExtResult` (subclass of `PipelineResult`: codec, compressed, raw_len, blob_len, ct_len, compress_ratio, bpp, change_rate, chi2_p, `ciphertext_1d`…). When compressed, `encrypted_view` is `(ceil(ct_len/W), W)` zero-padded **for display only**; histograms must use `ciphertext_1d`.
+- UI (`src/ui/controller.py`): `run_encrypt_workflow(..., compression=None, stego_mode="replacement")` calls the old `run_pipeline` at defaults (R-UI-1), else `run_pipeline_ext`; `run_decrypt_workflow` auto-detects compression (`stage="decompress"` on invalid stream); `BenchmarkBundle` filters improvement CSVs to one `(codec, stego_mode)` variant before `ours()`/`overview()` (R-UI-7).
+
 ### `scripts/`
 - `run_single.py`: one cover + secret through all three ciphers; saves cover/secret/encrypted/stego/recovered images and histograms (reproduces Figures 4–5) to `results/`.
 - `run_benchmark.py`: all 8,000 Linnaeus 5 images (`data/linnaeus5/`, 5 classes × (1200 train + 400 test), 256×256) × 3 ciphers; per-image rows + averages to CSV (reproduces Table 2). Use `tqdm`.
+- `run_improvements_single.py` / `run_improvements_benchmark.py` (Phase 7): matrix cipher × codec {none,zlib,lzma,png} × mode {replacement,matching}; outputs `results/improvements/{single/, improvements_results.csv, improvements_summary_table2.csv, improvements_manifest.json}`. `--secret-mode dataset` uses Linnaeus image `(i+1) mod N` as secret (needs `--secret-size`).
+- `run_baseline_subset.py`: control run of the untouched `run_pipeline` on the same strided subset (`--stride 8` = 1,000 stratified images, `image_index` = original index, rows match `results/benchmark_results.csv`). `run_improvements_benchmark.py` has the same `--stride` (applied before `--limit`).
+- `make_manifest.py`: `build_manifest`/`write_manifest` (git commit/dirty, command, configs + SHA-256, library versions, CPU/OS), reused by the Phase 7 scripts.
 
 ### `tests/`
-`test_crypto.py` (round-trip, key/IV sizes, padding, determinism), `test_lsb.py` (embed/extract round-trip, header, capacity → `num_lsb`, scale-up), `test_pipeline.py` (end-to-end: recovered secret identical, MSE = 0).
+`test_crypto.py` (round-trip, key/IV sizes, padding, determinism), `test_lsb.py` (embed/extract round-trip, header, capacity → `num_lsb`, scale-up), `test_pipeline.py` (end-to-end: recovered secret identical, MSE = 0). Phase 7: `test_compression.py`, `test_lsb_matching.py`, `test_steganalysis.py`, `test_pipeline_ext.py`, `test_improvements_scripts.py`, `test_make_manifest.py`; UI rules R-UI-1..7 + widget end-to-end in `test_ui_controller.py`. `@pytest.mark.slow` (registered in `pytest.ini`) marks dataset / multi-image tests.
 
 ## Reproduction targets & known paper quirks
 
@@ -86,7 +103,8 @@ Paper Table 2 averages (3DES / AES / Chaotic): MSE ≈ 0.50, PSNR ≈ 51.15 dB, 
 3. `src/stego/lsb.py` + `src/pipeline.py` + `tests/test_lsb.py`, `tests/test_pipeline.py`. (Completed)
 4. `src/metrics/` + `scripts/run_single.py`, `scripts/run_benchmark.py`. (Completed)
 5. Full 8,000-image benchmark (`results/*.csv`) + `notebooks/visualize_results.ipynb`. (Completed)
-6. Offline Tkinter Desktop UI (`SOURCES/app.py`, `SOURCES/src/ui/*`, `SOURCES/tests/test_ui_controller.py`) & PyInstaller `.exe` readiness — **strictly follow `Plans/04_TKINTER_UI_SPEC_AND_PLAN.md` without modifying any Phase 1–4 core files**.
+6. Offline Tkinter Desktop UI (`SOURCES/app.py`, `SOURCES/src/ui/*`, `SOURCES/tests/test_ui_controller.py`) & PyInstaller `.exe` readiness — **strictly follow `Plans/04_TKINTER_UI_SPEC_AND_PLAN.md` without modifying any Phase 1–4 core files**. UI rules: no `matplotlib.pyplot` / `matplotlib.use` in `src/ui/*` (AST test), the worker thread never touches Tk widgets, the left control column must fit 1366×768 / High-DPI.
+7. Improvements (`Plans/05_IMPROVEMENTS/`, progress in `04_CHECKLIST.md`): I0 manifest + I1 compression (Completed), I2 LSB matching + I3 scripts (Completed), I4 UI (Completed), I5 full 8,000-image runs + analysis + report, I6 `.exe` rebuild + acceptance. Full 8,000-image runs (`baseline_rerun` + runs A/B/C) are done **once, after I4 is committed clean**; before that only `run_improvements_single` and `--limit 50` runs into temp dirs.
 
 ## Gitignore note
 

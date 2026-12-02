@@ -8,8 +8,15 @@ from typing import TYPE_CHECKING
 
 from src.ui import plots
 from src.ui.controller import (
+    CODEC_LABELS,
+    CODEC_NONE,
+    CODEC_ORDER,
     COMPARE_COLUMNS,
+    COMPARE_TEXT_COLUMNS,
     KEY_MODE_PAPER,
+    STEGO_MODE_LABELS,
+    STEGO_MODE_ORDER,
+    STEGO_MODE_REPLACEMENT,
     MATLAB_COINS_SHAPE,
     TABLE2_SECRET_SIZE,
     CompareWorkflowResult,
@@ -32,7 +39,7 @@ PRESET_FIG5 = "246×300 — Hình 5 (giữ nguyên gốc)"
 PRESET_TABLE2 = "156×156 — Bảng 2 (1-LSB)"
 
 _COL_WIDTHS = {"Thuật toán": 170, "Cover Used": 110, "Tăng tốc so với 3DES (×)": 150,
-               "Khôi phục (MSE=0)": 120}
+               "Khôi phục (MSE=0)": 120, "Nén": 95, "Kiểu nhúng": 95, "Change rate (%)": 110}
 
 
 class CompareTab(ttk.Frame):
@@ -61,12 +68,28 @@ class CompareTab(ttk.Frame):
             row=1, column=1, columnspan=2, sticky="w", pady=(6, 0), padx=(6, 0))
         ttk.Label(bar, text="Khóa: Chuẩn bài báo (Seed 2025)", style="Muted.TLabel").grid(
             row=1, column=3, columnspan=2, sticky="w", padx=(18, 0), pady=(6, 0))
+        # Phase 7: same improvement configuration applied to the three ciphers.
+        ttk.Label(bar, text="Cải tiến:").grid(row=2, column=0, sticky="w", pady=(6, 0))
+        self._codec_by_label = {CODEC_LABELS[CODEC_NONE]: None,
+                                **{CODEC_LABELS[c]: c for c in CODEC_ORDER}}
+        self.codec_var = tk.StringVar(value=CODEC_LABELS[CODEC_NONE])
+        self.codec_combo = ttk.Combobox(bar, textvariable=self.codec_var, state="readonly", width=16,
+                                        values=list(self._codec_by_label))
+        self.codec_combo.grid(row=2, column=1, sticky="w", padx=(6, 0), pady=(6, 0))
+        self._mode_by_label = {STEGO_MODE_LABELS[m]: m for m in STEGO_MODE_ORDER}
+        self.stego_mode_var = tk.StringVar(value=STEGO_MODE_LABELS[STEGO_MODE_REPLACEMENT])
+        self.stego_mode_combo = ttk.Combobox(bar, textvariable=self.stego_mode_var, state="readonly",
+                                             width=30, values=list(self._mode_by_label))
+        self.stego_mode_combo.grid(row=2, column=2, sticky="w", padx=(6, 0), pady=(6, 0))
+        ttk.Label(bar, text="Mặc định (Không nén + replacement) = đúng bài báo",
+                  style="Muted.TLabel").grid(row=2, column=3, columnspan=2, sticky="w",
+                                             padx=(18, 0), pady=(6, 0))
         self.run_btn = ttk.Button(bar, text="⚡ Chạy So sánh cả 3 Thuật toán",
                                   style="Primary.TButton", command=self.run)
-        self.run_btn.grid(row=0, column=5, rowspan=2, padx=(18, 0), sticky="ns")
+        self.run_btn.grid(row=0, column=5, rowspan=3, padx=(18, 0), sticky="ns")
         self.export_btn = ttk.Button(bar, text="📤 Xuất bộ ảnh Hình 4, Hình 5 & CSV...",
                                      command=self.export, state="disabled")
-        self.export_btn.grid(row=0, column=6, rowspan=2, padx=(8, 0), sticky="ns")
+        self.export_btn.grid(row=0, column=6, rowspan=3, padx=(8, 0), sticky="ns")
 
         self.scroll = ScrollableFrame(self)
         self.scroll.pack(fill="both", expand=True)
@@ -96,6 +119,18 @@ class CompareTab(ttk.Frame):
         self.chart.show_message("Bấm “⚡ Chạy So sánh cả 3 Thuật toán” để tái hiện Hình 5 bài báo.")
 
     # ------------------------------------------------------------------ actions
+    @property
+    def compression(self) -> str | None:
+        return self._codec_by_label.get(self.codec_var.get())
+
+    @property
+    def stego_mode(self) -> str:
+        return self._mode_by_label.get(self.stego_mode_var.get(), STEGO_MODE_REPLACEMENT)
+
+    def set_improvements(self, compression: str | None, stego_mode: str) -> None:
+        self.codec_var.set(CODEC_LABELS[compression or CODEC_NONE])
+        self.stego_mode_var.set(STEGO_MODE_LABELS[stego_mode])
+
     def _inputs(self):
         if self.source_var.get() == SOURCE_TAB1:
             tab = self.app.tab_encrypt
@@ -112,11 +147,14 @@ class CompareTab(ttk.Frame):
             return
         size = TABLE2_SECRET_SIZE if self.preset_var.get() == PRESET_TABLE2 else (
             MATLAB_COINS_SHAPE if self.source_var.get() == SOURCE_SAMPLE else None)
+        compression, stego_mode = self.compression, self.stego_mode
         self.run_btn.configure(state="disabled")
-        self.app.set_status("Đang chạy 3DES → AES → Chaotic trên cùng cặp ảnh...")
+        self.app.set_status("Đang chạy 3DES → AES → Chaotic trên cùng cặp ảnh"
+                            f" ({compression or 'không nén'} · {stego_mode})...")
         self.app.runner.submit(run_compare_workflow, cover, secret, self.cfg,
                                key_mode=KEY_MODE_PAPER, cache_chaotic_mask=bool(self.cache_var.get()),
-                               secret_size=size, on_success=self.show_result, on_error=self._on_error)
+                               secret_size=size, compression=compression, stego_mode=stego_mode,
+                               on_success=self.show_result, on_error=self._on_error)
 
     def _on_error(self, exc: BaseException, _tb: str) -> None:
         self.run_btn.configure(state="normal")
@@ -132,10 +170,14 @@ class CompareTab(ttk.Frame):
             values = []
             for col in COMPARE_COLUMNS:
                 v = row[col]
-                if col in ("Thuật toán", "Cover Used", "Khôi phục (MSE=0)", "num_lsb"):
+                if col in COMPARE_TEXT_COLUMNS:
                     values.append(v)
                 elif col == "EncTime (µs)":
                     values.append(f"{v:,.1f}")
+                elif col == "ct_len (B)":
+                    values.append(f"{int(v):,}")
+                elif col in ("Change rate (%)", "χ² p"):
+                    values.append(fmt_num(v, 3))
                 elif col == "Tăng tốc so với 3DES (×)":
                     values.append(f"×{v:,.1f}")
                 else:

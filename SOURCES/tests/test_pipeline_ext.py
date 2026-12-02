@@ -67,7 +67,7 @@ BASELINE_METRIC_KEYS = (
     "corr_stego",
     "entropy_stego",
 )
-NEW_METRIC_KEYS = ("enc_overlap_n", "npcr_ps", "uaci_ps")
+NEW_METRIC_KEYS = ("enc_overlap_n", "npcr_ps", "uaci_ps", "chi2_p", "chi2_p_cover")
 
 
 @pytest.fixture(scope="module")
@@ -91,15 +91,11 @@ def cover(cfg) -> np.ndarray:
 
 
 def _stego_mode_params():
-    return [
-        pytest.param(
-            m,
-            marks=()
-            if m in SUPPORTED_STEGO_MODES
-            else pytest.mark.skip(reason=f"stego_mode={m!r} arrives in phase I2"),
-        )
-        for m in STEGO_MODES
-    ]
+    return list(STEGO_MODES)  # every mode runs since I2 (no skip left)
+
+
+def test_all_stego_modes_supported():
+    assert SUPPORTED_STEGO_MODES == STEGO_MODES == ("replacement", "matching")
 
 
 # ------------------------------------------------------------------------------ R-REG-1
@@ -205,14 +201,43 @@ def test_coins_with_compression_avoids_scale_up(cfg, coins, cover):
         assert res.embed.num_lsb <= 3 and res.bpp < base.bpp
 
 
-def test_unknown_or_future_stego_mode(cfg, coins_156, cover):
+def test_unknown_stego_mode(cfg, coins_156, cover):
     cipher = create_cipher("aes", cfg)
     with pytest.raises(ValueError):
         hide_ext(coins_156, cover, cipher, stego_mode="spread-spectrum")
-    for mode in STEGO_MODES:
-        if mode not in SUPPORTED_STEGO_MODES:
-            with pytest.raises(NotImplementedError):
-                run_pipeline_ext(coins_156, cover, cipher, stego_mode=mode)
+    with pytest.raises(ValueError):
+        run_pipeline_ext(coins_156, cover, cipher, stego_mode="")
+
+
+@pytest.mark.parametrize("codec", [None, "png"])
+def test_matching_pipeline_fields(cfg, coins_156, cover, codec):
+    """C2 in pipeline_ext: same ciphertext/extraction as replacement, chi2 fields, seed rules."""
+    rep = run_pipeline_ext(coins_156, cover, create_cipher("aes", cfg), codec=codec)
+    mat = run_pipeline_ext(
+        coins_156, cover, create_cipher("aes", cfg), codec=codec, stego_mode="matching", rng=7
+    )
+    assert mat.is_exact and mat.stego_mode == "matching"
+    assert mat.ciphertext == rep.ciphertext
+    assert not np.array_equal(mat.stego_rgb, rep.stego_rgb)
+    assert mat.change_rate == pytest.approx(rep.change_rate)  # k = 1 here: same positions
+    assert mat.metrics["mse"] == rep.metrics["mse"]
+    for res in (rep, mat):
+        assert 0.0 <= res.chi2_p <= 1.0 and 0.0 <= res.chi2_p_cover <= 1.0
+        assert res.chi2_flagged == (res.chi2_p > 0.95)
+        assert res.metrics["chi2_p"] == res.chi2_p
+    assert rep.chi2_p_cover == mat.chi2_p_cover
+    # rng: None -> matching_seed (7) from improvements.yaml; Generator / int seed accepted
+    by_none = run_pipeline_ext(
+        coins_156, cover, create_cipher("aes", cfg), codec=codec, stego_mode="matching",
+        compute_metrics=False,
+    )
+    by_gen = run_pipeline_ext(
+        coins_156, cover, create_cipher("aes", cfg), codec=codec, stego_mode="matching",
+        rng=np.random.default_rng(7), compute_metrics=False,
+    )
+    assert np.array_equal(by_none.stego_rgb, mat.stego_rgb)
+    assert np.array_equal(by_gen.stego_rgb, mat.stego_rgb)
+    assert by_none.chi2_p is None and by_none.chi2_flagged is None
 
 
 def test_compressing_cipher_is_rejected_by_pipeline(cfg, coins_156, cover):

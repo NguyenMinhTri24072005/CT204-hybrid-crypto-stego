@@ -648,3 +648,488 @@ class TestAppSmoke:
                 root.update()
         finally:
             app.close()
+
+
+# ======================================================================================
+# Phase 7 / I4 — compression (C1) + LSB matching (C2) in the UI (05_TEST_RULES §R-UI)
+# ======================================================================================
+IMPROVED_COMBOS = (  # (compression, stego_mode) — every non-baseline family
+    ("zlib", "replacement"),
+    ("lzma", "matching"),
+    ("png", "replacement"),
+    ("png", "matching"),
+    (None, "matching"),
+)
+VALID_STAGES = {"header", "extract", "decrypt", "decompress", "ok"}
+
+
+def _key_kwargs(key_mode: str) -> dict:
+    return {"key_mode": key_mode,
+            "passphrase": "ct204-phase7" if key_mode == KEY_MODE_PASSPHRASE else None}
+
+
+@pytest.fixture(scope="module")
+def improved(cfg, cover, small_secret):
+    """(cipher, compression, stego_mode, key_mode) -> EncryptWorkflowResult."""
+    out = {}
+    for name in CIPHER_ORDER:
+        for compression, mode in IMPROVED_COMBOS:
+            for key_mode in (KEY_MODE_PAPER, KEY_MODE_PASSPHRASE):
+                out[(name, compression, mode, key_mode)] = run_encrypt_workflow(
+                    cover, small_secret, cfg, cipher_name=name, compression=compression,
+                    stego_mode=mode, **_key_kwargs(key_mode))
+    return out
+
+
+class TestPhase7EncryptDefaults:
+    """R-UI-1: default arguments keep the exact pre-improvement behaviour."""
+
+    @pytest.mark.parametrize("name", CIPHER_ORDER)
+    def test_rui1_defaults_identical_to_run_pipeline(self, cfg, cover, small_secret, name,
+                                                     monkeypatch):
+        from src.pipeline import run_pipeline
+
+        cipher = build_ui_cipher(name, cfg)
+        stego_cfg = cfg["stego"]
+        old = run_pipeline(small_secret, ctl.normalize_cover(cover, cfg), cipher,
+                           max_lsb=int(stego_cfg["max_lsb"]),
+                           interpolation=str(stego_cfg.get("scale_up_interpolation", "cubic")),
+                           compute_metrics=True, warmup=True)
+
+        def _forbidden(*_a, **_k):
+            raise AssertionError("run_pipeline_ext must not be used with default options")
+
+        monkeypatch.setattr(ctl, "run_pipeline_ext", _forbidden)
+        for kwargs in ({}, {"compression": None, "stego_mode": "replacement"},
+                       {"compression": "none"}):
+            res = run_encrypt_workflow(cover, small_secret, cfg, cipher_name=name, **kwargs)
+            assert type(res.pipeline) is type(old) and not res.is_improved
+            assert np.array_equal(res.stego_rgb, old.stego_rgb)
+            assert np.array_equal(res.cover_used_rgb, old.cover_used_rgb)
+            assert np.array_equal(res.encrypted_view, old.encrypted_view)
+            assert res.pipeline.ciphertext == old.ciphertext
+            assert set(res.metrics) == set(old.metrics)
+            for key, value in old.metrics.items():
+                if key != "enc_time_s":
+                    assert res.metrics[key] == pytest.approx(value, abs=1e-12), key
+
+    def test_rui1_new_properties_on_baseline(self, encrypted):
+        from src.improvements.steganalysis import pov_chi_square_pvalue
+
+        res = encrypted["aes"]
+        assert res.codec is None and res.compressed is False and res.stego_mode == "replacement"
+        assert res.compress_ratio == 1.0 and res.raw_len == res.blob_len == SMALL[0] * SMALL[1]
+        assert res.ciphertext_1d.dtype == np.uint8 and res.ciphertext_1d.size == res.ciphertext_len
+        assert res.ciphertext_bytes_1d is res.ciphertext_1d
+        assert res.bpp == pytest.approx(8 * res.ciphertext_len / res.cover_used_rgb.size)
+        diff = np.count_nonzero(res.cover_used_rgb != res.stego_rgb) / res.stego_rgb.size
+        assert res.change_rate == pytest.approx(diff, abs=1e-12)
+        assert res.chi2_p == pov_chi_square_pvalue(res.stego_rgb)
+        assert "không nén" in res.summary_text
+
+    def test_rui1_improvement_defaults_from_yaml(self):
+        d = ctl.improvement_defaults()
+        assert d == {"enabled": False, "codec": "zlib", "stego_mode": "replacement"}
+        d = ctl.improvement_defaults({"compression": {"enabled": True, "codec": "PNG"},
+                                      "stego_ext": {"mode": "matching"}})
+        assert d == {"enabled": True, "codec": "png", "stego_mode": "matching"}
+        bad = ctl.improvement_defaults({"compression": {"codec": "rar"}, "stego_ext": {"mode": "x"}})
+        assert bad["codec"] == "zlib" and bad["stego_mode"] == "replacement"
+
+    def test_invalid_options_rejected(self, cfg, cover, small_secret):
+        with pytest.raises(ValueError):
+            run_encrypt_workflow(cover, small_secret, cfg, compression="rar")
+        with pytest.raises(ValueError):
+            run_encrypt_workflow(cover, small_secret, cfg, stego_mode="pvd")
+
+
+class TestPhase7EncryptDecrypt:
+    @pytest.mark.parametrize("key_mode", (KEY_MODE_PAPER, KEY_MODE_PASSPHRASE))
+    @pytest.mark.parametrize("compression,mode", IMPROVED_COMBOS)
+    @pytest.mark.parametrize("name", CIPHER_ORDER)
+    def test_rui2_decrypt_needs_no_compression_option(self, cfg, improved, name, compression,
+                                                      mode, key_mode):
+        """R-UI-2: decrypt detects compression by itself (no option) and is bit-exact."""
+        res = improved[(name, compression, mode, key_mode)]
+        assert res.is_improved and res.is_exact
+        assert res.codec == compression and res.stego_mode == mode
+        assert res.ciphertext_1d.size == res.ciphertext_len  # histogram data, no zero padding
+        if res.compressed:
+            assert res.blob_len < res.raw_len and res.compress_ratio > 1.0
+            assert res.ciphertext_len < res.raw_len
+            vh, vw = res.encrypted_view.shape
+            assert vw == SMALL[1] and vh == -(-res.ciphertext_len // vw)
+        dec = run_decrypt_workflow(res.stego_rgb, cfg, cipher_name=name,
+                                   reference_secret_gray=res.secret_gray, **_key_kwargs(key_mode))
+        assert dec.success and dec.is_exact and dec.stage == "ok", dec.message
+        assert np.array_equal(dec.recovered, res.secret_gray)
+        assert dec.was_compressed is res.compressed
+        assert dec.codec == (compression if res.compressed else None)
+        expected = f"Có ({compression})" if res.compressed else "Không"
+        assert dec.compression_text == f"Phát hiện nén: {expected}"
+        if mode == "matching":
+            replacement = run_encrypt_workflow(
+                ctl.normalize_cover(res.cover_used_rgb, cfg), res.secret_gray, cfg,
+                cipher_name=name, compression=compression, **_key_kwargs(key_mode))
+            assert replacement.ciphertext_len == res.ciphertext_len
+
+    def test_rui2_png_compresses_coins_without_scale_up(self, cfg, cover, secret):
+        res = run_encrypt_workflow(cover, secret, cfg, cipher_name="aes", compression="png",
+                                   stego_mode="matching")
+        assert res.compressed and not res.was_scaled_up and res.num_lsb == 2
+        assert res.is_exact and "png ×" in res.summary_text and "không phóng" in res.summary_text
+        dec = run_decrypt_workflow(res.stego_rgb, cfg, cipher_name="aes",
+                                   reference_secret_gray=secret)
+        assert dec.success and dec.is_exact and dec.codec == "png"
+
+    def test_rui3_old_stego_images_still_decrypt(self, cfg):
+        """R-UI-3: PNGs from scripts/run_single.py (before Phase 7) decode with the new code."""
+        single = Path(cfg["paths"]["results_dir"]) / "single"
+        assert (single / "secret.png").is_file(), "results/single/ is part of the repository"
+        reference = read_gray(single / "secret.png")
+        for name in CIPHER_ORDER:
+            stego = read_rgb(single / f"{name}_stego.png")
+            dec = run_decrypt_workflow(stego, cfg, cipher_name=name, reference_secret_gray=reference)
+            assert dec.success and dec.is_exact and dec.stage == "ok", name
+            assert dec.was_compressed is False and dec.codec is None
+            assert dec.compression_text == "Phát hiện nén: Không"
+
+    @pytest.mark.parametrize("name", CIPHER_ORDER)
+    def test_rui4_invalid_compressed_stream_reports_decompress(self, cfg, cover, small_secret,
+                                                               name):
+        """R-UI-4: a correctly decrypted but invalid compressed blob -> stage 'decompress'."""
+        from src.stego.lsb import embed
+
+        cipher = build_ui_cipher(name, cfg)
+        bogus = b"\x01" + bytes(range(256)) * 4  # zlib id + garbage, shorter than H·W
+        stego = embed(ctl.normalize_cover(cover, cfg), cipher.encrypt(bogus), SMALL).stego_rgb
+        dec = run_decrypt_workflow(stego, cfg, cipher_name=name, reference_secret_gray=small_secret)
+        assert dec.success is False and dec.stage == "decompress"
+        assert "SAI KHÓA" in dec.message and "payload đã bị sửa đổi" in dec.message
+        assert dec.raw_corrupted_preview is None and dec.recovered is None
+        assert dec.was_compressed is True and dec.codec == "zlib"
+        assert dec.is_exact is None and dec.header.is_valid
+
+    def test_rui4_chaotic_wrong_key_on_compressed_payload(self, cfg, improved):
+        res = improved[("chaotic", "png", "replacement", KEY_MODE_PASSPHRASE)]
+        wrong, desc = build_wrong_key_cipher("chaotic", cfg, key_mode=KEY_MODE_PASSPHRASE,
+                                             passphrase="ct204-phase7")
+        dec = run_decrypt_workflow(res.stego_rgb, cfg, cipher=wrong, key_mode=KEY_MODE_PASSPHRASE,
+                                   reference_secret_gray=res.secret_gray, key_description=desc)
+        assert dec.success is False and dec.stage == "decompress"
+        assert ctl.DECOMPRESS_HINT in dec.message
+        assert dec.raw_corrupted_preview is None and dec.display_image is None
+
+    def test_rui4_longer_plaintext_is_a_decrypt_failure(self, cfg, cover):
+        from src.stego.lsb import embed
+
+        cipher = build_ui_cipher("chaotic", cfg)
+        stego = embed(ctl.normalize_cover(cover, cfg), cipher.encrypt(bytes(5000)), (40, 40)).stego_rgb
+        dec = run_decrypt_workflow(stego, cfg, cipher_name="chaotic")
+        assert dec.success is False and dec.stage == "decrypt" and "không khớp" in dec.message
+
+    @pytest.mark.parametrize("mode", list(TAMPER_MODES))
+    @pytest.mark.parametrize("name", CIPHER_ORDER)
+    def test_rui5_tamper_lab_on_compressed_images(self, cfg, improved, name, mode):
+        """R-UI-5: every tamper mode on a compressed + matching stego: no crash, valid stage."""
+        res = improved[(name, "png", "matching", KEY_MODE_PAPER)]
+        tampered, note = simulate_tamper(res.stego_rgb, mode)
+        assert note and not np.array_equal(tampered, res.stego_rgb)
+        dec = run_decrypt_workflow(tampered, cfg, cipher_name=name,
+                                   reference_secret_gray=res.secret_gray)
+        assert dec.stage in VALID_STAGES and dec.message
+        assert not (dec.success and dec.is_exact)
+        if dec.raw_corrupted_preview is not None:
+            assert dec.raw_corrupted_preview.shape == res.secret_gray.shape
+
+    @pytest.mark.parametrize("key_mode", (KEY_MODE_PAPER, KEY_MODE_PASSPHRASE))
+    @pytest.mark.parametrize("name", CIPHER_ORDER)
+    def test_rui5_wrong_key_on_compressed_images(self, cfg, improved, name, key_mode):
+        res = improved[(name, "zlib", "replacement", key_mode)]
+        assert res.compressed
+        kw = _key_kwargs(key_mode)
+        wrong, desc = build_wrong_key_cipher(name, cfg, **kw)
+        dec = run_decrypt_workflow(res.stego_rgb, cfg, cipher=wrong, key_mode=key_mode,
+                                   reference_secret_gray=res.secret_gray, key_description=desc)
+        assert dec.success is False and dec.stage in {"decrypt", "decompress"} and dec.message
+        assert dec.raw_corrupted_preview is None  # ct_len < H·W: no full-size noise preview
+        assert dec.is_exact in (None, False)
+
+    @pytest.mark.parametrize("compression,mode,size", (
+        ("png", "matching", None),  # coins 246×300 -> k = 2 (OPAP)
+        ("zlib", "matching", (156, 156)),  # k = 1 (±1)
+        (None, "matching", (200, 200)),  # no compression, k = 2
+    ))
+    def test_rui6_header_inspector_on_improved_stego(self, cfg, cover, secret, compression, mode,
+                                                     size):
+        res = run_encrypt_workflow(cover, secret, cfg, cipher_name="aes", compression=compression,
+                                   stego_mode=mode, secret_size=size)
+        info = inspect_stego_header(res.stego_rgb)
+        assert info.is_valid and info.crc_ok and info.error_message is None
+        assert info.ciphertext_len == res.ciphertext_len and info.num_lsb == res.num_lsb
+        assert info.secret_shape == res.secret_gray.shape
+
+
+class TestPhase7CompareAndPlots:
+    def test_compare_with_improvements(self, cfg, cover, secret, tmp_path):
+        res = run_compare_workflow(cover, secret, cfg, secret_size=SMALL, compression="png",
+                                   stego_mode="matching")
+        assert res.compression == "png" and res.stego_mode == "matching"
+        assert all(r.is_exact and r.compressed for r in res.results.values())
+        assert list(res.table.columns) == list(ctl.COMPARE_COLUMNS)
+        assert set(res.table["Nén"].str.startswith("png ×")) == {True}
+        assert set(res.table["Kiểu nhúng"]) == {"matching"}
+        frame = res.metrics_frame()
+        assert set(frame["codec"]) == {"png"} and frame["compressed"].all()
+        assert {"chi2_p", "change_rate", "bpp", "ct_len", "compress_ratio"} <= set(frame.columns)
+        panels = res.panels()
+        for name, (view, ct, stego) in panels.items():
+            assert ct.size == res.results[name].ciphertext_len < view.size
+        paths = ctl.export_compare_bundle(res, tmp_path / "exp")
+        assert (tmp_path / "exp" / "fig5_comparison_grid.png").is_file() and len(paths) == 14
+        assert pd.read_csv(tmp_path / "exp" / "compare_metrics.csv")["codec"].eq("png").all()
+
+    def test_compare_default_is_baseline(self, cfg, cover, small_secret):
+        res = run_compare_workflow(cover, small_secret, cfg, ciphers=("aes",))
+        r = res.results["aes"]
+        assert not r.is_improved and res.compression is None and res.stego_mode == "replacement"
+        assert res.table["Nén"].iloc[0] == "—"
+
+    def test_histograms_use_ciphertext_1d(self, improved):
+        """Histogram bars must sum to ct_len (never the zero-padded 2D view)."""
+        from src.ui import plots
+
+        res = improved[("aes", "png", "replacement", KEY_MODE_PAPER)]
+        assert res.compressed and res.encrypted_view.size > res.ciphertext_len
+        fig = plots.new_figure((9, 3))
+        plots.draw_triple_histograms(fig, res.cover_used_rgb, res.ciphertext_1d, res.stego_rgb)
+        assert sum(p.get_height() for p in fig.axes[1].patches) == res.ciphertext_len
+
+        fig5 = plots.new_figure((9, 7))
+        panels = {"aes": (res.encrypted_view, res.ciphertext_1d, res.stego_rgb)}
+        plots.draw_figure5(fig5, panels)
+        hist_ax = fig5.axes[1]  # rows: image, ciphertext histogram, stego histogram
+        assert sum(p.get_height() for p in hist_ax.patches) == res.ciphertext_len
+        legacy = plots.new_figure((9, 7))
+        plots.draw_figure5(legacy, {"aes": (res.encrypted_view, res.stego_rgb)})  # 2-tuple still OK
+        assert sum(p.get_height() for p in legacy.axes[1].patches) == res.encrypted_view.size
+
+
+# ----------------------------------------------------------------------- R-UI-7 bundle
+def _synthetic_improvement_csvs(folder: Path, n_images: int = 5) -> tuple[Path, Path]:
+    """Per-image + summary CSVs in the exact format of scripts.run_improvements_benchmark."""
+    from scripts import run_improvements_benchmark as bench
+
+    rng = np.random.default_rng(0)
+    variants = [(c, m) for c in ("none", "png") for m in ("replacement", "matching")]
+    text_cols = {"split", "class_name", "image_name", "cipher", "codec", "stego_mode", "secret_name"}
+    bool_cols = {"was_scaled_up", "exact_recovery", "compressed", "chi2_flagged"}
+    rows = []
+    for v_idx, (codec, mode) in enumerate(variants):
+        for c_idx, cipher in enumerate(CIPHER_ORDER):
+            for i in range(n_images):
+                row = {}
+                for col in bench.ALL_COLUMNS:
+                    if col in bool_cols:
+                        row[col] = True
+                    elif col not in text_cols:
+                        row[col] = float(rng.uniform(0.1, 1.0))
+                row.update(image_index=i, split="train" if i < 3 else "test",
+                           class_name="berry" if i % 2 else "bird", image_name=f"{i}.jpg",
+                           cipher=cipher, codec=codec, stego_mode=mode, secret_name="coins.png",
+                           secret_h=156, secret_w=156, num_lsb=1 + (codec == "png"),
+                           psnr=100.0 * v_idx + 10.0 * c_idx + i, mse=float(v_idx + 1))
+                rows.append(row)
+    details = pd.DataFrame(rows, columns=bench.ALL_COLUMNS)
+    folder.mkdir(parents=True, exist_ok=True)
+    d_path = folder / ctl.IMPROVEMENTS_DETAILS_CSV
+    details.to_csv(d_path, index=False)
+    summary = bench.build_ext_summary(details, list(CIPHER_ORDER), ["none", "png"],
+                                      ["replacement", "matching"])
+    s_path = folder / ctl.IMPROVEMENTS_SUMMARY_CSV
+    summary.to_csv(s_path, index=False)
+    return s_path, d_path
+
+
+class TestPhase7BenchmarkBundle:
+    def test_rui7_variant_filtering(self, tmp_path):
+        _synthetic_improvement_csvs(tmp_path / ctl.IMPROVEMENTS_DIR)
+        b = load_benchmark_bundle(tmp_path, improvements=True)
+        assert b.is_improvement and b.details is not None
+        assert b.details_path.name == ctl.IMPROVEMENTS_DETAILS_CSV
+        assert b.variants == [("none", "replacement"), ("none", "matching"),
+                              ("png", "replacement"), ("png", "matching")]
+        assert b.codecs == ["none", "png"] and b.stego_modes == ["replacement", "matching"]
+        assert b.variant == ("none", "replacement") and b.ciphers == list(CIPHER_ORDER)
+
+        # summary-based ours(): the selected variant's row, not the last row of the cipher
+        ours = b.ours()
+        assert ours["aes"]["psnr"] == pytest.approx(10.0 + 2.0)  # v=0, c=1, mean(i)=2
+        ov = b.overview()
+        assert ov["n_images"] == 5 and ov["n_runs"] == 15  # one variant: 5 images x 3 ciphers
+        assert ov["exact_rate"] == 1.0 and ov["config"].endswith("· none · replacement")
+
+        b.select_variant("png", "matching")  # v = 3
+        assert b.ours()["chaotic"]["psnr"] == pytest.approx(300.0 + 20.0 + 2.0)
+        assert b.overview()["n_images"] == 5 and b.overview()["n_runs"] == 15
+        assert "2-LSB" in b.overview()["config"]
+        comp = b.comparison_table()
+        assert len(comp) == 3 * len(ctl.TABLE2_METRICS)
+        assert comp[(comp.cipher == "aes") & (comp.metric == "mse")]["ours"].iloc[0] == 4.0
+
+        sub = b.filter_details("train", "bird")
+        assert set(sub["codec"]) == {"png"} and set(sub["stego_mode"]) == {"matching"}
+        assert set(sub["split"]) == {"train"} and set(sub["class_name"]) == {"bird"}
+        assert set(b.ours(sub)) == set(CIPHER_ORDER)
+        # passing the unfiltered details still never mixes variants
+        assert b.ours(b.details)["aes"]["psnr"] == pytest.approx(300.0 + 10.0 + 2.0)
+
+        with pytest.raises(ValueError):
+            b.select_variant("lzma", "matching")
+
+    def test_rui7_summary_only_and_choose_csv(self, tmp_path):
+        s_path, d_path = _synthetic_improvement_csvs(tmp_path)
+        b = load_benchmark_bundle(summary_path=s_path)  # details found next to the summary
+        assert b.details_path == d_path
+        d_path.unlink()
+        b = load_benchmark_bundle(summary_path=s_path)
+        assert b.details is None and b.is_improvement
+        ov = b.overview()
+        assert ov["n_images"] == 5 and ov["n_runs"] == 15
+        assert b.filter_details().empty
+
+    def test_rui7_baseline_details_ignored_for_improvement_summary(self, tmp_path):
+        s_path, d_path = _synthetic_improvement_csvs(tmp_path)
+        d_path.unlink()
+        pd.DataFrame({"cipher": ["aes"], "image_index": [0]}).to_csv(
+            tmp_path / "improvements.csv", index=False)  # no codec / stego_mode columns
+        b = load_benchmark_bundle(summary_path=s_path)
+        assert b.details is None and b.details_path is None
+
+    def test_rui7_baseline_bundle_unchanged(self):
+        b = load_benchmark_bundle()
+        assert not b.is_improvement and b.variant is None and b.variants == []
+        assert b.select_variant("png", "matching") is b and b.variant is None
+        assert b.ciphers == list(CIPHER_ORDER)
+        assert b.overview()["variant"] is None
+
+
+# ------------------------------------------------------------- widgets end-to-end (R-INT-4)
+class TestPhase7Widgets:
+    def test_tab1_compression_matching_png_tab2(self, cfg, tmp_path):
+        """Tab 1 (png + matching) -> save PNG -> Tab 2 opens it, no option -> 100 % match;
+        Tab 1 -> Tab 2 hand-off; Tab 3 with improvements; Tab 4 improvement CSV filters."""
+        from src.pipeline import save_stego_png
+        from src.ui.app_window import CT204App
+
+        root = _tk_root()
+        app = None
+        try:
+            app = CT204App(root, cfg, quiet_dialogs=True)
+            enc = app.tab_encrypt
+            assert enc.compression is None and enc.stego_mode == "replacement"  # yaml defaults
+            assert str(enc.codec_combo.cget("state")) == "disabled"
+            enc.set_improvements("png", "matching")
+            assert str(enc.codec_combo.cget("state")) == "readonly"
+            enc.key_selector.set_cipher("aes")
+            enc.key_selector.set_key(KEY_MODE_PASSPHRASE, "ct204-demo")
+            params = enc.collect_params()
+            assert params["compression"] == "png" and params["stego_mode"] == "matching"
+            enc.run()
+            _pump(root, app.runner)
+            res = enc.result
+            assert res is not None and res.is_exact and res.compressed and res.codec == "png"
+            assert res.stego_mode == "matching" and not res.was_scaled_up
+            values = enc.kpis.values()
+            assert any("→" in v and "×" in v for v in values)
+            assert any(v.endswith("%") for v in values)  # change rate badge
+            assert "png ×" in enc.improve_info.cget("text") and "χ² p" in enc.improve_info.cget("text")
+            assert enc.default_stego_filename() == "aes_png_matching_stego.png"
+
+            path = save_stego_png(tmp_path / enc.default_stego_filename(), res.stego_rgb)
+            dec = app.tab_decrypt
+            dec.key_selector.set_cipher("chaotic")  # filename guess must switch back to AES
+            dec.open_stego_path(path)
+            assert dec.key_selector.cipher_name == "aes"
+            dec.key_selector.set_key(KEY_MODE_PASSPHRASE, "ct204-demo")
+            dec.set_reference_secret(res.secret_gray)
+            assert dec.compress_label.cget("text") == "Phát hiện nén: —"
+            dec.decrypt()
+            _pump(root, app.runner)
+            out = dec.last_result
+            assert out.success and out.is_exact and out.recovery_mse == 0.0
+            assert dec.compress_label.cget("text") == "Phát hiện nén: Có (png)"
+            assert "KHÔI PHỤC HOÀN HẢO" in dec.banner.cget("text")
+
+            # wrong key on the compressed payload: friendly failure, no preview, no crash
+            dec.try_wrong_key()
+            _pump(root, app.runner)
+            assert dec.last_result.success is False and dec.banner.tone == "bad"
+            assert dec.last_result.stage in {"decrypt", "decompress"}
+
+            # Tab 1 -> Tab 2 hand-off with Chaotic + zlib (replacement)
+            enc.set_improvements("zlib", "replacement")
+            enc.key_selector.set_cipher("chaotic")
+            enc.key_selector.set_key(KEY_MODE_PAPER, None)
+            enc.run()
+            _pump(root, app.runner)
+            assert enc.result.codec == "zlib" and enc.result.is_exact
+            enc.send_to_decrypt()
+            dec.decrypt()
+            _pump(root, app.runner)
+            assert dec.last_result.success and dec.last_result.is_exact
+            assert dec.compress_label.cget("text") == "Phát hiện nén: Có (zlib)"
+            dec.try_wrong_key()  # chaotic wrong key -> decompress stage in the banner
+            _pump(root, app.runner)
+            assert dec.last_result.stage == "decompress"
+            assert "Giải nén thất bại" in dec.banner.cget("text")
+            assert "SAI KHÓA" in dec.banner.cget("text")
+
+            # back to the baseline: Tab 2 says "Không"
+            enc.set_improvements(None, "replacement")
+            enc.run()
+            _pump(root, app.runner)
+            assert not enc.result.is_improved
+            enc.send_to_decrypt()
+            dec.decrypt()
+            _pump(root, app.runner)
+            assert dec.compress_label.cget("text") == "Phát hiện nén: Không"
+
+            # Tab 3 with the improvement options
+            cmp_tab = app.tab_compare
+            cmp_tab.set_improvements("lzma", "matching")
+            assert cmp_tab.compression == "lzma" and cmp_tab.stego_mode == "matching"
+            cmp_tab.preset_var.set("156×156 — Bảng 2 (1-LSB)")
+            cmp_tab.run()
+            _pump(root, app.runner)
+            assert cmp_tab.result is not None and cmp_tab.result.compression == "lzma"
+            assert len(cmp_tab.table.rows()) == 3
+
+            # Tab 4: an improvement CSV enables the codec / stego_mode filters
+            s_path, _ = _synthetic_improvement_csvs(tmp_path / "bench")
+            bench = app.tab_benchmark
+            bench._load(summary_path=s_path)
+            _pump(root, app.runner)
+            assert bench.bundle.is_improvement
+            assert str(bench.codec_combo.cget("state")) == "readonly"
+            assert bench.codec_var.get() == "none" and bench.mode_var.get() == "replacement"
+            bench.codec_var.set("png")
+            bench.mode_var.set("matching")
+            bench._variant_changed()
+            assert bench.bundle.variant == ("png", "matching")
+            assert any("png · matching" in v for v in bench.kpis.values())
+            for chart in ("Phân bố PSNR / SSIM / Entropy Stego theo 5 lớp ảnh",
+                          "Phân bố thời gian mã hóa EncTime (µs) của 3 thuật toán"):
+                bench.chart_var.set(chart)
+                bench.refresh()
+            bench.load_default()  # baseline CSV: filters disabled neatly
+            _pump(root, app.runner, timeout=120)
+            assert not bench.bundle.is_improvement
+            assert str(bench.codec_combo.cget("state")) == "disabled"
+            assert bench.codec_var.get() == "— (CSV gốc)"
+            root.update()
+        finally:
+            if app is not None:
+                app.close()
+            else:
+                root.destroy()

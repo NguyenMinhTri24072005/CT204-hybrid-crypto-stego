@@ -40,8 +40,15 @@ metrics: visual (cover ↔ stego) · security (secret ↔ encrypted, và trên s
 | `src/metrics/visual.py` | MSE, PSNR, SSIM (Gaussian σ = 1,5 kiểu MATLAB) |
 | `src/metrics/security.py` | `measure_enc_time`, NPCR, UACI, entropy, hệ số tương quan, tương quan điểm ảnh kề nhau, `compute_dual_security_metrics` |
 | `src/ui/` | Ứng dụng Tkinter: `controller.py` không phụ thuộc Tk nên kiểm thử được; còn có `app_window.py`, `tabs/`, `widgets.py`, `worker.py` (luồng nền), `plots.py`, `theme.py` |
+| `configs/improvements.yaml` | Tham số Phase 7 (mặc định **tắt hết**): `compression` (codec, mức nén), `stego_ext` (`mode`, `matching_seed`), `benchmark_ext` (ma trận chạy). Đọc qua `src.improvements.config_ext.load_improvements_config()` |
+| `src/improvements/compression.py` | C1 – nén không mất dữ liệu trước khi mã hóa: blob = `codec_id` (1 byte) + dữ liệu nén (`zlib`, `lzma`, `png`); nén không lợi thì giữ bản thô. `encode_payload` / `decode_payload` (tự nhận biết theo độ dài bản rõ: `== H·W` là thô, `< H·W` là blob nén) |
+| `src/improvements/lsb_matching.py` | C2 – LSB matching ±1 (k = 1) và OPAP (k = 2, 3), là bước hậu xử lý trên `EmbedResult`; trích xuất không đổi |
+| `src/improvements/steganalysis.py` | Kiểm định χ² cặp giá trị (PoV): `pov_chi_square_pvalue`, `chi2_flagged` (p > 0,95) |
+| `src/improvements/pipeline_ext.py` | `run_pipeline_ext`, `hide_ext`, `reveal_ext`: nén → mã hóa → nhúng (replacement/matching) → trích → giải mã → giải nén, kèm chỉ số mới (`compress_ratio`, `bpp`, `change_rate`, `chi2_p`, `npcr_ps`/`uaci_ps`…) |
 | `scripts/run_single.py` | Chạy một cặp ảnh qua 3 thuật toán, xuất ảnh và histogram (Hình 4–5 của bài báo) |
 | `scripts/run_benchmark.py` | Chạy hàng loạt trên Linnaeus 5, xuất CSV (Bảng 2 của bài báo) |
+| `scripts/run_improvements_single.py`, `scripts/run_improvements_benchmark.py` | Phase 7: ma trận thuật toán × codec × kiểu nhúng trên một cặp ảnh / trên Linnaeus 5 |
+| `scripts/make_manifest.py` | Ghi manifest JSON tái lập (commit git, lệnh, cấu hình + SHA-256, phiên bản thư viện, CPU/OS) |
 | `notebooks/visualize_results.ipynb` | Phân tích và vẽ biểu đồ từ CSV benchmark |
 | `packaging/ct204_app.spec` | Cấu hình PyInstaller (chế độ onedir) |
 
@@ -103,6 +110,49 @@ Ví dụ chạy thử 50 ảnh:
 .\.venv\Scripts\python.exe -m scripts.run_benchmark --limit 50 --secret-size 156 156
 ```
 
+### Cải tiến Phase 7 (nén C1 + LSB matching C2)
+
+Chi tiết thiết kế ở [`Plans/05_IMPROVEMENTS/`](../Plans/05_IMPROVEMENTS/README.md). Các tính năng mới đều **tắt mặc định**: không bật gì thì bản mã và ảnh stego trùng từng bit với bản phục dựng. Ảnh stego cũ vẫn giải được, vì header 16 byte không đổi và việc giải nén được tự nhận biết theo độ dài bản rõ.
+
+**Một cặp ảnh** (ghi vào `results/improvements/single/`: ảnh, lưới histogram theo codec, `improvements_single.csv` và manifest):
+
+```powershell
+.\.venv\Scripts\python.exe -m scripts.run_improvements_single
+```
+
+**Benchmark Linnaeus 5** (ghi vào `results/improvements/`):
+
+```powershell
+.\.venv\Scripts\python.exe -m scripts.run_improvements_benchmark --secret-size 156 156 --cache-chaotic-mask
+```
+
+| Tùy chọn | Ý nghĩa |
+|---|---|
+| `--ciphers ...` | Thuật toán (mặc định `benchmark.ciphers` trong `default.yaml`) |
+| `--codecs none zlib lzma png` | Codec nén; `none` là không nén (mặc định `benchmark_ext.codecs`) |
+| `--modes replacement matching` | Kiểu nhúng (mặc định `benchmark_ext.modes`) |
+| `--stride K` | Chỉ lấy mỗi ảnh thứ K (`all_entries[::K]`, trước `--limit`); `--stride 8` cho đúng 1.000 ảnh phân tầng (5 lớp × (150 `train` + 50 `test`)). `image_index` giữ chỉ số gốc trong 8.000 ảnh |
+| `--secret-mode fixed\|dataset` | `fixed`: một ảnh bí mật cho mọi ảnh phủ; `dataset`: ảnh bí mật của ảnh phủ *i* là ảnh Linnaeus thứ `(i + 1) mod N` (cần `--secret-size`) |
+| `--improvements-config PATH` | Tệp YAML khác thay cho `configs/improvements.yaml` |
+| `--data-dir`, `--secret`, `--secret-size`, `--limit`, `--vary-key-per-image`, `--cache-chaotic-mask`, `--out-dir`, `--csv-name`, `--config`, `--quiet` | Như `run_benchmark` |
+
+Chương trình xuất ba tệp:
+- `improvements_results.csv`: các cột của `benchmark_results.csv` cộng thêm `codec, compressed, stego_mode, raw_len, blob_len, ct_len, compress_ratio, bpp, change_rate, compress_time_s, total_time_s, enc_overlap_n, npcr_ps, uaci_ps, chi2_p, chi2_flagged, chi2_p_cover, secret_name`;
+- `improvements_summary_table2.csv`: trung bình theo `(cipher, codec, stego_mode)`;
+- `improvements_manifest.json`: manifest tái lập của lượt chạy.
+
+**Đối chứng pipeline gốc trên cùng tập con** (gọi `src.pipeline.run_pipeline` lõi, cùng cột với `benchmark_results.csv`, ghi vào `results/baseline_subset/` kèm `benchmark_manifest.json`):
+
+```powershell
+.\.venv\Scripts\python.exe -m scripts.run_baseline_subset --stride 8 --secret-size 156 156 --cache-chaotic-mask
+```
+
+**Manifest cho một lượt chạy bất kỳ** (mọi thứ sau `--` là tham số của lệnh được ghi lại):
+
+```powershell
+.\.venv\Scripts\python.exe -m scripts.make_manifest --out results/baseline_rerun/benchmark_manifest.json -- --secret-size 156 156 --cache-chaotic-mask
+```
+
 ### Ứng dụng desktop
 
 ```powershell
@@ -114,6 +164,12 @@ Ví dụ chạy thử 50 ảnh:
 
 `--smoke` dựng đủ 4 tab rồi tự thoát, dùng để kiểm tra khởi động.
 
+Các tùy chọn Phase 7 trong giao diện (mặc định lấy từ `configs/improvements.yaml`, tức đúng như bài báo):
+- **Tab 1**: mục "4. Cải tiến" có ô *Nén lossless trước mã hóa* kèm codec (`zlib`, `lzma`, `png`) và kiểu nhúng (*LSB replacement* / *LSB matching ±1*). Sau khi chạy, tab hiện `raw_len → ct_len (×tỷ lệ)`, số LSB, có phóng ảnh phủ hay không, change rate và χ² p. Histogram bản mã vẽ trên đúng `ct_len` byte.
+- **Tab 2**: không có ô chọn nào. Dòng *Phát hiện nén: Có (codec) / Không* cho biết kết quả tự nhận biết. Nếu giải nén lỗi (thường do sai khóa với Chaotic hoặc payload bị sửa), kết quả báo ở giai đoạn `decompress`.
+- **Tab 3**: chọn codec và kiểu nhúng áp dụng cho cả 3 thuật toán; bảng có thêm cột *Nén*, *Kiểu nhúng*, `ct_len`, change rate, χ² p.
+- **Tab 4**: nút *Nạp CSV cải tiến* đọc `results/improvements/`. Bộ lọc *Codec* / *Kiểu nhúng* chọn đúng một cấu hình để tính bảng và biểu đồ; với CSV gốc, hai bộ lọc này bị tắt.
+
 ### Đóng gói `.exe`
 
 ```powershell
@@ -123,7 +179,7 @@ Ví dụ chạy thử 50 ảnh:
 .\.venv\Scripts\pyinstaller.exe packaging\ct204_app.spec
 ```
 
-Kết quả nằm ở `dist/CT204_CryptoStego/CT204_CryptoStego.exe`. Bản đóng gói có kèm cấu hình, ảnh mẫu và CSV kết quả, nhưng không kèm 8.000 ảnh Linnaeus 5. Cache Numba được đặt trong thư mục tạm của hệ điều hành.
+Kết quả nằm ở `dist/CT204_CryptoStego/CT204_CryptoStego.exe`. Bản đóng gói có kèm cấu hình (`default.yaml`, `improvements.yaml`), ảnh mẫu và CSV kết quả (gồm cả CSV cải tiến trong `results/improvements/` nếu đã chạy benchmark), nhưng không kèm 8.000 ảnh Linnaeus 5. Cache Numba được đặt trong thư mục tạm của hệ điều hành.
 
 ## Kiểm thử
 
@@ -140,13 +196,24 @@ Kết quả nằm ở `dist/CT204_CryptoStego/CT204_CryptoStego.exe`. Bản đó
 | `tests/test_lsb.py` | Nhúng/trích xuất, header và CRC, chọn `num_lsb`, phóng to ảnh phủ |
 | `tests/test_metrics.py` | Các công thức MSE/PSNR/SSIM/NPCR/UACI/entropy/tương quan |
 | `tests/test_pipeline.py` | Đầu cuối: ảnh khôi phục trùng khớp, MSE = 0 |
-| `tests/test_ui_controller.py` | Controller của UI: chế độ khóa, Tamper Lab, so sánh, dashboard |
+| `tests/test_ui_controller.py` | Controller của UI: chế độ khóa, Tamper Lab, so sánh, dashboard; Phase 7 R-UI-1…7 và luồng widget Tab 1 → PNG → Tab 2 |
+| `tests/test_compression.py`, `tests/test_pipeline_ext.py` | Phase 7 – nén C1 và pipeline mở rộng (R-COMP, R-REG) |
+| `tests/test_lsb_matching.py`, `tests/test_steganalysis.py` | Phase 7 – LSB matching / OPAP (R-LSBM) và χ² (R-STEG) |
+| `tests/test_improvements_scripts.py`, `tests/test_make_manifest.py` | Phase 7 – script benchmark cải tiến (bộ dữ liệu giả lập nhỏ) và manifest |
 
-Tổng cộng có 347 bài kiểm thử, chạy mất khoảng 40 giây.
+Tổng cộng có 712 bài kiểm thử. Bộ nhanh (`-m "not slow"`, 710 bài) chạy mất khoảng 1,5 phút; 2 bài `slow` cần bộ Linnaeus 5:
+
+```powershell
+.\.venv\Scripts\pytest.exe -q -m "not slow"
+```
+```powershell
+.\.venv\Scripts\pytest.exe -q -m slow
+```
 
 ## Lưu ý
 
-- **Không hard-code tham số.** Mọi giá trị đều lấy từ `configs/default.yaml`.
+- **Không hard-code tham số.** Mọi giá trị đều lấy từ `configs/default.yaml`; tham số cải tiến Phase 7 lấy từ `configs/improvements.yaml`.
+- **Phase 7 không sửa mã lõi Phase 1–4** (`src/crypto/`, `src/stego/lsb.py`, `src/pipeline.py`, `src/metrics/`, `scripts/run_single.py`, `scripts/run_benchmark.py`, `configs/default.yaml`). Kiểm tra bằng `git diff --stat v1.0-baseline -- <các tệp lõi>`, kết quả phải rỗng.
 - **Khóa sinh tất định từ `crypto.key_seed`** nên các lần chạy cho kết quả lặp lại được. Khóa không bao giờ được lưu trong ảnh stego.
 - **Đo EncTime chỉ tính `cipher.encrypt`**, dùng `time.perf_counter()`. Thuật toán Chaotic được chạy khởi động một lần trước để loại thời gian biên dịch JIT.
 - **Bỏ qua khi commit:** `data/linnaeus5/` và các kết quả chạy tùy ý được bỏ qua qua `SOURCES/.gitignore`. Chỉ hai CSV chính thức và `results/single/` được commit.
