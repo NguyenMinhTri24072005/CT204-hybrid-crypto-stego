@@ -6,3 +6,5 @@ data/linnaeus5/
 results/*.csv
 results/*.png
 .ipynb_checkpoints/
+# Office temp lock files
+~$*

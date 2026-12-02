@@ -9,7 +9,7 @@ Tài liệu này là **bảng điều khiển trung tâm (Master Tracker)** dàn
 
 ## 1. Bảng Theo dõi Trạng thái Dự án Hiện tại (Project Dashboard)
 
-*Cập nhật: 27/11/2026 — Đã hoàn thành và chốt Git toàn bộ GĐ1 → GĐ5 (`f03d754`: 275/275 tests, thực nghiệm 8,000 ảnh Linnaeus 5 khôi phục 100%, và Notebook 11 biểu đồ). Đang chuyển sang **Giai đoạn 6: Xây dựng Ứng dụng Desktop Tkinter Offline & Đóng gói `.exe`** theo đặc tả [04_TKINTER_UI_SPEC_AND_PLAN.md](./04_TKINTER_UI_SPEC_AND_PLAN.md).*
+*Cập nhật: 03/12/2026 — Đã hoàn thành và chốt Git toàn bộ GĐ1 → GĐ6 (`3787bf6`, `764bd59`: 347/347 tests, ứng dụng Desktop Tkinter Offline và đóng gói `.exe`). Đang chuyển sang **Giai đoạn 7: Cải tiến sau phục dựng (Nén Lossless C1 & LSB Matching/OPAP C2)** theo bộ đặc tả [05_IMPROVEMENTS/README.md](./05_IMPROVEMENTS/README.md).*
 
 | Giai đoạn | Hạng mục chính | Trạng thái | Người thực hiện chính | Người Review / Nghiệm thu | Git Commit |
 |---|---|---|---|---|---|
@@ -21,8 +21,9 @@ Tài liệu này là **bảng điều khiển trung tâm (Master Tracker)** dàn
 | **Giai đoạn 4** | Tầng Metrics kép (`src/metrics/visual.py`, `security.py`, `__init__.py`) + tích hợp `pipeline.py` + Scripts (`run_single.py`, `run_benchmark.py`) + `tests/test_metrics.py` theo `BM-01, BM-08, BM-09, BM-10` | ✅ **Hoàn thành & Đã Audit** *(`275/275 PASSED`)* | **Gemini (Carbon)** | **Claude Code (Opus)** (audit pass) + **Gemini** (SSIM Gaussian `σ=1.5`) | `93c72e1` |
 | **Giai đoạn 5A (Thực nghiệm)** | Chạy `run_single` (Hình 4–5) & `run_benchmark` trên **8,000 ảnh Linnaeus 5** (`24,000` lượt chạy, khôi phục `100%`) | ✅ **Hoàn thành** | **Bạn** | **Gemini** (đã kiểm chứng & đối chiếu Bảng 2) | `f03d754` |
 | **Giai đoạn 5B (Notebook)** | Viết & thực thi `SOURCES/notebooks/visualize_results.ipynb` (nạp dữ liệu từ GitHub clone, 11 biểu đồ đa chiều & bảng tổng hợp) | ✅ **Hoàn thành** | **Gemini (Carbon)** | **Bạn** | `f03d754` |
-| **Giai đoạn 6A (Desktop UI)** | Thiết kế đặc tả [04_TKINTER_UI_SPEC_AND_PLAN.md](./04_TKINTER_UI_SPEC_AND_PLAN.md) & Cài đặt ứng dụng Tkinter Offline (`SOURCES/app.py`, `SOURCES/src/ui/*`, `tests/test_ui_controller.py`) | ✅ **Hoàn thành & Đã Audit** *(`347/347 PASSED`)* | **Gemini** (Spec) + **Claude Code (Opus)** (Code) | **Gemini** (Audit pass + sửa 3 điểm biên) + **Bạn** | ⏳ Sẵn sàng `git commit` |
-| **Giai đoạn 6B (Đóng gói `.exe`)** | Cấu hình `PyInstaller` (`ct204_app.spec` + `build_exe.ps1`), nhúng `configs/`, `sample/`, `results/*.csv` và xuất file `.exe` chạy độc lập | ⏳ **Kế hoạch tiếp theo** | **Claude / Gemini** + **Bạn** | **Bạn** chạy kiểm thử `.exe` ngoài `.venv` | ⏳ Chưa thực hiện |
+| **Giai đoạn 6A (Desktop UI)** | Thiết kế đặc tả [04_TKINTER_UI_SPEC_AND_PLAN.md](./04_TKINTER_UI_SPEC_AND_PLAN.md) & Cài đặt ứng dụng Tkinter Offline (`SOURCES/app.py`, `SOURCES/src/ui/*`, `tests/test_ui_controller.py`) | ✅ **Hoàn thành & Đã Audit** *(`347/347 PASSED`)* | **Gemini** (Spec) + **Claude Code (Opus)** (Code) | **Gemini** (Audit pass) + **Bạn** | `3787bf6` |
+| **Giai đoạn 6B (Đóng gói `.exe`)** | Cấu hình `PyInstaller` (`ct204_app.spec`), nhúng `configs/`, `sample/`, `results/*.csv` và xuất `CT204_CryptoStego.exe` độc lập | ✅ **Hoàn thành** | **Claude / Gemini** + **Bạn** | **Bạn** | `764bd59` |
+| **Giai đoạn 7 (Cải tiến C1 + C2)** | Nén Lossless trước mã hóa (`zlib`/`lzma`/`png`) + LSB Matching ±1 / OPAP + Kiểm định PoV χ² + Benchmark mở rộng + UI + Đóng gói `.exe` mới (`I0 → I6`) | ⏳ **Đang triển khai** | **Claude Code (Opus)** (Build) | **Gemini (Carbon)** (Audit Spec & Code) + **Bạn** | ⏳ Theo dõi tại `05_IMPROVEMENTS/04_CHECKLIST.md` |
 
 ---
 
@@ -145,9 +146,20 @@ Tài liệu này là **bảng điều khiển trung tâm (Master Tracker)** dàn
 
 - **Đặc tả kỹ thuật chuẩn:** [04_TKINTER_UI_SPEC_AND_PLAN.md](./04_TKINTER_UI_SPEC_AND_PLAN.md)
 - **Giai đoạn 6A — Cài đặt Giao diện Desktop Tkinter (`SOURCES/app.py`, `SOURCES/src/ui/*`, `SOURCES/tests/test_ui_controller.py`):**
-  - [ ] **Claude Code (Opus)** cài đặt đầy đủ 4 Tab (Mã hóa & Giấu tin, Giải mã & Tamper Lab, So sánh trực tiếp 3 thuật toán, Dashboard 8,000 ảnh) + `resources.py` sẵn sàng cho `PyInstaller`, không chạm vào code lõi GĐ1–GĐ4.
-  - [ ] **Antigravity (Gemini)** audit code, kiểm tra `git diff` tầng lõi = 0, chạy `pytest` toàn hệ thống và kiểm thử khởi chạy ứng dụng.
-  - [ ] **Bạn** trải nghiệm trực tiếp giao diện `.\.venv\Scripts\python.exe app.py` và chốt Git commit GĐ6A.
+  - [x] **Claude Code (Opus)** cài đặt đầy đủ 4 Tab (Mã hóa & Giấu tin, Giải mã & Tamper Lab, So sánh trực tiếp 3 thuật toán, Dashboard 8,000 ảnh) + `resources.py` sẵn sàng cho `PyInstaller`, không chạm vào code lõi GĐ1–GĐ4.
+  - [x] **Antigravity (Gemini)** audit code, kiểm tra `git diff` tầng lõi = 0, chạy `pytest` toàn hệ thống (`347/347 PASSED`) và kiểm thử khởi chạy ứng dụng.
+  - [x] **Bạn** trải nghiệm trực tiếp giao diện và chốt Git commit GĐ6A (`3787bf6`).
 - **Giai đoạn 6B — Đóng gói thành file `.exe` độc lập bằng `PyInstaller`:**
-  - [ ] Tạo cấu hình `SOURCES/packaging/ct204_app.spec` + `build_exe.ps1` (hỗ trợ `NUMBA_CACHE_DIR` và nhúng `configs/`, `data/sample/`, `results/*.csv`).
-  - [ ] Xuất bản `.exe` và kiểm thử chạy độc lập hoàn toàn ngoài môi trường Python `.venv`.
+  - [x] Tạo cấu hình `SOURCES/packaging/ct204_app.spec` (hỗ trợ `NUMBA_CACHE_DIR` và nhúng `configs/`, `data/sample/`, `results/*.csv`).
+  - [x] Xuất bản `.exe` và kiểm thử chạy độc lập (`764bd59`).
+
+---
+
+### Bước 7: Triển khai Cải tiến sau Phục dựng — Nén Lossless (C1) & LSB Matching / OPAP (C2) (Giai đoạn 7)
+
+- **Bộ đặc tả & quy tắc nghiệm thu chuẩn:** [05_IMPROVEMENTS/README.md](./05_IMPROVEMENTS/README.md) (`01_SPEC_COMPRESSION.md`, `02_SPEC_LSB_MATCHING.md`, `03_IMPLEMENTATION_PLAN.md`, `04_CHECKLIST.md`, `05_TEST_RULES.md`).
+- **Lộ trình 4 chặng giao việc cho Claude Code (Opus) và Audit chéo bởi Gemini:**
+  - [ ] **Chặng 1 (`I0 + I1`):** Chốt mốc baseline (`make_manifest.py`, `baseline_rerun`) + Tầng Nén Lossless C1 (`configs/improvements.yaml`, `config_ext.py`, `compression.py`, `pipeline_ext.py`, `test_compression.py`, `test_pipeline_ext.py`).
+  - [ ] **Chặng 2 (`I2 + I3`):** LSB Matching ±1 / OPAP C2 + Kiểm định PoV χ² (`lsb_matching.py`, `steganalysis.py`, đồng bộ `run_experiments.py`, `test_lsb_matching.py`, `test_steganalysis.py`) + CLI đánh giá (`run_improvements_single.py`, `run_improvements_benchmark.py`).
+  - [ ] **Chặng 3 (`I4`):** Mở rộng 4 Tab UI Desktop Tkinter (`controller.py`, `tabs/*`, `test_ui_controller.py`).
+  - [ ] **Chặng 4 (`I5 + I6`):** Chạy thực nghiệm đầy đủ Lượt A–D, tạo `notebooks/improvements_analysis.ipynb`, cập nhật tài liệu, đóng gói lại `CT204_CryptoStego.exe` và điền Biên bản nghiệm thu.

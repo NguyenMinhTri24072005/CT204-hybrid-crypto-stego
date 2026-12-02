@@ -10,6 +10,7 @@ Thư mục này nằm độc lập bên ngoài `SOURCES/` để lưu trữ toàn
 | 2 | [02_EXECUTION_PLAN_AND_ROLES.md](./02_EXECUTION_PLAN_AND_ROLES.md) | **Kế hoạch Thực hiện Chi tiết & Phân công Vai trò:** Bảng theo dõi tiến độ dự án hiện tại (GĐ1 đã hoàn thành bởi Claude Code), ma trận phân việc tối ưu theo thế mạnh từng tác nhân (**Bạn** vs. **Claude Opus** vs. **Gemini Neon/Carbon**), checklist nghiệm thu từng giai đoạn, chuẩn bị dữ liệu và prompt điều phối. |
 | 3 | [03_TECHNICAL_BLIND_SPOTS_AND_DECISIONS.md](./03_TECHNICAL_BLIND_SPOTS_AND_DECISIONS.md) | **Hồ sơ 10 Điểm mù Kỹ thuật & Quyết định Thiết kế (ADR):** Liệt kê 10 điểm bài báo gốc bỏ ngỏ hoặc mâu thuẫn nội tại, bằng chứng suy luận ngược từ PDF/Histogram/Table 2, phân tích các phương án đề xuất, phương án tốt nhất được chọn và lý do lựa chọn. Rất hữu ích khi viết phần Phương pháp & Bàn luận của báo cáo CT204. |
 | 4 | [04_TKINTER_UI_SPEC_AND_PLAN.md](./04_TKINTER_UI_SPEC_AND_PLAN.md) | **Đặc tả Kỹ thuật & Kế hoạch Ứng dụng Desktop Tkinter + Đóng gói `.exe` (Giai đoạn 6):** Kiến trúc giao diện `tkinter`/`ttk` chạy Offline 100%, tách biệt hoàn toàn khỏi lõi `src/`, hợp đồng 2 chế độ khóa (Seed chuẩn & Passphrase), 4 Tab chức năng (kèm Phòng thí nghiệm Tấn công/Toàn vẹn), kiểm thử tự động và thiết kế đóng gói `.exe` bằng PyInstaller. |
+| 5 | [05_IMPROVEMENTS/](./05_IMPROVEMENTS/README.md) | **Hướng cải tiến sau phục dựng (Giai đoạn 7):** Đặc tả nén không mất dữ liệu trước khi mã hóa (C1) và LSB matching ±1 / OPAP (C2), kế hoạch triển khai I0–I6, checklist tiến độ và bộ quy tắc kiểm thử/nghiệm thu. Mọi cải tiến mặc định tắt, không sửa lõi Phase 1–4. |
 
 ## Cấu trúc tổng thể Repository hiện tại
 
@@ -26,7 +27,8 @@ Project/                                              # Git repository root
 │   ├── 01_TECHNICAL_SPEC.md                          # Đặc tả kỹ thuật chi tiết GĐ1–GĐ4
 │   ├── 02_EXECUTION_PLAN_AND_ROLES.md                # Lộ trình, tiến độ & phân công Người / Claude / Gemini
 │   ├── 03_TECHNICAL_BLIND_SPOTS_AND_DECISIONS.md     # 10 điểm mù bài báo, các đề xuất & lý do chốt thiết kế
-│   └── 04_TKINTER_UI_SPEC_AND_PLAN.md                # Đặc tả ứng dụng Desktop Tkinter Offline & kế hoạch đóng gói .exe
+│   ├── 04_TKINTER_UI_SPEC_AND_PLAN.md                # Đặc tả ứng dụng Desktop Tkinter Offline & kế hoạch đóng gói .exe
+│   └── 05_IMPROVEMENTS/                              # [GĐ7] Cải tiến: spec nén + LSB matching, plan, checklist, quy tắc test
 └── SOURCES/                                          # Thư mục mã nguồn Python 3.12 + .venv
     ├── .venv/                                        # Virtual environment cục bộ (Python 3.12.8)
     ├── app.py                                        # [GĐ6A] Entry point ứng dụng Desktop Tkinter Offline
