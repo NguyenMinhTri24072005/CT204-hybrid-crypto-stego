@@ -1,0 +1,21 @@
+# Phase 7 improvements (Plans/05_IMPROVEMENTS) — optional, every feature OFF by default.
+# configs/default.yaml stays the single source of the Phase 1–4 reproduction parameters;
+# this file only adds parameters for C1 (lossless compression) and C2 (LSB matching).
+# Load with src.improvements.config_ext.load_improvements_config().
+
+compression:                  # C1 — 01_SPEC_COMPRESSION.md
+  enabled: false              # default OFF (R1.5): ciphertext/stego identical to baseline
+  codec: zlib                 # zlib | lzma | png
+  zlib_level: 9               # zlib.compress level 0..9
+  lzma_preset: 9              # lzma.compress preset 0..9 (.xz container, CRC check)
+  png_level: 9                # cv2.IMWRITE_PNG_COMPRESSION 0..9
+
+stego_ext:                    # C2 — 02_SPEC_LSB_MATCHING.md
+  mode: replacement           # replacement | matching
+  matching_seed: 7            # rng seed for ±1 / OPAP tie-breaking
+
+benchmark_ext:                # I3 — scripts/run_improvements_benchmark.py
+  codecs: [none, zlib, lzma, png]
+  modes: [replacement, matching]
+  secret_mode: fixed          # fixed | dataset
+  csv_name: improvements_results.csv
