@@ -21,6 +21,8 @@ optional_files = [
     # Phase 7 benchmark (Tab 4 "Nạp CSV cải tiến"), only when the full run has produced them
     (ROOT / "results" / "improvements" / "improvements_summary_table2.csv", "results/improvements"),
     (ROOT / "results" / "improvements" / "improvements_results.csv", "results/improvements"),
+    # Phase 7 I5: summary of the full 8,000-image png + matching run (24,000 runs)
+    (ROOT / "results" / "improvements" / "full8000_png_matching_summary_table2.csv", "results/improvements"),
 ]
 for src_path, dest_dir in optional_files:
     if src_path.is_file():

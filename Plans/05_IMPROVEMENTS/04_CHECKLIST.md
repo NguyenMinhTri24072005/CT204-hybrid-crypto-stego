@@ -9,11 +9,11 @@ Mã yêu cầu (R…) tham chiếu tới [01](./01_SPEC_COMPRESSION.md) / [02](.
 |---|---|---|---|---|
 | I0 Mốc so sánh | ✅ Xong (rerun rút gọn; bản đầy đủ dời sang sau I4) | 2026-12-03 | 2026-12-03 | `f666b9e` |
 | I1 Nén (C1) | ✅ Xong | 2026-12-03 | 2026-12-03 | `f666b9e` |
-| I2 LSB matching (C2) | ✅ Xong | 2026-12-03 | 2026-12-03 | |
-| I3 Script đánh giá | ✅ Xong (mới chạy thử `--limit 50`; lượt đầy đủ dời sang sau I4) | 2026-12-03 | 2026-12-03 | |
-| I4 UI | ✅ Xong (chưa commit; thử tay R-INT-4 do người dùng xác nhận) | 2026-12-03 | 2026-12-03 | |
-| I5 Phân tích + báo cáo | ⬜ Chưa làm | | | |
-| I6 Đóng gói + nghiệm thu | ⬜ Chưa làm | | | |
+| I2 LSB matching (C2) | ✅ Xong | 2026-12-03 | 2026-12-03 | `f2ab82e` |
+| I3 Script đánh giá | ✅ Xong (thêm `--stride`, `run_baseline_subset.py`) | 2026-12-03 | 2026-12-03 | `f2ab82e` |
+| I4 UI | ✅ Xong (thử tay R-INT-4 chờ người dùng xác nhận) | 2026-12-03 | 2026-12-03 | `f2ab82e` |
+| I5 Phân tích + báo cáo | ✅ Xong (số liệu tại `f2ab82e`; notebook/báo cáo/README chưa commit) | 2026-12-03 | 2026-12-03 | |
+| I6 Đóng gói + nghiệm thu | ✅ Xong (biên bản ĐẠT; R-INT-4 SKIP chờ thử tay) | 2026-12-03 | 2026-12-03 | |
 
 Ký hiệu trạng thái: ⬜ chưa làm · 🟨 đang làm · ✅ xong · ⛔ bị chặn (ghi lý do vào "Vấn đề mở").
 
@@ -72,17 +72,30 @@ Ký hiệu trạng thái: ⬜ chưa làm · 🟨 đang làm · ✅ xong · ⛔ b
 
 ## I5 – Phân tích và tài liệu
 - [x] Thêm `--stride K` vào `run_improvements_benchmark.py` và tạo `scripts/run_baseline_subset.py` (chạy lại `run_pipeline` lõi trên cùng tập con), kèm test. — 2026-12-03
-- [ ] Chạy đối chứng `run_baseline_subset` + lượt A, B, C trên **tập con phân tầng 1.000 ảnh (`--stride 8`)**, một đợt duy nhất sau khi commit sạch, và lượt D; lưu CSV và manifest (xem Ghi chú "Khảo sát I5 trên 1.000 ảnh").
-- [ ] `notebooks/improvements_analysis.ipynb` gồm bảng trước/sau và biểu đồ.
-- [ ] Mục "Cải tiến" trong báo cáo LaTeX; biên dịch 0 lỗi.
-- [ ] Cập nhật `README.md`, `SOURCES/README.md`, `CLAUDE.md` (cấu hình và CLI đã cập nhật ở I4; còn số liệu kết quả sau lượt chạy đầy đủ).
-- [ ] **Nghiệm thu:** R-ACC-1…5 đạt hoặc có giải thích.
+- [x] Giai đoạn sàng lọc trên **1.000 ảnh phân tầng (`--stride 8`)**, chạy tại commit sạch `f2ab82e`, có CSV và manifest:
+  - đối chứng `results/baseline_rerun/`;
+  - lượt A `improvements_*`, lượt B `runB_matching_2x2_*`, lượt C `runC_dataset_secret_*`;
+  - lượt D `single/`. — 2026-12-03
+- [x] Giai đoạn đối đầu toàn phần: `png + matching` × 3 cipher trên **đủ 8.000 ảnh** (`full8000_png_matching_*`, 24.000 lượt), so với CSV chính thức `none + replacement`. — 2026-12-03
+- [x] `notebooks/improvements_analysis.ipynb` (32 ô, đã thực thi sẵn), gồm:
+  - nghiệm thu R-REG-2 / R-ACC;
+  - chọn mẫu phân tầng;
+  - trước/sau trên coins;
+  - lượt A, B, C;
+  - đối đầu 8.000 ảnh;
+  - `compress_time_s` so với `enc_time_s`.
+
+  Notebook cũ `visualize_results.ipynb` không đổi. — 2026-12-03
+- [x] Mục 3.9 "Cải tiến đề xuất và đánh giá thực nghiệm" (`chapters/chuong3_caitien.tex`); hình sinh bằng `tools/make_improvement_figures.py`, kèm số liệu ở `tools/out/improvements.json`. Đã cập nhật Kết luận, Hạn chế (phạm vi 1.000 ảnh) và Hướng phát triển. XeLaTeX → BibTeX → XeLaTeX ×2 (biên dịch trong bản sao): 0 lỗi, 0 overfull, 0 tham chiếu thiếu. — 2026-12-03
+- [x] Cập nhật `README.md`, `SOURCES/README.md` (bảng sàng lọc N = 1.000 ảnh phân tầng `--stride 8` và đối đầu 8.000 ảnh, lệnh chạy từng lượt) và `CLAUDE.md`. — 2026-12-03
+- [x] **Nghiệm thu:** R-ACC-1…5 PASS (xem biên bản `test_reports/2026-12-03.md`). — 2026-12-03
 
 ## I6 – Đóng gói và nghiệm thu
 - [x] Cập nhật `packaging/ct204_app.spec` (kèm `improvements.yaml`, và `results/improvements/improvements_{summary_table2,results}.csv` nếu đã có). Chưa build. — 2026-12-03
-- [ ] Build `.exe`; chạy `CT204_CryptoStego.exe --smoke`.
-- [ ] Điền biên bản nghiệm thu (05 §9).
-- [ ] **Nghiệm thu:** không còn mục FAIL.
+- [x] Thêm `results/improvements/full8000_png_matching_summary_table2.csv` vào `optional_files` của spec. — 2026-12-03
+- [x] Build `.exe` (`pyinstaller packaging\ct204_app.spec --noconfirm --clean`, ≈ 3 phút, 434 MB). `dist\CT204_CryptoStego\CT204_CryptoStego.exe --smoke` thoát mã 0 (R-INT-5). — 2026-12-03
+- [x] Điền biên bản nghiệm thu (05 §9): [`test_reports/2026-12-03.md`](./test_reports/2026-12-03.md). — 2026-12-03
+- [x] **Nghiệm thu:** không còn mục FAIL; chỉ R-INT-4 SKIP, chờ thử tay. — 2026-12-03
 
 ---
 
@@ -154,3 +167,8 @@ Ký hiệu trạng thái: ⬜ chưa làm · 🟨 đang làm · ✅ xong · ⛔ b
     | B | `... --stride 8 --ciphers aes --codecs none png --modes replacement matching --secret-size 156 156 --cache-chaotic-mask --csv-name run_b_results.csv` | ≈ 5 phút |
     | C | `... --stride 8 --ciphers aes --codecs none png --modes replacement --secret-mode dataset --secret-size 156 156 --cache-chaotic-mask --csv-name run_c_results.csv` | ≈ 2,5 phút |
     | D | `.\.venv\Scripts\python.exe -m scripts.run_improvements_single` | ≈ 40 giây |
+- **2026-12-03 – I5/I6 hoàn tất.** Biên bản đầy đủ ở [`test_reports/2026-12-03.md`](./test_reports/2026-12-03.md).
+  - **Tên tệp thực tế** khác bảng lệnh dự kiến ở trên: lượt A ghi tên mặc định `improvements_*`, B là `runB_matching_2x2_*`, C là `runC_dataset_secret_*`; đối chứng ghi vào `results/baseline_rerun/`. Lệnh chính xác nằm trong từng manifest và trong `SOURCES/README.md`.
+  - **Bổ sung giai đoạn 2:** `png + matching` × 3 cipher chạy trên đủ 8.000 ảnh (1.481 s). Kết quả: PSNR 51,18 → 52,94 dB (100% cặp ảnh cải thiện), bpp 0,99 → 0,66, χ² 99,84% → 14,65–15,41%. Nén png tốn ≈ 2,1–2,5 ms mỗi ảnh.
+  - **Thời gian cùng phiên (1.000 ảnh):** EncTime đối chứng 3DES / AES / Chaotic = 1.610 / 146 / 43 µs; CSV chính thức 8.000 ảnh = 1.303 / 111 / 31 µs.
+  - **Quan sát:** lzma (≈ 27 ms) làm EncTime đo ngay sau đó tăng gần gấp đôi với AES và Chaotic.

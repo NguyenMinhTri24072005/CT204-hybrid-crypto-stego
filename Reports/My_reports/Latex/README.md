@@ -43,7 +43,11 @@ Chạy từ thư mục `SOURCES` (không sửa mã nguồn lõi):
 .\.venv\Scripts\python.exe ..\Reports\My_reports\Latex\tools\make_figures.py
 .\.venv\Scripts\python.exe ..\Reports\My_reports\Latex\tools\make_theory_figures.py
 .\.venv\Scripts\python.exe ..\Reports\My_reports\Latex\tools\run_experiments.py
+.\.venv\Scripts\python.exe ..\Reports\My_reports\Latex\tools\make_improvement_figures.py
 ```
+`make_improvement_figures.py` (Phase 7) đọc `SOURCES/results/{benchmark_*, baseline_rerun/, improvements/}`
+và `tools/out/experiments.json`, rồi sinh `figures/generated/imp_*.png` cùng `tools/out/improvements.json`
+cho mục "Cải tiến đề xuất và đánh giá thực nghiệm" (`chapters/chuong3_caitien.tex`).
 `run_experiments.py` ghi toàn bộ số liệu bổ sung (độ nhạy khóa, phân tích vi sai, tấn công biết bản rõ,
 tamper lab, kiểm định χ²) vào `tools/out/experiments.json`; các bảng ở mục 3.7–3.8 lấy số từ đây.
 Ảnh giao diện được chụp bằng `tools/shoot_ui.py`.

@@ -31,9 +31,25 @@ Python. Các kết quả chính gồm:
         (đổi một điểm ảnh chỉ đổi một byte bản mã). CBC với IV cố định chỉ khuếch tán về phía sau.
         Giấu tin LSB thay thế bị kiểm định $\chi^2$ phát hiện ở $99.84\%$ ảnh stego và bị phá hủy bởi
         nén JPEG hay nhiễu nhẹ.
+  \item \textbf{Về cải tiến}: cài đặt hai cải tiến tùy chọn, mặc định tắt nên không làm đổi kết quả
+        tái hiện. C1 nén ảnh bí mật (zlib, lzma, png), tự nhận biết khi giải mã mà không đổi header.
+        C2 dùng LSB matching $\pm1$ ở $k = 1$ và OPAP ở $k \ge 2$. Hai cải tiến được đánh giá qua hai
+        giai đoạn (\muc{sec:caitien}):
+        \begin{itemize}
+          \item Sàng lọc trên \textbf{N = 1000 ảnh phân tầng} (\code{--stride 8}), đối chứng với
+                pipeline gốc chạy lại trên đúng 1000 ảnh đó. Kết quả chọn ra cấu hình
+                \code{png + matching}.
+          \item Đối đầu với pipeline gốc trên đủ \textbf{8000 ảnh}, \num{24000} lượt mỗi bên. Cấu hình
+                cải tiến vẫn khôi phục chính xác $100\%$; tải nhúng giảm từ $0.99$ xuống $0.66$ bpp; PSNR
+                tăng từ \SI{51.18}{dB} lên \SI{52.94}{dB}, với $100\%$ cặp ảnh cải thiện; tỷ lệ bị
+                kiểm định $\chi^2$ phát hiện giảm từ $99.84\%$ xuống khoảng $15\%$.
+          \item Trên ảnh \code{coins} $246\times300$, cải tiến bỏ được bước phóng ảnh phủ, giảm từ 3-LSB
+                xuống 2-LSB và tăng PSNR thêm \SI{8.53}{dB}.
+        \end{itemize}
   \item \textbf{Về sản phẩm}: xây dựng ứng dụng desktop bốn tab chạy ngoại tuyến, gồm mã hóa và giấu
         tin, giải mã kèm phòng thí nghiệm tấn công, so sánh ba thuật toán, và bảng điều khiển kết quả
-        8000 ảnh. Ứng dụng được đóng gói thành tệp \code{.exe} chạy độc lập trên Windows.
+        8000 ảnh. Các tab đã hỗ trợ chọn codec, kiểu nhúng và xem kết quả khảo sát cải tiến. Ứng dụng
+        được đóng gói thành tệp \code{.exe} chạy độc lập trên Windows.
 \end{itemize}
 
 Về câu hỏi nên chọn thuật toán nào, kết quả của báo cáo cho thấy chất lượng ảnh stego \emph{không
@@ -50,24 +66,39 @@ an toàn cho ứng dụng thực tế ở dạng hiện tại.
         stego) chưa xác định được nguyên nhân chính xác.
   \item Thời gian mã hóa được đo trên một máy tính cụ thể (Intel Core i3-1005G1) bằng Python, nên chỉ
         có ý nghĩa so sánh tương đối với MATLAB.
-  \item Các cải tiến đề xuất ở \bang{tab:improve} mới dừng ở mức phân tích, chưa được cài đặt và đánh
-        giá đầy đủ trong khuôn khổ đề tài.
-  \item Phần đánh giá phân tích giấu tin mới dùng kiểm định $\chi^2$; chưa thử các phương pháp mạnh
-        hơn như phân tích RS \cite{fridrich2001} hay các bộ phân loại học sâu.
+  \item Trong các đề xuất ở \bang{tab:improve}, mới có LSB matching (C2) được cài đặt, kèm thêm nén
+        (C1). Các đề xuất cho lớp mật mã (IV hoặc nonce ngẫu nhiên, AES-GCM, Argon2) vẫn dừng ở mức
+        phân tích.
+  \item \textbf{Phạm vi khảo sát cải tiến}: do chi phí tính toán của nhiều tổ hợp, ma trận cải tiến
+        (3 cipher $\times$ 4 codec $\times$ 2 kiểu nhúng) chỉ được đánh giá trên tập khảo sát đại diện
+        \textbf{N = 1000 ảnh phân tầng} (\code{--stride 8}). Em chưa chạy vét cạn trên 8000 ảnh cho
+        từng tổ hợp codec/kiểu nhúng; chỉ cấu hình được chọn \code{png + matching} được đối đầu trên
+        đủ 8000 ảnh.
+  \item C1 tạo ra các đánh đổi mới: rò rỉ độ dài bản mã theo độ phức tạp ảnh, mất khả năng khôi phục
+        từng phần khi dữ liệu hỏng, và thêm $\approx$ \SI{2}{ms} mỗi ảnh cho bước nén.
+  \item Phần đánh giá phân tích giấu tin mới dùng kiểm định $\chi^2$, vốn chỉ nhạy với LSB thay thế. Sau
+        cải tiến, tỷ lệ bị phát hiện ($\approx 15\%$) vẫn cao hơn tỷ lệ báo nhầm của ảnh phủ sạch
+        ($4.58\%$). Em chưa thử các phương pháp mạnh hơn như phân tích RS \cite{fridrich2001}, bộ đặc
+        trưng SPAM/SRM \cite{pevny2010spam, fridrich2012rich} hay các bộ phân loại học sâu.
 \end{itemize}
 
 \section{Hướng phát triển}
 
 \begin{itemize}
-  \item \textbf{Nâng cấp lớp mật mã}: thay CBC bằng mã hóa có xác thực AES-GCM \cite{sp80038d} với
-        nonce ngẫu nhiên cho mỗi ảnh, đưa header vào dữ liệu liên kết để phát hiện mọi chỉnh sửa; dẫn
-        xuất khóa từ mật khẩu bằng Argon2 \cite{rfc9106}.
+  \item \textbf{Nâng cấp lớp mật mã}: thay CBC bằng mã hóa có xác thực AES-GCM \cite{sp80038d}, với
+        nonce ngẫu nhiên cho mỗi ảnh và header đưa vào dữ liệu liên kết để phát hiện mọi chỉnh sửa.
+        Dẫn xuất khóa từ mật khẩu bằng Argon2 \cite{rfc9106}. Đệm độ dài bản rõ lên các mức cố định để
+        chặn rò rỉ độ dài do nén.
   \item \textbf{Cải tiến lớp hỗn loạn}: thiết kế lại theo các yêu cầu của Alvarez và Li
         \cite{alvarez2006}, gồm khóa bí mật đủ dài, dòng khóa phụ thuộc nonce và có vòng khuếch tán
         trên toàn ảnh; sau đó đánh giá lại bằng phân tích vi sai đúng định nghĩa.
-  \item \textbf{Cải tiến lớp giấu tin}: thử nghiệm LSB matching \cite{mielikainen2006}, hoán vị vị
-        trí nhúng bằng khóa, giấu tin thích nghi theo độ phức tạp vùng ảnh \cite{holub2014}; đánh giá
-        bằng phân tích RS và các bộ phát hiện dựa trên học máy.
+  \item \textbf{Cải tiến lớp giấu tin}: phát triển tiếp từ LSB matching đã cài đặt sang hoán vị vị
+        trí nhúng bằng khóa và giấu tin thích nghi theo độ phức tạp vùng ảnh như S-UNIWARD
+        \cite{holub2014} và WOW \cite{holub2012wow}. Đánh giá bằng các bộ phát hiện bậc cao: phân tích
+        RS \cite{fridrich2001}, SPAM \cite{pevny2010spam}, SRM \cite{fridrich2012rich} và các bộ phân
+        loại học sâu.
+  \item \textbf{Mở rộng khảo sát}: chạy toàn bộ ma trận codec $\times$ kiểu nhúng trên đủ 8000 ảnh,
+        thay vì chỉ trên 1000 ảnh phân tầng, khi có đủ tài nguyên tính toán.
   \item \textbf{Tăng độ bền vững}: kết hợp mã sửa lỗi và nhúng trong miền DCT/DWT để thông điệp sống
         sót qua nén JPEG.
   \item \textbf{Mở rộng ứng dụng}: hỗ trợ ảnh bí mật màu, video và âm thanh như hướng phát triển mà

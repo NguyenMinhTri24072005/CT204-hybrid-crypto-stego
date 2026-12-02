@@ -39,7 +39,9 @@ Quy trình gồm ba bước:
 - **Cải tiến Phase 7 (tùy chọn, mặc định tắt):**
   - C1: nén không mất dữ liệu trước khi mã hóa (`zlib`, `lzma`, `png`), giải nén tự nhận biết;
   - C2: LSB matching ±1 / OPAP thay cho LSB replacement, kèm kiểm định χ²;
-  - có trong cả CLI và ứng dụng desktop. Xem [`Plans/05_IMPROVEMENTS/`](Plans/05_IMPROVEMENTS/README.md).
+  - có trong cả CLI và ứng dụng desktop. Xem [`Plans/05_IMPROVEMENTS/`](Plans/05_IMPROVEMENTS/README.md);
+  - trên 8.000 ảnh, `png + matching` tăng PSNR 51,18 → 52,94 dB và giảm tỷ lệ bị χ² phát hiện từ 99,84% xuống ≈ 15% (xem [Kết quả cải tiến](#kết-quả-cải-tiến-phase-7)).
+  - Ma trận codec × kiểu nhúng được sàng lọc trên N = 1.000 ảnh phân tầng `--stride 8`.
 - **712 bài kiểm thử** pytest (710 bài nhanh + 2 bài `slow` cần bộ dữ liệu).
 
 ---
@@ -167,6 +169,60 @@ Ghi chú:
   - Tamper Lab;
   - phân tích giấu tin χ²: 99,84% ảnh stego bị phát hiện.
 
+## Kết quả cải tiến Phase 7
+
+Khảo sát gồm hai giai đoạn, cùng commit sạch `f2ab82e`, có manifest SHA-256 cho mọi CSV:
+
+1. **Sàng lọc trên N = 1.000 ảnh phân tầng `--stride 8`** (5 lớp × (150 `train` + 50 `test`), ảnh bí mật 156×156). Đối chứng là pipeline gốc chạy lại trên đúng 1.000 ảnh đó (`results/baseline_rerun/`); 3.000 dòng của nó trùng tuyệt đối các dòng `image_index % 8 == 0` của CSV chính thức 8.000 ảnh.
+2. **Đối đầu toàn phần trên đủ 8.000 ảnh** (24.000 lượt mỗi bên): cấu hình được chọn `png + matching` so với pipeline bài báo `none + replacement`.
+
+Toàn bộ 45.024 lượt chạy đều khôi phục chính xác 100%.
+
+**Sàng lọc 4 codec trên 1.000 ảnh phân tầng** (AES-128, nhúng replacement, k = 1):
+
+| Cấu hình | ct_len (B) | Tỷ lệ nén | bpp | PSNR (dB) | Bị PoV χ² phát hiện |
+|---|---|---|---|---|---|
+| Pipeline gốc / `none` | 24.352 | 1,000 | 0,991 | 51,18 | 99,7% |
+| `zlib` | 20.640 | 1,180 | 0,840 | 51,90 | 69,8% |
+| `lzma` | 17.520 | 1,390 | 0,713 | 52,61 | 52,4% |
+| `png` | 16.224 | 1,500 | 0,660 | 52,94 | 47,2% |
+
+Bảng 2×2 trên cùng 1.000 ảnh (AES):
+
+| | `replacement` | `matching` |
+|---|---|---|
+| `none` | 99,7% | 16,3% |
+| `png` | 47,2% | 16,8% |
+
+Ô là tỷ lệ bị PoV χ² phát hiện; ảnh phủ sạch là 5,2%. Ở k = 1, `matching` giữ nguyên MSE và PSNR (ΔPSNR = 0).
+
+Trên 1.000 ảnh bí mật tự nhiên (`--secret-mode dataset`), tỷ lệ nén `png` có trung vị 1,53 và dao động 1,15–5,42.
+
+**Đối đầu toàn phần trên 8.000 ảnh** (gốc `none + replacement` → cải tiến `png + matching`):
+
+| Chỉ số | 3DES | AES-128 | Chaotic |
+|---|---|---|---|
+| Tải nhúng (bpp) | 0,991 → 0,660 | 0,991 → 0,660 | 0,990 → 0,660 |
+| MSE | 0,4956 → 0,3304 | 0,4958 → 0,3304 | 0,4954 → 0,3303 |
+| PSNR (dB) | 51,18 → 52,94 | 51,18 → 52,94 | 51,18 → 52,94 |
+| SSIM | 0,99686 → 0,99785 | 0,99686 → 0,99785 | 0,99686 → 0,99785 |
+| Bị PoV χ² phát hiện | 99,7%¹ → 14,95% | 99,84% → 15,41% | 99,7%¹ → 14,65% |
+| EncTime + nén png (µs) | 1.303 → 1.259 + 2.476 | 111 → 112 + 2.128 | 31 → 35 + 2.128 |
+
+¹ Lấy từ lượt sàng lọc 1.000 ảnh. Tỷ lệ 99,84% của AES đo trên 8.000 ảnh. Ảnh phủ sạch bị báo nhầm 4,58%.
+
+- **PSNR:** 100% cặp ảnh đều cải thiện, mức tăng +1,70 đến +1,82 dB.
+- **Ảnh `coins` 246×300:** cải tiến giảm từ 3-LSB và phóng ảnh phủ 257×257 xuống 2-LSB, giữ nguyên 256×256, PSNR tăng +8,53 dB (37,95 → 46,48 dB với AES).
+- **Đánh đổi:**
+  - độ dài bản mã rò rỉ độ phức tạp của ảnh;
+  - một lỗi bit làm hỏng toàn bộ phần giải nén;
+  - checksum của codec không phải xác thực;
+  - nén tốn ≈ 2,1–2,5 ms mỗi ảnh;
+  - vượt qua χ² không có nghĩa là an toàn trước RS hay SPAM/SRM.
+- **Phạm vi:** ma trận codec × kiểu nhúng chỉ khảo sát trên 1.000 ảnh. Riêng `png + matching` được chạy đủ 8.000 ảnh.
+
+Phân tích đầy đủ, gồm bảng và biểu đồ đã thực thi sẵn, nằm trong [`SOURCES/notebooks/improvements_analysis.ipynb`](SOURCES/notebooks/improvements_analysis.ipynb). Lệnh chạy lại từng lượt có trong [SOURCES/README.md](SOURCES/README.md#khảo-sát-cải-tiến-i5).
+
 ---
 
 ## Ứng dụng desktop và bản `.exe`
@@ -213,7 +269,7 @@ Mặc định mọi cải tiến đều tắt, nên ứng dụng cho kết quả
 
 Báo cáo LaTeX nằm ở [`Reports/My_reports/Latex/`](Reports/My_reports/Latex/README.md) và được biên dịch bằng **XeLaTeX → BibTeX → XeLaTeX ×2**, kết quả là `main.pdf`.
 
-Các script trong `Reports/My_reports/Latex/tools/` sinh lại toàn bộ hình và số liệu bổ sung của báo cáo từ CSV kết quả.
+Các script trong `Reports/My_reports/Latex/tools/` sinh lại toàn bộ hình và số liệu bổ sung của báo cáo từ CSV kết quả. Riêng `make_improvement_figures.py` sinh hình cho mục cải tiến C1 + C2 (mục 3.9).
 
 ## Tài liệu liên quan
 

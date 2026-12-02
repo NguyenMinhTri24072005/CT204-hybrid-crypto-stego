@@ -153,6 +153,78 @@ Chương trình xuất ba tệp:
 .\.venv\Scripts\python.exe -m scripts.make_manifest --out results/baseline_rerun/benchmark_manifest.json -- --secret-size 156 156 --cache-chaotic-mask
 ```
 
+### Khảo sát cải tiến (I5)
+
+Các lệnh dưới đây là đúng các lệnh đã chạy, được ghi lại trong manifest của từng lượt (commit `f2ab82e`). Chạy chúng trong `SOURCES/`.
+
+| Lượt | Lệnh | Đầu ra |
+|---|---|---|
+| Đối chứng (1.000 ảnh) | `.\.venv\Scripts\python.exe -m scripts.run_baseline_subset --stride 8 --secret-size 156 156 --cache-chaotic-mask --out-dir results/baseline_rerun` | `results/baseline_rerun/` |
+| A – 4 codec (1.000 ảnh) | `... -m scripts.run_improvements_benchmark --stride 8 --secret-size 156 156 --modes replacement --cache-chaotic-mask --out-dir results/improvements` | `improvements_*` |
+| B – 2×2 (1.000 ảnh) | `... -m scripts.run_improvements_benchmark --stride 8 --ciphers aes --codecs none png --modes replacement matching --secret-size 156 156 --out-dir results/improvements --csv-name runB_matching_2x2_results.csv` | `runB_matching_2x2_*` |
+| C – bí mật tự nhiên (1.000 ảnh) | `... -m scripts.run_improvements_benchmark --stride 8 --ciphers aes --codecs none png --modes replacement --secret-mode dataset --secret-size 156 156 --out-dir results/improvements --csv-name runC_dataset_secret_results.csv` | `runC_dataset_secret_*` |
+| D – `coins` 246×300 | `... -m scripts.run_improvements_single` | `single/` |
+| Toàn phần (8.000 ảnh) | `... -m scripts.run_improvements_benchmark --ciphers 3des aes chaotic --codecs png --modes matching --secret-size 156 156 --cache-chaotic-mask --out-dir results/improvements --csv-name full8000_png_matching_results.csv` | `full8000_png_matching_*` |
+
+Notebook [`notebooks/improvements_analysis.ipynb`](notebooks/improvements_analysis.ipynb) đã được thực thi sẵn. Nó chỉ đọc các CSV và manifest trên, và gồm:
+
+- nghiệm thu R-REG-2 và R-ACC-1..5;
+- cách chọn mẫu phân tầng;
+- bảng trước/sau trên `coins`;
+- so sánh 4 codec, phân bố tỷ lệ nén trên ảnh tự nhiên và bảng 2×2 χ²;
+- đối đầu 8.000 ảnh;
+- tách `compress_time_s` khỏi `enc_time_s`.
+
+Khảo sát gồm hai giai đoạn, cùng commit sạch `f2ab82e`, có manifest SHA-256 cho mọi CSV:
+
+1. **Sàng lọc trên N = 1.000 ảnh phân tầng `--stride 8`** (5 lớp × (150 `train` + 50 `test`), ảnh bí mật 156×156). Đối chứng là pipeline gốc chạy lại trên đúng 1.000 ảnh đó (`results/baseline_rerun/`); 3.000 dòng của nó trùng tuyệt đối các dòng `image_index % 8 == 0` của CSV chính thức 8.000 ảnh.
+2. **Đối đầu toàn phần trên đủ 8.000 ảnh** (24.000 lượt mỗi bên): cấu hình được chọn `png + matching` so với pipeline bài báo `none + replacement`.
+
+Toàn bộ 45.024 lượt chạy đều khôi phục chính xác 100%.
+
+**Sàng lọc 4 codec trên 1.000 ảnh phân tầng** (AES-128, nhúng replacement, k = 1):
+
+| Cấu hình | ct_len (B) | Tỷ lệ nén | bpp | PSNR (dB) | Bị PoV χ² phát hiện |
+|---|---|---|---|---|---|
+| Pipeline gốc / `none` | 24.352 | 1,000 | 0,991 | 51,18 | 99,7% |
+| `zlib` | 20.640 | 1,180 | 0,840 | 51,90 | 69,8% |
+| `lzma` | 17.520 | 1,390 | 0,713 | 52,61 | 52,4% |
+| `png` | 16.224 | 1,500 | 0,660 | 52,94 | 47,2% |
+
+Bảng 2×2 trên cùng 1.000 ảnh (AES):
+
+| | `replacement` | `matching` |
+|---|---|---|
+| `none` | 99,7% | 16,3% |
+| `png` | 47,2% | 16,8% |
+
+Ô là tỷ lệ bị PoV χ² phát hiện; ảnh phủ sạch là 5,2%. Ở k = 1, `matching` giữ nguyên MSE và PSNR (ΔPSNR = 0).
+
+Trên 1.000 ảnh bí mật tự nhiên (`--secret-mode dataset`), tỷ lệ nén `png` có trung vị 1,53 và dao động 1,15–5,42.
+
+**Đối đầu toàn phần trên 8.000 ảnh** (gốc `none + replacement` → cải tiến `png + matching`):
+
+| Chỉ số | 3DES | AES-128 | Chaotic |
+|---|---|---|---|
+| Tải nhúng (bpp) | 0,991 → 0,660 | 0,991 → 0,660 | 0,990 → 0,660 |
+| MSE | 0,4956 → 0,3304 | 0,4958 → 0,3304 | 0,4954 → 0,3303 |
+| PSNR (dB) | 51,18 → 52,94 | 51,18 → 52,94 | 51,18 → 52,94 |
+| SSIM | 0,99686 → 0,99785 | 0,99686 → 0,99785 | 0,99686 → 0,99785 |
+| Bị PoV χ² phát hiện | 99,7%¹ → 14,95% | 99,84% → 15,41% | 99,7%¹ → 14,65% |
+| EncTime + nén png (µs) | 1.303 → 1.259 + 2.476 | 111 → 112 + 2.128 | 31 → 35 + 2.128 |
+
+¹ Lấy từ lượt sàng lọc 1.000 ảnh. Tỷ lệ 99,84% của AES đo trên 8.000 ảnh. Ảnh phủ sạch bị báo nhầm 4,58%.
+
+- **PSNR:** 100% cặp ảnh đều cải thiện, mức tăng +1,70 đến +1,82 dB.
+- **Ảnh `coins` 246×300:** cải tiến giảm từ 3-LSB và phóng ảnh phủ 257×257 xuống 2-LSB, giữ nguyên 256×256, PSNR tăng +8,53 dB (37,95 → 46,48 dB với AES).
+- **Đánh đổi:**
+  - độ dài bản mã rò rỉ độ phức tạp của ảnh;
+  - một lỗi bit làm hỏng toàn bộ phần giải nén;
+  - checksum của codec không phải xác thực;
+  - nén tốn ≈ 2,1–2,5 ms mỗi ảnh;
+  - vượt qua χ² không có nghĩa là an toàn trước RS hay SPAM/SRM.
+- **Phạm vi:** ma trận codec × kiểu nhúng chỉ khảo sát trên 1.000 ảnh. Riêng `png + matching` được chạy đủ 8.000 ảnh.
+
 ### Ứng dụng desktop
 
 ```powershell
@@ -179,7 +251,7 @@ Các tùy chọn Phase 7 trong giao diện (mặc định lấy từ `configs/im
 .\.venv\Scripts\pyinstaller.exe packaging\ct204_app.spec
 ```
 
-Kết quả nằm ở `dist/CT204_CryptoStego/CT204_CryptoStego.exe`. Bản đóng gói có kèm cấu hình (`default.yaml`, `improvements.yaml`), ảnh mẫu và CSV kết quả (gồm cả CSV cải tiến trong `results/improvements/` nếu đã chạy benchmark), nhưng không kèm 8.000 ảnh Linnaeus 5. Cache Numba được đặt trong thư mục tạm của hệ điều hành.
+Kết quả nằm ở `dist/CT204_CryptoStego/CT204_CryptoStego.exe`. Bản đóng gói có kèm cấu hình (`default.yaml`, `improvements.yaml`), ảnh mẫu và CSV kết quả (gồm cả `improvements_{summary_table2,results}.csv` và `full8000_png_matching_summary_table2.csv` trong `results/improvements/` nếu đã chạy benchmark), nhưng không kèm 8.000 ảnh Linnaeus 5. Cache Numba được đặt trong thư mục tạm của hệ điều hành.
 
 ## Kiểm thử
 

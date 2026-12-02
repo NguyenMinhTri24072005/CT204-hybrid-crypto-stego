@@ -1,0 +1,422 @@
+% =====================================================================
+%  Mục 3.x — Cải tiến C1 + C2 và đánh giá thực nghiệm (Phase 7)
+%  Số liệu: SOURCES/results/{benchmark_*, baseline_rerun/*, improvements/*} (commit f2ab82e)
+%  Hình:    tools/make_improvement_figures.py → figures/generated/imp_*.png,
+%           tools/out/improvements.json
+% =====================================================================
+\section{Cải tiến đề xuất và đánh giá thực nghiệm}
+\label{sec:caitien}
+
+\subsection{Động cơ: hai hạn chế đo được của pipeline gốc}
+
+Các kết quả ở \muc{sec:ketqua} và \muc{sec:antoan-morong} cho thấy pipeline của bài báo có hai hạn
+chế thuần túy do thiết kế, không phụ thuộc thuật toán mã hóa:
+\begin{itemize}
+  \item \textbf{Bản mã luôn dài bằng hoặc hơn ảnh bí mật.} Với ảnh $156\times156$, bản mã lấp
+        $\approx 99\%$ sức chứa 1-LSB của ảnh phủ ($0.99$ bit mỗi giá trị kênh, bpp). Với ảnh
+        \code{coins} đầy đủ $246\times300$, bản mã \num{73808} byte vượt sức chứa 2-LSB nên hệ thống
+        buộc phải dùng 3-LSB \emph{và} phóng ảnh phủ lên $257\times257$; PSNR chỉ còn
+        \SI{37.95}{dB}.
+  \item \textbf{LSB thay thế bị kiểm định $\chi^2$ phát hiện gần như tuyệt đối}: $99.84\%$ ảnh
+        stego trên 8000 ảnh (\hinh{fig:chi2}).
+\end{itemize}
+Từ hai hạn chế này, em cài đặt hai cải tiến độc lập, đều là \textbf{tùy chọn và mặc định tắt}. Khi
+tắt, bản mã và ảnh stego trùng từng bit với pipeline tái hiện; điều này được kiểm tra bằng test hồi quy
+và bằng phép đối chiếu ở \muc{sec:caitien-thietke}. Mã nguồn cải tiến nằm riêng trong
+\code{src/improvements/}, không sửa tệp lõi nào của Phase 1--4.
+
+\subsection{C1 -- Nén không mất dữ liệu, tự nhận biết, không đổi header}
+
+Thứ tự xử lý luôn là \emph{nén $\rightarrow$ mã hóa $\rightarrow$ nhúng}, vì bản mã tốt không nén
+được. Ảnh bí mật $H\times W$ được nén thành
+\[
+  \text{blob} = \text{codec\_id}\ (1\ \text{byte}) \,\|\, \text{dữ liệu nén},
+\]
+với \code{codec\_id} là \code{0x01} (zlib), \code{0x02} (lzma) hoặc \code{0x03} (png).
+Bên gửi chỉ dùng blob khi $\mathrm{len(blob)} < HW$; ngược lại giữ nguyên bản rõ thô (\tn{raw
+fallback}). Bên nhận đã biết $(H, W)$ từ header 16 byte nên phân biệt được hai trường hợp chỉ bằng
+độ dài bản rõ sau giải mã: bằng $HW$ là ảnh thô, nhỏ hơn $HW$ là blob nén, lớn hơn là lỗi. Nhờ đó
+\textbf{định dạng header không thay đổi}, và ảnh stego cũ vẫn giải được.
+
+Bộ giải nén giới hạn đầu ra đúng $HW + 1$ byte để chống ``bom giải nén''. Với PNG, chữ ký, khối
+\code{IHDR}, kích thước và kiểu ảnh xám 8 bit được kiểm tra \emph{trước} khi giải mã ảnh. Thời gian
+nén được đo riêng (\code{compress\_time\_s}); \code{EncTime} vẫn chỉ đo \code{cipher.encrypt}, như
+định nghĩa của bài báo.
+
+Khi có nén, NPCR/UACI/hệ số tương quan giữa ảnh bí mật và bản mã chỉ tính trên phần chung
+$n = \min(\mathrm{ct\_len}, HW)$ byte. Thêm vào đó là hai đại lượng mới:
+\begin{itemize}
+  \item tải nhúng $\mathrm{bpp} = 8\,\mathrm{ct\_len} / (3\,H_c W_c)$;
+  \item độ nhạy bản rõ \code{npcr\_ps}/\code{uaci\_ps}: đổi điểm ảnh giữa $(H/2, W/2)$, rồi nén và mã
+        hóa lại và so hai bản mã.
+\end{itemize}
+
+\subsection{C2 -- LSB matching \texorpdfstring{$\pm1$}{±1} và OPAP}
+
+Kiểm định $\chi^2$ cặp giá trị \cite{westfeld2000} khai thác một dấu vết riêng của LSB \emph{thay
+thế}: mỗi giá trị chỉ dịch chuyển trong cặp $(2i, 2i+1)$ nên tần suất hai giá trị trong cặp bị cân
+bằng. C2 là bước hậu xử lý sau \code{lsb.embed}, phần trích xuất giữ nguyên:
+\begin{itemize}
+  \item \textbf{$k = 1$ (và vùng header): LSB matching $\pm1$} \cite{mielikainen2006}. Tại vị trí cần
+        đổi LSB, thay vì lật bit, giá trị được cộng hoặc trừ 1 ngẫu nhiên (bắt buộc $+1$ tại 0 và
+        $-1$ tại 255). LSB thu được vẫn đúng bit cần nhúng. Do tập vị trí bị đổi và độ lệch $|\Delta| = 1$
+        giữ nguyên, \textbf{MSE, PSNR và tỷ lệ thay đổi trùng tuyệt đối với LSB thay thế}; chỉ phân
+        bố histogram thay đổi.
+  \item \textbf{$k \in \{2, 3\}$: OPAP} \cite{chan2004opap}. Trong ba giá trị $\{s, s \pm 2^k\}$ có
+        cùng $k$ bit thấp, chọn giá trị gần ảnh phủ nhất. Sai số lớn nhất giảm từ $2^k - 1$ xuống
+        $2^{k-1}$.
+\end{itemize}
+Bộ sinh số ngẫu nhiên dùng hạt giống \code{matching\_seed + image\_index}, nên kết quả tái lập được.
+Bên nhận không cần biết hạt giống này.
+
+\subsection{Thiết kế thực nghiệm hai giai đoạn}
+\label{sec:caitien-thietke}
+
+Ma trận đầy đủ gồm 3 cipher $\times$ 4 codec (\code{none}, \code{zlib}, \code{lzma}, \code{png})
+$\times$ 2 kiểu nhúng, tức 24 cấu hình. Chạy ma trận này trên 8000 ảnh tốn nhiều giờ máy. Vì vậy em
+chia thực nghiệm thành hai giai đoạn (\bang{tab:imp-runs}): \textbf{sàng lọc} trên một tập con đại
+diện để chọn cấu hình, sau đó \textbf{đối đầu toàn phần} giữa cấu hình được chọn và pipeline gốc trên
+đủ 8000 ảnh.
+
+\textbf{Chọn mẫu phân tầng.} Danh sách ảnh được sắp theo \code{split} $\rightarrow$ lớp
+$\rightarrow$ tên tệp, nên lấy 1000 ảnh đầu sẽ chỉ được lớp \code{berry} của tập \code{train}. Em
+dùng bước nhảy \code{--stride 8} (lấy mỗi ảnh thứ 8). Vì mỗi lớp có 1200 ảnh \code{train} và 400 ảnh
+\code{test}, đều chia hết cho 8, mẫu thu được cân bằng tuyệt đối: \textbf{N = 1000 ảnh = 5 lớp
+$\times$ (150 \code{train} + 50 \code{test})}. Cột \code{image\_index} giữ chỉ số gốc (0, 8, \dots,
+7992) để đối chiếu từng dòng với kết quả 8000 ảnh.
+
+\textbf{Đối chứng công bằng.} Pipeline gốc (\code{run\_pipeline}, không qua lớp cải tiến) được chạy
+lại trên đúng 1000 ảnh đó, cùng máy và cùng đợt (\code{baseline\_rerun}). Nhờ vậy cả số đo tất định
+lẫn thời gian đều so được.
+
+\begin{table}[H]
+\centering
+\caption{Các lượt chạy của khảo sát cải tiến (ảnh bí mật $156\times156$ trừ lượt D; cùng commit
+\code{f2ab82e}, mã nguồn sạch)}
+\label{tab:imp-runs}
+\small
+\begin{tabularx}{\linewidth}{@{}P{2.6cm}P{3.2cm}Lr@{}}
+\toprule
+\thead{Lượt} & \thead{Dữ liệu} & \thead{Cấu hình} & \thead{Số lượt}\\
+\midrule
+D -- minh họa & \code{coins} $246\times300$ & 3 cipher $\times$ 4 codec $\times$ 2 kiểu nhúng & \num{24}\\
+Đối chứng & 1000 ảnh phân tầng & pipeline gốc, 3 cipher & \num{3000}\\
+A -- 4 codec & 1000 ảnh phân tầng & 3 cipher $\times$ 4 codec, \code{replacement} & \num{12000}\\
+B -- bảng $2\times2$ & 1000 ảnh phân tầng & AES $\times$ \{\code{none}, \code{png}\} $\times$ 2 kiểu nhúng & \num{4000}\\
+C -- bí mật tự nhiên & 1000 ảnh phân tầng & AES $\times$ \{\code{none}, \code{png}\}; ảnh bí mật là ảnh Linnaeus kế tiếp & \num{2000}\\
+\midrule
+Toàn phần & đủ 8000 ảnh & 3 cipher $\times$ \code{png + matching} & \num{24000}\\
+Gốc (đã có) & đủ 8000 ảnh & 3 cipher $\times$ \code{none + replacement} (\muc{sec:ketqua}) & \num{24000}\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Mỗi lượt chạy có một tệp manifest ghi commit, trạng thái mã nguồn, câu lệnh, cấu hình kèm SHA-256,
+phiên bản thư viện và cấu hình máy. Trước khi phân tích, em kiểm tra chéo bốn điều sau; tất cả đều cho
+\textbf{sai lệch bằng 0} trên mọi cột tất định:
+\begin{itemize}
+  \item 3000 dòng của \code{baseline\_rerun} trùng các dòng có \code{image\_index} chia hết cho 8
+        của CSV chính thức 8000 ảnh;
+  \item cấu hình \code{(none, replacement)} của lượt A trùng \code{baseline\_rerun};
+  \item các dòng AES thuộc tập 1000 ảnh của lượt toàn phần trùng ô \code{(png, matching)} của
+        lượt B;
+  \item SHA-256 của mọi CSV khớp với giá trị ghi trong manifest.
+\end{itemize}
+Trên \num{45024} lượt chạy của khảo sát này, \textbf{100\%} ảnh bí mật được khôi phục chính xác từng
+bit. Toàn bộ phân tích có trong notebook \code{SOURCES/notebooks/improvements\_analysis.ipynb}.
+
+\subsection{Giai đoạn 0: minh họa trên ảnh \texttt{coins}}
+
+\bang{tab:imp-coins} và \hinh{fig:imp-coins} cho thấy tác động rõ nhất của C1 trên ảnh bí mật lớn.
+\begin{itemize}
+  \item Nén \code{png} giảm bản mã từ \num{73808} xuống \num{47712} byte (tỷ lệ $1.55$). Bản mã vừa
+        2-LSB, nên hệ thống \textbf{bỏ được bước phóng ảnh phủ} và giảm từ 3-LSB xuống 2-LSB.
+  \item \code{zlib} và \code{lzma} cũng bỏ được bước phóng ảnh, nhưng vẫn cần 3-LSB.
+  \item Kết hợp với OPAP, PSNR tăng từ \SI{37.95}{dB} lên \SI{46.48}{dB}, tức \textbf{$+8.53$ dB}.
+        Mức tăng như nhau ở cả ba cipher: $+8.52$ đến $+8.53$ dB.
+\end{itemize}
+Ở $k \ge 2$, giá trị $p$ của $\chi^2$ vẫn cao ($0.91$--$1.0$). OPAP giảm méo nhưng không được thiết kế
+để chống kiểm định này.
+
+\begin{table}[H]
+\centering
+\caption{Ảnh \code{coins} $246\times300$, AES-128: ảnh hưởng của codec và kiểu nhúng (lượt D)}
+\label{tab:imp-coins}
+\small
+\begin{tabular}{@{}llcccrcc@{}}
+\toprule
+\thead{Codec} & \thead{Kiểu nhúng} & \thead{$k$} & \thead{Ảnh phủ} & \thead{Tỷ lệ nén} &
+  \thead{ct\_len (B)} & \thead{PSNR (dB)} & \thead{SSIM}\\
+\midrule
+none & replacement & 3 & $257\times257$ & 1.000 & \num{73808} & 37.95 & 0.9715\\
+none & matching    & 3 & $257\times257$ & 1.000 & \num{73808} & 40.66 & 0.9843\\
+zlib & replacement & 3 & $256\times256$ & 1.226 & \num{60208} & 38.80 & 0.9771\\
+zlib & matching    & 3 & $256\times256$ & 1.226 & \num{60208} & 41.51 & 0.9874\\
+lzma & replacement & 3 & $256\times256$ & 1.460 & \num{50544} & 39.56 & 0.9815\\
+lzma & matching    & 3 & $256\times256$ & 1.460 & \num{50544} & 42.27 & 0.9898\\
+png  & replacement & 2 & $256\times256$ & 1.547 & \num{47712} & 44.29 & 0.9929\\
+\textbf{png} & \textbf{matching} & \textbf{2} & $\mathbf{256\times256}$ & \textbf{1.547} &
+  \textbf{\num{47712}} & \textbf{46.48} & \textbf{0.9957}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.74\linewidth]{imp_coins_psnr}
+\caption{PSNR của ảnh stego \code{coins} theo codec và kiểu nhúng (AES-128), kèm số bit nhúng $k$}
+\label{fig:imp-coins}
+\end{figure}
+
+\subsection{Giai đoạn 1: sàng lọc trên 1000 ảnh phân tầng}
+
+\subsubsection{So sánh bốn codec (lượt A)}
+
+Với ảnh bí mật $156\times156$, mọi cấu hình đều nhúng ở $k = 1$ và không phóng ảnh. Lợi ích của nén
+vì vậy thể hiện ở tải nhúng: bản mã ngắn hơn thì ít giá trị kênh bị đổi hơn
+(\bang{tab:imp-screening}, \hinh{fig:imp-screening}). \code{png} là codec tốt nhất cho ảnh xám nhờ bộ
+lọc dự đoán theo hàng: tỷ lệ nén $1.50$, tải nhúng giảm từ $0.991$ xuống $0.660$ bpp, MSE giảm $1/3$
+và PSNR tăng \SI{1.76}{dB}.
+
+Nén đơn thuần cũng làm giảm tỷ lệ bị $\chi^2$ phát hiện, từ $99.7\%$ xuống $47.2\%$, vì phần ảnh phủ
+không mang tin lớn hơn. Tuy vậy, tỷ lệ này vẫn rất xa mức $5.2\%$ của ảnh phủ sạch. 3DES và Chaotic
+cho kết quả gần như trùng: $46.8\%$ và $47.1\%$ với \code{png}.
+
+\begin{table}[H]
+\centering
+\caption{Sàng lọc bốn codec trên 1000 ảnh phân tầng, AES-128, nhúng thay thế (lượt A và đối chứng)}
+\label{tab:imp-screening}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrcccccrr@{}}
+\toprule
+\thead{Cấu hình} & \thead{ct\_len} & \thead{Tỷ lệ nén} & \thead{bpp} & \thead{PSNR} & \thead{SSIM} &
+  \thead{$\chi^2$ (\%)} & \thead{Enc (µs)} & \thead{Nén (µs)}\\
+\midrule
+Gốc (đối chứng) & \num{24352} & --    & 0.991 & 51.18 & 0.99691 & --   & 146 & --\\
+none (đường mới)         & \num{24352} & 1.000 & 0.991 & 51.18 & 0.99691 & 99.7 & 144 & 10\\
+zlib                     & \num{20640} & 1.180 & 0.840 & 51.90 & 0.99737 & 69.8 & 141 & \num{1169}\\
+lzma                     & \num{17520} & 1.390 & 0.713 & 52.61 & 0.99775 & 52.4 & 264 & \num{26648}\\
+\textbf{png}             & \textbf{\num{16224}} & \textbf{1.500} & \textbf{0.660} & \textbf{52.94} &
+  \textbf{0.99790} & \textbf{47.2} & \textbf{107} & \num{2210}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{imp_screening_codecs}
+\caption{Tải nhúng, PSNR và tỷ lệ bị PoV $\chi^2$ phát hiện theo codec (lượt A, AES-128, 1000 ảnh;
+đường đứt: tỷ lệ báo nhầm trên ảnh phủ sạch)}
+\label{fig:imp-screening}
+\end{figure}
+
+Ảnh bí mật cố định nên tỷ lệ nén ở lượt A là hằng số. \code{lzma} (preset 9) nén kém hơn \code{png}
+nhưng tốn khoảng \SI{27}{ms} mỗi ảnh, gấp 12 lần \code{png}. Với AES và Chaotic, \code{lzma} còn làm
+EncTime đo ngay sau đó tăng gần gấp đôi; nguyên nhân nhiều khả năng là bộ từ điển $\approx 64$ MiB đẩy
+dữ liệu khỏi bộ đệm CPU. Đây là quan sát thực nghiệm, em chưa kiểm chứng sâu hơn.
+
+\subsubsection{Tỷ lệ nén trên ảnh bí mật tự nhiên (lượt C)}
+
+Để kiểm tra lợi ích của \code{png} có còn trên ảnh tự nhiên hay không, lượt C dùng chính ảnh
+Linnaeus kế tiếp trong tập phân tầng làm ảnh bí mật. Ảnh được chuyển về thang xám $156\times156$, nên
+ảnh bí mật trải đều cả 5 lớp. Kết quả (\hinh{fig:imp-ratio}):
+\begin{itemize}
+  \item $100\%$ ảnh thực sự được nén, không ảnh nào rơi về dạng thô;
+  \item tỷ lệ nén trung bình $1.60$, trung vị $1.53$, tứ phân vị $[1.38;\ 1.72]$, dao động từ $1.15$
+        đến $5.42$;
+  \item trung vị theo lớp nằm trong khoảng $1.48$ (\code{berry}) đến $1.57$ (\code{other}).
+\end{itemize}
+PSNR trung bình đạt \SI{53.14}{dB} và tỷ lệ $\chi^2$ là $46.2\%$, rất gần lượt A. Như vậy lợi ích của
+C1 không phụ thuộc vào một ảnh mẫu cụ thể. Ngược lại, chính độ biến thiên của tỷ lệ nén là nguồn rò rỉ
+độ dài được phân tích ở \muc{sec:caitien-danhdoi}.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{imp_ratio_natural}
+\caption{Phân bố tỷ lệ nén \code{png} trên 1000 ảnh bí mật tự nhiên (trái; 9 ảnh có tỷ lệ $> 3$ không
+vẽ) và theo lớp của ảnh bí mật (phải; không vẽ điểm ngoại lai)}
+\label{fig:imp-ratio}
+\end{figure}
+
+\subsubsection{Tách thành phần C1 \texorpdfstring{$\times$}{x} C2 (lượt B)}
+
+Bảng $2\times2$ (\bang{tab:imp-2x2}, \hinh{fig:imp-2x2}) tách riêng đóng góp của từng cải tiến:
+\begin{itemize}
+  \item \textbf{C2 không đổi chất lượng ảnh ở $k = 1$.} PSNR, MSE và tỷ lệ thay đổi của
+        \code{matching} trùng tuyệt đối với \code{replacement} ($|\Delta\mathrm{PSNR}| = 0$); SSIM chỉ
+        lệch ở chữ số thứ năm. Tỷ lệ bị phát hiện giảm từ $99.7\%$ xuống $16.3\%$, và trung vị $p$
+        giảm từ $\approx 1$ xuống $0.002$.
+  \item \textbf{C1 giảm méo và giảm tải}, đồng thời làm giảm $\chi^2$ một phần (xuống $47.2\%$).
+  \item \textbf{Hai thành phần bổ trợ nhau.} \code{png + matching} cho PSNR cao nhất. Về $\chi^2$, nó
+        tương đương \code{none + matching} ($16.8\%$ so với $16.3\%$; chênh lệch nằm trong dao động
+        lấy mẫu của 1000 ảnh).
+\end{itemize}
+Vì vậy \textbf{\code{png + matching}} được chọn cho giai đoạn đối đầu toàn phần.
+
+\begin{table}[H]
+\centering
+\caption{Bảng tách thành phần $2\times2$ trên 1000 ảnh phân tầng, AES-128 (lượt B; ảnh phủ sạch bị
+gắn cờ $5.2\%$, trung vị $p = 3.8\times10^{-24}$)}
+\label{tab:imp-2x2}
+\small
+\begin{tabular}{@{}llccccc@{}}
+\toprule
+\thead{Codec (C1)} & \thead{Kiểu nhúng (C2)} & \thead{bpp} & \thead{PSNR (dB)} & \thead{SSIM} &
+  \thead{$\chi^2$ phát hiện} & \thead{Trung vị $p$}\\
+\midrule
+none & replacement & 0.991 & 51.178 & 0.99691 & 99.7\% & 0.999999\\
+none & matching    & 0.991 & 51.178 & 0.99685 & 16.3\% & 0.0023\\
+png  & replacement & 0.660 & 52.941 & 0.99790 & 47.2\% & 0.9000\\
+\textbf{png} & \textbf{matching} & \textbf{0.660} & \textbf{52.941} & \textbf{0.99786} &
+  \textbf{16.8\%} & \textbf{0.00014}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{imp_chi2_2x2}
+\caption{Phân bố giá trị $p$ của PoV $\chi^2$ cho bốn ô của bảng $2\times2$, so với ảnh phủ sạch
+(thang log; đường đứt: ngưỡng $p = 0.95$)}
+\label{fig:imp-2x2}
+\end{figure}
+
+\subsection{Giai đoạn 2: đối đầu toàn phần trên 8000 ảnh}
+
+Cấu hình \code{png + matching} được chạy trên đủ 8000 ảnh Linnaeus 5 với cả ba cipher (\num{24000}
+lượt). Kết quả được so với pipeline gốc \code{none + replacement}, tức kết quả chính thức ở
+\muc{sec:ketqua} (\num{24000} lượt). Hai bên dùng cùng ảnh phủ, cùng ảnh bí mật $156\times156$ và cùng
+khóa. Một số đại lượng không có cột trong CSV gốc nên được lấy như sau:
+\begin{itemize}
+  \item \code{ct\_len}, bpp và độ nhạy bản rõ của bên gốc là hằng số, lấy từ cấu hình \code{none} của
+        lượt A (đã chứng minh trùng CSV gốc);
+  \item tỷ lệ thay đổi của bên gốc bằng MSE, vì ở $k = 1$ mỗi giá trị chỉ đổi $\pm1$;
+  \item tỷ lệ $\chi^2$ của bên gốc lấy từ \muc{sec:antoan-morong} (AES, 8000 ảnh); với 3DES và Chaotic
+        lấy từ lượt A ($99.7\%$, 1000 ảnh).
+\end{itemize}
+
+\begin{table}[H]
+\centering
+\caption{Đối đầu toàn phần trên 8000 ảnh: pipeline gốc (none + replacement) và pipeline cải tiến
+(png + matching)}
+\label{tab:imp-h2h}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+ & \multicolumn{2}{c}{\thead{3DES}} & \multicolumn{2}{c}{\thead{AES-128}} & \multicolumn{2}{c}{\thead{Chaotic}}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(l){6-7}
+\thead{Chỉ số} & \thead{Gốc} & \thead{Cải tiến} & \thead{Gốc} & \thead{Cải tiến} & \thead{Gốc} & \thead{Cải tiến}\\
+\midrule
+Khôi phục chính xác & 100\% & 100\% & 100\% & 100\% & 100\% & 100\%\\
+$k$ / phóng ảnh phủ & 1 / không & 1 / không & 1 / không & 1 / không & 1 / không & 1 / không\\
+ct\_len (byte) & \num{24344} & \num{16224} & \num{24352} & \num{16224} & \num{24336} & \num{16221}\\
+Tải nhúng (bpp) & 0.991 & \textbf{0.660} & 0.991 & \textbf{0.660} & 0.990 & \textbf{0.660}\\
+Tỷ lệ thay đổi (\%) & 49.56 & \textbf{33.04} & 49.58 & \textbf{33.04} & 49.54 & \textbf{33.03}\\
+MSE & 0.4956 & \textbf{0.3304} & 0.4958 & \textbf{0.3304} & 0.4954 & \textbf{0.3303}\\
+PSNR (dB) & 51.18 & \textbf{52.94} & 51.18 & \textbf{52.94} & 51.18 & \textbf{52.94}\\
+SSIM & 0.99686 & \textbf{0.99785} & 0.99686 & \textbf{0.99785} & 0.99686 & \textbf{0.99785}\\
+NPCR bản mã (\%) & 99.65 & 99.56 & 99.58 & 99.65 & 99.56 & 99.65\\
+Entropy bản mã & 7.993 & 7.988 & 7.992 & 7.989 & 7.993 & 7.989\\
+\code{npcr\_ps} (\%) & 49.53 & 50.96 & 49.50 & 50.97 & 0.004 & 50.37\\
+\code{uaci\_ps} (\%) & 16.60 & 16.92 & 16.49 & 17.26 & 0.00005 & 17.00\\
+PoV $\chi^2$ phát hiện (\%) & 99.7 & \textbf{14.95} & 99.84 & \textbf{15.41} & 99.7 & \textbf{14.65}\\
+EncTime (µs) & \num{1303} & \num{1259} & 111 & 112 & 31 & 35\\
+Thời gian nén (µs) & -- & \num{2476} & -- & \num{2128} & -- & \num{2128}\\
+Tổng thời gian (µs) & \num{1303} & \num{3734} & 111 & \num{2240} & 31 & \num{2162}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\bang{tab:imp-h2h} và \hinh{fig:imp-full} cho thấy kết quả sàng lọc được giữ nguyên khi mở rộng lên
+8000 ảnh:
+\begin{itemize}
+  \item \textbf{Toàn vẹn:} $100\%$ trong \num{24000} lượt khôi phục chính xác từng bit.
+  \item \textbf{Chất lượng ảnh:} PSNR tăng từ \SI{51.18}{dB} lên \SI{52.94}{dB}. So theo từng cặp
+        ảnh, mức tăng nằm trong $[+1.70;\ +1.82]$ dB và \textbf{$100\%$ cặp ảnh đều cải thiện}. MSE và
+        tỷ lệ điểm ảnh bị đổi giảm $33.3\%$, đúng bằng tỷ lệ rút ngắn bản mã ($16224/24352 \approx
+        0.666$). SSIM tăng ở $99.8\%$ cặp ảnh.
+  \item \textbf{Khả năng chống PoV $\chi^2$:} tỷ lệ bị phát hiện giảm từ $99.84\%$ xuống $14.65$--$15.41\%$
+        cho cả ba cipher. Với AES, tỷ lệ theo từng nhóm \code{split}/lớp của ảnh phủ dao động từ $9.3\%$
+        (\code{test/other}) đến $19.5\%$ (\code{test/bird}). Mức này vẫn cao hơn tỷ lệ báo nhầm $4.58\%$ của ảnh phủ sạch.
+  \item \textbf{Chất lượng bản mã:} NPCR và entropy bản mã giữ ở mức $\approx 99.6\%$ và $\approx 7.99$.
+        UACI giữa ảnh bí mật và bản mã giảm nhẹ ($\approx 29.5\%$). Nguyên nhân là phép so sánh giờ chỉ
+        trên phần đầu ảnh bí mật có độ dài bằng bản mã nén.
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{imp_full8000}
+\caption{Đối đầu toàn phần trên 8000 ảnh: (a) phân bố SSIM của hai pipeline; (b) mức tăng PSNR theo
+từng cặp ảnh; (c) tỷ lệ bị PoV $\chi^2$ gắn cờ}
+\label{fig:imp-full}
+\end{figure}
+
+\textbf{Về độ nhạy bản rõ.} Với Chaotic, \code{npcr\_ps} tăng từ $0.004\%$ lên $50.4\%$. Đây
+\emph{không} phải tính khuếch tán mật mã. Đó là hiệu ứng phụ của nén: sửa một điểm ảnh làm thay đổi
+dòng byte nén từ vị trí đó trở đi, tương tự CBC chỉ khuếch tán về phía sau. Dòng khóa Chaotic vẫn bị
+dùng lại cho mọi ảnh, nên tấn công biết bản rõ ở \hinh{fig:kpa} vẫn áp dụng được.
+
+\textbf{Về thời gian} (\hinh{fig:imp-time}):
+\begin{itemize}
+  \item EncTime của bên cải tiến gần như bằng bên gốc vì bản rõ ngắn hơn, nhưng hai bên được đo ở hai
+        phiên chạy khác nhau. Mốc cùng phiên ở \bang{tab:imp-screening} cho cùng kết luận.
+  \item Bước nén \code{png} tốn $\approx 2.1$--\SI{2.5}{ms} mỗi ảnh. Con số này lớn hơn EncTime
+        của AES khoảng 19 lần và của Chaotic khoảng 60 lần, nên làm mất lợi thế tốc độ của hai cipher
+        này.
+  \item Với 3DES, tổng thời gian tăng từ \SI{1.30}{ms} lên \SI{3.73}{ms}.
+\end{itemize}
+Chi phí này vẫn rất nhỏ so với thời gian đọc/ghi ảnh và truyền mạng, nhưng phải được tính khi so sánh
+tốc độ.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.84\linewidth]{imp_time}
+\caption{Thời gian trung bình mỗi ảnh trên 8000 ảnh: EncTime của pipeline gốc so với EncTime cộng thời
+gian nén \code{png} của pipeline cải tiến}
+\label{fig:imp-time}
+\end{figure}
+
+\subsection{Đánh đổi và giới hạn}
+\label{sec:caitien-danhdoi}
+
+\begin{table}[H]
+\centering
+\caption{Đánh đổi của hai cải tiến}
+\label{tab:imp-tradeoff}
+\small
+\begin{tabularx}{\linewidth}{@{}P{3.6cm}L@{}}
+\toprule
+\thead{Đánh đổi} & \thead{Mô tả và hướng xử lý}\\
+\midrule
+Rò rỉ độ dài (C1)
+  & Độ dài bản mã phụ thuộc độ phức tạp của ảnh bí mật: tỷ lệ nén dao động $1.15$--$5.42$ trên 1000 ảnh
+    tự nhiên. Đây là kênh rò rỉ cùng loại với tấn công CRIME/BREACH \cite{kelsey2002}. Hướng xử lý:
+    đệm độ dài bản rõ lên một số mức cố định.\\
+Mất khả năng khôi phục từng phần (C1)
+  & Với pipeline gốc, sai vài bit vẫn cho ảnh gần đúng. Khi có nén, một lỗi nhỏ thường làm hỏng toàn
+    bộ phần giải nén; ứng dụng báo lỗi ở bước \code{decompress}.\\
+Phát hiện lỗi không phải xác thực (C1)
+  & Checksum của zlib (Adler-32), xz (CRC) và PNG (CRC từng khối) chỉ phát hiện dữ liệu hỏng ngẫu
+    nhiên. Kẻ tấn công vẫn tạo được dữ liệu hợp lệ; muốn xác thực thật cần AES-GCM hoặc HMAC.\\
+Chi phí thời gian (C1)
+  & Nén \code{png} tốn $\approx 2.1$--\SI{2.5}{ms} mỗi ảnh, lớn hơn EncTime của AES và Chaotic
+    hàng chục lần; \code{lzma} tốn $\approx$ \SI{27}{ms}.\\
+Dòng khóa Chaotic vẫn bị dùng lại
+  & Nén không sửa được việc dùng chung khóa và IV. Cần thêm nonce cho mỗi ảnh.\\
+Giới hạn của $\chi^2$ (C2)
+  & PoV $\chi^2$ chỉ nhạy với LSB \emph{thay thế}, nên vượt qua $\chi^2$ \textbf{không} có nghĩa là an
+    toàn. LSB matching ở tải $\approx 0.66$ bpp vẫn có thể bị phát hiện bằng phân tích histogram
+    \cite{ker2005}, phân tích RS \cite{fridrich2001} và các bộ đặc trưng SPAM/SRM
+    \cite{pevny2010spam, fridrich2012rich}.\\
+Phạm vi thực nghiệm
+  & Ma trận đầy đủ codec $\times$ kiểu nhúng chỉ được khảo sát trên 1000 ảnh phân tầng. Riêng cấu hình
+    được chọn được đánh giá trên đủ 8000 ảnh.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Tóm lại, C1 + C2 cải thiện đồng thời chất lượng ảnh stego và khả năng chống kiểm định $\chi^2$ cổ
+điển. Đổi lại, hệ thống tốn thêm khoảng \SI{2}{ms} mỗi ảnh và rò rỉ thông tin độ dài. Hai cải tiến
+không thay đổi các điểm yếu của lớp mật mã đã nêu ở \muc{sec:antoan-morong}.
