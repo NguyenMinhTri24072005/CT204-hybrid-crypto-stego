@@ -5,21 +5,22 @@
 ## 1. Tổng quan
 
 - **Thư mục gốc:** `E:\COMPUTER SCIENCE\NAM4_HK1_(2026-2027)\CT204_Information Security\Project`
-- **Thời điểm export:** 2026-12-01 01:40:16
-- **Số file:** 88
-- **Tổng số dòng:** 15,355
-- **Ước lượng token:** ~192,133
+- **Thời điểm export:** 2026-12-03 08:43:33
+- **Số file:** 128
+- **Tổng số dòng:** 24,012
+- **Ước lượng token:** ~305,833
 
 **Thống kê theo ngôn ngữ:**
 
 | Ngôn ngữ | Số file |
 |---|---|
-| python | 40 |
-| other | 29 |
-| markdown | 12 |
+| python | 57 |
+| other | 36 |
+| markdown | 21 |
+| json | 6 |
 | gitignore | 3 |
 | text | 2 |
-| yaml | 1 |
+| yaml | 2 |
 | ini | 1 |
 
 ## 2. Sơ đồ cây dự án
@@ -31,6 +32,15 @@ Project/
 ├── Docs/
 │   └── 145987.md
 ├── Plans/
+│   ├── 05_IMPROVEMENTS/
+│   │   ├── test_reports/
+│   │   │   └── 2026-12-03.md
+│   │   ├── 01_SPEC_COMPRESSION.md
+│   │   ├── 02_SPEC_LSB_MATCHING.md
+│   │   ├── 03_IMPLEMENTATION_PLAN.md
+│   │   ├── 04_CHECKLIST.md
+│   │   ├── 05_TEST_RULES.md
+│   │   └── README.md
 │   ├── 01_TECHNICAL_SPEC.md
 │   ├── 02_EXECUTION_PLAN_AND_ROLES.md
 │   ├── 03_TECHNICAL_BLIND_SPOTS_AND_DECISIONS.md
@@ -43,6 +53,7 @@ Project/
 │       │   │   ├── chuong1.tex
 │       │   │   ├── chuong2.tex
 │       │   │   ├── chuong3.tex
+│       │   │   ├── chuong3_caitien.tex
 │       │   │   ├── chuong3_ketqua.tex
 │       │   │   ├── chuong4.tex
 │       │   │   └── phuluc.tex
@@ -53,6 +64,7 @@ Project/
 │       │   │   └── viettat.tex
 │       │   ├── tools/
 │       │   │   ├── make_figures.py
+│       │   │   ├── make_improvement_figures.py
 │       │   │   ├── make_theory_figures.py
 │       │   │   ├── run_experiments.py
 │       │   │   └── shoot_ui.py
@@ -72,11 +84,13 @@ Project/
 │       │   └── thongtin.tex
 │       └── Slide/
 │           ├── 02_DAN_Y/
-│           │   └── dan_y_slide.md
+│           │   ├── dan_y_slide.md
+│           │   └── dan_y_slide_v2.md
 │           └── QUY_TRINH.txt
 ├── SOURCES/
 │   ├── configs/
-│   │   └── default.yaml
+│   │   ├── default.yaml
+│   │   └── improvements.yaml
 │   ├── data/
 │   │   ├── linnaeus5/
 │   │   │   └── .gitkeep
@@ -85,13 +99,33 @@ Project/
 │   ├── packaging/
 │   │   └── ct204_app.spec
 │   ├── results/
+│   │   ├── baseline_rerun/
+│   │   │   ├── benchmark_manifest.json
+│   │   │   ├── benchmark_summary_table2.csv
+│   │   │   └── compare_vs_official.md
+│   │   ├── improvements/
+│   │   │   ├── single/
+│   │   │   │   ├── improvements_single.csv
+│   │   │   │   └── improvements_single_manifest.json
+│   │   │   ├── full8000_png_matching_manifest.json
+│   │   │   ├── full8000_png_matching_summary_table2.csv
+│   │   │   ├── improvements_manifest.json
+│   │   │   ├── improvements_summary_table2.csv
+│   │   │   ├── runB_matching_2x2_manifest.json
+│   │   │   ├── runB_matching_2x2_summary_table2.csv
+│   │   │   ├── runC_dataset_secret_manifest.json
+│   │   │   └── runC_dataset_secret_summary_table2.csv
 │   │   ├── single/
 │   │   │   └── single_metrics.csv
 │   │   ├── .gitkeep
 │   │   └── benchmark_summary_table2.csv
 │   ├── scripts/
 │   │   ├── __init__.py
+│   │   ├── make_manifest.py
+│   │   ├── run_baseline_subset.py
 │   │   ├── run_benchmark.py
+│   │   ├── run_improvements_benchmark.py
+│   │   ├── run_improvements_single.py
 │   │   └── run_single.py
 │   ├── src/
 │   │   ├── crypto/
@@ -100,6 +134,13 @@ Project/
 │   │   │   ├── base.py
 │   │   │   ├── chaotic_cipher.py
 │   │   │   └── des3_cipher.py
+│   │   ├── improvements/
+│   │   │   ├── __init__.py
+│   │   │   ├── compression.py
+│   │   │   ├── config_ext.py
+│   │   │   ├── lsb_matching.py
+│   │   │   ├── pipeline_ext.py
+│   │   │   └── steganalysis.py
 │   │   ├── metrics/
 │   │   │   ├── __init__.py
 │   │   │   ├── security.py
@@ -127,10 +168,16 @@ Project/
 │   │   ├── config.py
 │   │   └── pipeline.py
 │   ├── tests/
+│   │   ├── test_compression.py
 │   │   ├── test_crypto.py
+│   │   ├── test_improvements_scripts.py
 │   │   ├── test_lsb.py
+│   │   ├── test_lsb_matching.py
+│   │   ├── test_make_manifest.py
 │   │   ├── test_metrics.py
 │   │   ├── test_pipeline.py
+│   │   ├── test_pipeline_ext.py
+│   │   ├── test_steganalysis.py
 │   │   └── test_ui_controller.py
 │   ├── .gitignore
 │   ├── .python-version
@@ -148,104 +195,150 @@ Project/
 | # | File (đường dẫn tương đối) | Ngôn ngữ | Dòng |
 |---|---|---|---|
 | 1 | [`.antigravity/rules.md`](#antigravityrulesmd) | markdown | 59 |
-| 2 | [`.gitignore`](#gitignore) | gitignore | 8 |
-| 3 | [`CLAUDE.md`](#claudemd) | markdown | 93 |
+| 2 | [`.gitignore`](#gitignore) | gitignore | 10 |
+| 3 | [`CLAUDE.md`](#claudemd) | markdown | 111 |
 | 4 | [`Docs/145987.md`](#docs145987md) | markdown | 298 |
 | 5 | [`Plans/01_TECHNICAL_SPEC.md`](#plans01_technical_specmd) | markdown | 303 |
-| 6 | [`Plans/02_EXECUTION_PLAN_AND_ROLES.md`](#plans02_execution_plan_and_rolesmd) | markdown | 153 |
+| 6 | [`Plans/02_EXECUTION_PLAN_AND_ROLES.md`](#plans02_execution_plan_and_rolesmd) | markdown | 165 |
 | 7 | [`Plans/03_TECHNICAL_BLIND_SPOTS_AND_DECISIONS.md`](#plans03_technical_blind_spots_and_decisionsmd) | markdown | 161 |
 | 8 | [`Plans/04_TKINTER_UI_SPEC_AND_PLAN.md`](#plans04_tkinter_ui_spec_and_planmd) | markdown | 311 |
-| 9 | [`Plans/README.md`](#plansreadmemd) | markdown | 42 |
-| 10 | [`README.md`](#readmemd) | markdown | 202 |
-| 11 | [`Reports/My_reports/Latex/.gitignore`](#reportsmy_reportslatexgitignore) | gitignore | 19 |
-| 12 | [`Reports/My_reports/Latex/.latexmkrc`](#reportsmy_reportslatexlatexmkrc) | - | 6 |
-| 13 | [`Reports/My_reports/Latex/chapters/chuong1.tex`](#reportsmy_reportslatexchapterschuong1tex) | - | 214 |
-| 14 | [`Reports/My_reports/Latex/chapters/chuong2.tex`](#reportsmy_reportslatexchapterschuong2tex) | - | 513 |
-| 15 | [`Reports/My_reports/Latex/chapters/chuong3.tex`](#reportsmy_reportslatexchapterschuong3tex) | - | 518 |
-| 16 | [`Reports/My_reports/Latex/chapters/chuong3_ketqua.tex`](#reportsmy_reportslatexchapterschuong3_ketquatex) | - | 597 |
-| 17 | [`Reports/My_reports/Latex/chapters/chuong4.tex`](#reportsmy_reportslatexchapterschuong4tex) | - | 75 |
-| 18 | [`Reports/My_reports/Latex/chapters/phuluc.tex`](#reportsmy_reportslatexchaptersphuluctex) | - | 68 |
-| 19 | [`Reports/My_reports/Latex/frontmatter/biachinh.tex`](#reportsmy_reportslatexfrontmatterbiachinhtex) | - | 48 |
-| 20 | [`Reports/My_reports/Latex/frontmatter/loicamon.tex`](#reportsmy_reportslatexfrontmatterloicamontex) | - | 29 |
-| 21 | [`Reports/My_reports/Latex/frontmatter/nhanxet.tex`](#reportsmy_reportslatexfrontmatternhanxettex) | - | 14 |
-| 22 | [`Reports/My_reports/Latex/frontmatter/viettat.tex`](#reportsmy_reportslatexfrontmatterviettattex) | - | 45 |
-| 23 | [`Reports/My_reports/Latex/main.aux`](#reportsmy_reportslatexmainaux) | - | 364 |
-| 24 | [`Reports/My_reports/Latex/main.bbl`](#reportsmy_reportslatexmainbbl) | - | 211 |
-| 25 | [`Reports/My_reports/Latex/main.blg`](#reportsmy_reportslatexmainblg) | - | 46 |
-| 26 | [`Reports/My_reports/Latex/main.lof`](#reportsmy_reportslatexmainlof) | - | 34 |
-| 27 | [`Reports/My_reports/Latex/main.log`](#reportsmy_reportslatexmainlog) | - | 2152 |
-| 28 | [`Reports/My_reports/Latex/main.lot`](#reportsmy_reportslatexmainlot) | - | 24 |
-| 29 | [`Reports/My_reports/Latex/main.tex`](#reportsmy_reportslatexmaintex) | - | 64 |
-| 30 | [`Reports/My_reports/Latex/main.toc`](#reportsmy_reportslatexmaintoc) | - | 98 |
-| 31 | [`Reports/My_reports/Latex/preamble.tex`](#reportsmy_reportslatexpreambletex) | - | 229 |
-| 32 | [`Reports/My_reports/Latex/README.md`](#reportsmy_reportslatexreadmemd) | markdown | 49 |
-| 33 | [`Reports/My_reports/Latex/references.bib`](#reportsmy_reportslatexreferencesbib) | - | 301 |
-| 34 | [`Reports/My_reports/Latex/thongtin.tex`](#reportsmy_reportslatexthongtintex) | - | 25 |
-| 35 | [`Reports/My_reports/Latex/tools/make_figures.py`](#reportsmy_reportslatextoolsmake_figurespy) | python | 245 |
-| 36 | [`Reports/My_reports/Latex/tools/make_theory_figures.py`](#reportsmy_reportslatextoolsmake_theory_figurespy) | python | 52 |
-| 37 | [`Reports/My_reports/Latex/tools/run_experiments.py`](#reportsmy_reportslatextoolsrun_experimentspy) | python | 364 |
-| 38 | [`Reports/My_reports/Latex/tools/shoot_ui.py`](#reportsmy_reportslatextoolsshoot_uipy) | python | 66 |
-| 39 | [`Reports/My_reports/Slide/02_DAN_Y/dan_y_slide.md`](#reportsmy_reportsslide02_dan_ydan_y_slidemd) | markdown | 149 |
-| 40 | [`Reports/My_reports/Slide/QUY_TRINH.txt`](#reportsmy_reportsslidequy_trinhtxt) | text | 28 |
-| 41 | [`SOURCES/.gitignore`](#sourcesgitignore) | gitignore | 24 |
-| 42 | [`SOURCES/.python-version`](#sourcespython-version) | - | 1 |
-| 43 | [`SOURCES/app.py`](#sourcesapppy) | python | 34 |
-| 44 | [`SOURCES/configs/default.yaml`](#sourcesconfigsdefaultyaml) | yaml | 35 |
-| 45 | [`SOURCES/data/linnaeus5/.gitkeep`](#sourcesdatalinnaeus5gitkeep) | - | 0 |
-| 46 | [`SOURCES/data/sample/.gitkeep`](#sourcesdatasamplegitkeep) | - | 0 |
-| 47 | [`SOURCES/packaging/ct204_app.spec`](#sourcespackagingct204_appspec) | - | 76 |
-| 48 | [`SOURCES/pytest.ini`](#sourcespytestini) | ini | 4 |
-| 49 | [`SOURCES/README.md`](#sourcesreadmemd) | markdown | 152 |
-| 50 | [`SOURCES/requirements.txt`](#sourcesrequirementstxt) | text | 23 |
-| 51 | [`SOURCES/results/.gitkeep`](#sourcesresultsgitkeep) | - | 0 |
-| 52 | [`SOURCES/results/benchmark_summary_table2.csv`](#sourcesresultsbenchmark_summary_table2csv) | - | 4 |
-| 53 | [`SOURCES/results/single/single_metrics.csv`](#sourcesresultssinglesingle_metricscsv) | - | 4 |
-| 54 | [`SOURCES/scripts/__init__.py`](#sourcesscripts__init__py) | python | 0 |
-| 55 | [`SOURCES/scripts/run_benchmark.py`](#sourcesscriptsrun_benchmarkpy) | python | 242 |
-| 56 | [`SOURCES/scripts/run_single.py`](#sourcesscriptsrun_singlepy) | python | 218 |
-| 57 | [`SOURCES/src/__init__.py`](#sourcessrc__init__py) | python | 0 |
-| 58 | [`SOURCES/src/config.py`](#sourcessrcconfigpy) | python | 31 |
-| 59 | [`SOURCES/src/crypto/__init__.py`](#sourcessrccrypto__init__py) | python | 43 |
-| 60 | [`SOURCES/src/crypto/aes_cipher.py`](#sourcessrccryptoaes_cipherpy) | python | 69 |
-| 61 | [`SOURCES/src/crypto/base.py`](#sourcessrccryptobasepy) | python | 72 |
-| 62 | [`SOURCES/src/crypto/chaotic_cipher.py`](#sourcessrccryptochaotic_cipherpy) | python | 121 |
-| 63 | [`SOURCES/src/crypto/des3_cipher.py`](#sourcessrccryptodes3_cipherpy) | python | 84 |
-| 64 | [`SOURCES/src/metrics/__init__.py`](#sourcessrcmetrics__init__py) | python | 56 |
-| 65 | [`SOURCES/src/metrics/security.py`](#sourcessrcmetricssecuritypy) | python | 139 |
-| 66 | [`SOURCES/src/metrics/visual.py`](#sourcessrcmetricsvisualpy) | python | 88 |
-| 67 | [`SOURCES/src/pipeline.py`](#sourcessrcpipelinepy) | python | 242 |
-| 68 | [`SOURCES/src/stego/__init__.py`](#sourcessrcstego__init__py) | python | 5 |
-| 69 | [`SOURCES/src/stego/lsb.py`](#sourcessrcstegolsbpy) | python | 218 |
-| 70 | [`SOURCES/src/ui/__init__.py`](#sourcessrcui__init__py) | python | 5 |
-| 71 | [`SOURCES/src/ui/app_window.py`](#sourcessrcuiapp_windowpy) | python | 156 |
-| 72 | [`SOURCES/src/ui/controller.py`](#sourcessrcuicontrollerpy) | python | 835 |
-| 73 | [`SOURCES/src/ui/plots.py`](#sourcessrcuiplotspy) | python | 203 |
-| 74 | [`SOURCES/src/ui/resources.py`](#sourcessrcuiresourcespy) | python | 68 |
-| 75 | [`SOURCES/src/ui/tabs/__init__.py`](#sourcessrcuitabs__init__py) | python | 1 |
-| 76 | [`SOURCES/src/ui/tabs/common.py`](#sourcessrcuitabscommonpy) | python | 136 |
-| 77 | [`SOURCES/src/ui/tabs/tab_benchmark.py`](#sourcessrcuitabstab_benchmarkpy) | python | 202 |
-| 78 | [`SOURCES/src/ui/tabs/tab_compare.py`](#sourcessrcuitabstab_comparepy) | python | 182 |
-| 79 | [`SOURCES/src/ui/tabs/tab_decrypt.py`](#sourcessrcuitabstab_decryptpy) | python | 439 |
-| 80 | [`SOURCES/src/ui/tabs/tab_encrypt.py`](#sourcessrcuitabstab_encryptpy) | python | 328 |
-| 81 | [`SOURCES/src/ui/theme.py`](#sourcessrcuithemepy) | python | 159 |
-| 82 | [`SOURCES/src/ui/widgets.py`](#sourcessrcuiwidgetspy) | python | 344 |
-| 83 | [`SOURCES/src/ui/worker.py`](#sourcessrcuiworkerpy) | python | 128 |
-| 84 | [`SOURCES/tests/test_crypto.py`](#sourcesteststest_cryptopy) | python | 377 |
-| 85 | [`SOURCES/tests/test_lsb.py`](#sourcesteststest_lsbpy) | python | 262 |
-| 86 | [`SOURCES/tests/test_metrics.py`](#sourcesteststest_metricspy) | python | 408 |
-| 87 | [`SOURCES/tests/test_pipeline.py`](#sourcesteststest_pipelinepy) | python | 210 |
-| 88 | [`SOURCES/tests/test_ui_controller.py`](#sourcesteststest_ui_controllerpy) | python | 650 |
+| 9 | [`Plans/05_IMPROVEMENTS/01_SPEC_COMPRESSION.md`](#plans05_improvements01_spec_compressionmd) | markdown | 206 |
+| 10 | [`Plans/05_IMPROVEMENTS/02_SPEC_LSB_MATCHING.md`](#plans05_improvements02_spec_lsb_matchingmd) | markdown | 140 |
+| 11 | [`Plans/05_IMPROVEMENTS/03_IMPLEMENTATION_PLAN.md`](#plans05_improvements03_implementation_planmd) | markdown | 197 |
+| 12 | [`Plans/05_IMPROVEMENTS/04_CHECKLIST.md`](#plans05_improvements04_checklistmd) | markdown | 174 |
+| 13 | [`Plans/05_IMPROVEMENTS/05_TEST_RULES.md`](#plans05_improvements05_test_rulesmd) | markdown | 137 |
+| 14 | [`Plans/05_IMPROVEMENTS/README.md`](#plans05_improvementsreadmemd) | markdown | 58 |
+| 15 | [`Plans/05_IMPROVEMENTS/test_reports/2026-12-03.md`](#plans05_improvementstest_reports2026-12-03md) | markdown | 35 |
+| 16 | [`Plans/README.md`](#plansreadmemd) | markdown | 44 |
+| 17 | [`README.md`](#readmemd) | markdown | 282 |
+| 18 | [`Reports/My_reports/Latex/.gitignore`](#reportsmy_reportslatexgitignore) | gitignore | 19 |
+| 19 | [`Reports/My_reports/Latex/.latexmkrc`](#reportsmy_reportslatexlatexmkrc) | - | 6 |
+| 20 | [`Reports/My_reports/Latex/chapters/chuong1.tex`](#reportsmy_reportslatexchapterschuong1tex) | - | 214 |
+| 21 | [`Reports/My_reports/Latex/chapters/chuong2.tex`](#reportsmy_reportslatexchapterschuong2tex) | - | 513 |
+| 22 | [`Reports/My_reports/Latex/chapters/chuong3.tex`](#reportsmy_reportslatexchapterschuong3tex) | - | 520 |
+| 23 | [`Reports/My_reports/Latex/chapters/chuong3_caitien.tex`](#reportsmy_reportslatexchapterschuong3_caitientex) | - | 422 |
+| 24 | [`Reports/My_reports/Latex/chapters/chuong3_ketqua.tex`](#reportsmy_reportslatexchapterschuong3_ketquatex) | - | 601 |
+| 25 | [`Reports/My_reports/Latex/chapters/chuong4.tex`](#reportsmy_reportslatexchapterschuong4tex) | - | 106 |
+| 26 | [`Reports/My_reports/Latex/chapters/phuluc.tex`](#reportsmy_reportslatexchaptersphuluctex) | - | 68 |
+| 27 | [`Reports/My_reports/Latex/frontmatter/biachinh.tex`](#reportsmy_reportslatexfrontmatterbiachinhtex) | - | 48 |
+| 28 | [`Reports/My_reports/Latex/frontmatter/loicamon.tex`](#reportsmy_reportslatexfrontmatterloicamontex) | - | 29 |
+| 29 | [`Reports/My_reports/Latex/frontmatter/nhanxet.tex`](#reportsmy_reportslatexfrontmatternhanxettex) | - | 14 |
+| 30 | [`Reports/My_reports/Latex/frontmatter/viettat.tex`](#reportsmy_reportslatexfrontmatterviettattex) | - | 48 |
+| 31 | [`Reports/My_reports/Latex/main.aux`](#reportsmy_reportslatexmainaux) | - | 420 |
+| 32 | [`Reports/My_reports/Latex/main.bbl`](#reportsmy_reportslatexmainbbl) | - | 246 |
+| 33 | [`Reports/My_reports/Latex/main.blg`](#reportsmy_reportslatexmainblg) | - | 46 |
+| 34 | [`Reports/My_reports/Latex/main.lof`](#reportsmy_reportslatexmainlof) | - | 40 |
+| 35 | [`Reports/My_reports/Latex/main.log`](#reportsmy_reportslatexmainlog) | - | 2178 |
+| 36 | [`Reports/My_reports/Latex/main.lot`](#reportsmy_reportslatexmainlot) | - | 30 |
+| 37 | [`Reports/My_reports/Latex/main.tex`](#reportsmy_reportslatexmaintex) | - | 64 |
+| 38 | [`Reports/My_reports/Latex/main.toc`](#reportsmy_reportslatexmaintoc) | - | 110 |
+| 39 | [`Reports/My_reports/Latex/preamble.tex`](#reportsmy_reportslatexpreambletex) | - | 229 |
+| 40 | [`Reports/My_reports/Latex/README.md`](#reportsmy_reportslatexreadmemd) | markdown | 53 |
+| 41 | [`Reports/My_reports/Latex/references.bib`](#reportsmy_reportslatexreferencesbib) | - | 360 |
+| 42 | [`Reports/My_reports/Latex/thongtin.tex`](#reportsmy_reportslatexthongtintex) | - | 25 |
+| 43 | [`Reports/My_reports/Latex/tools/make_figures.py`](#reportsmy_reportslatextoolsmake_figurespy) | python | 245 |
+| 44 | [`Reports/My_reports/Latex/tools/make_improvement_figures.py`](#reportsmy_reportslatextoolsmake_improvement_figurespy) | python | 279 |
+| 45 | [`Reports/My_reports/Latex/tools/make_theory_figures.py`](#reportsmy_reportslatextoolsmake_theory_figurespy) | python | 52 |
+| 46 | [`Reports/My_reports/Latex/tools/run_experiments.py`](#reportsmy_reportslatextoolsrun_experimentspy) | python | 356 |
+| 47 | [`Reports/My_reports/Latex/tools/shoot_ui.py`](#reportsmy_reportslatextoolsshoot_uipy) | python | 66 |
+| 48 | [`Reports/My_reports/Slide/02_DAN_Y/dan_y_slide.md`](#reportsmy_reportsslide02_dan_ydan_y_slidemd) | markdown | 149 |
+| 49 | [`Reports/My_reports/Slide/02_DAN_Y/dan_y_slide_v2.md`](#reportsmy_reportsslide02_dan_ydan_y_slide_v2md) | markdown | 186 |
+| 50 | [`Reports/My_reports/Slide/QUY_TRINH.txt`](#reportsmy_reportsslidequy_trinhtxt) | text | 28 |
+| 51 | [`SOURCES/.gitignore`](#sourcesgitignore) | gitignore | 24 |
+| 52 | [`SOURCES/.python-version`](#sourcespython-version) | - | 1 |
+| 53 | [`SOURCES/app.py`](#sourcesapppy) | python | 34 |
+| 54 | [`SOURCES/configs/default.yaml`](#sourcesconfigsdefaultyaml) | yaml | 35 |
+| 55 | [`SOURCES/configs/improvements.yaml`](#sourcesconfigsimprovementsyaml) | yaml | 21 |
+| 56 | [`SOURCES/data/linnaeus5/.gitkeep`](#sourcesdatalinnaeus5gitkeep) | - | 0 |
+| 57 | [`SOURCES/data/sample/.gitkeep`](#sourcesdatasamplegitkeep) | - | 0 |
+| 58 | [`SOURCES/packaging/ct204_app.spec`](#sourcespackagingct204_appspec) | - | 84 |
+| 59 | [`SOURCES/pytest.ini`](#sourcespytestini) | ini | 6 |
+| 60 | [`SOURCES/README.md`](#sourcesreadmemd) | markdown | 291 |
+| 61 | [`SOURCES/requirements.txt`](#sourcesrequirementstxt) | text | 23 |
+| 62 | [`SOURCES/results/.gitkeep`](#sourcesresultsgitkeep) | - | 0 |
+| 63 | [`SOURCES/results/baseline_rerun/benchmark_manifest.json`](#sourcesresultsbaseline_rerunbenchmark_manifestjson) | json | 174 |
+| 64 | [`SOURCES/results/baseline_rerun/benchmark_summary_table2.csv`](#sourcesresultsbaseline_rerunbenchmark_summary_table2csv) | - | 4 |
+| 65 | [`SOURCES/results/baseline_rerun/compare_vs_official.md`](#sourcesresultsbaseline_reruncompare_vs_officialmd) | markdown | 66 |
+| 66 | [`SOURCES/results/benchmark_summary_table2.csv`](#sourcesresultsbenchmark_summary_table2csv) | - | 4 |
+| 67 | [`SOURCES/results/improvements/full8000_png_matching_manifest.json`](#sourcesresultsimprovementsfull8000_png_matching_manifestjson) | json | 181 |
+| 68 | [`SOURCES/results/improvements/full8000_png_matching_summary_table2.csv`](#sourcesresultsimprovementsfull8000_png_matching_summary_table2csv) | - | 4 |
+| 69 | [`SOURCES/results/improvements/improvements_manifest.json`](#sourcesresultsimprovementsimprovements_manifestjson) | json | 181 |
+| 70 | [`SOURCES/results/improvements/improvements_summary_table2.csv`](#sourcesresultsimprovementsimprovements_summary_table2csv) | - | 13 |
+| 71 | [`SOURCES/results/improvements/runB_matching_2x2_manifest.json`](#sourcesresultsimprovementsrunb_matching_2x2_manifestjson) | json | 183 |
+| 72 | [`SOURCES/results/improvements/runB_matching_2x2_summary_table2.csv`](#sourcesresultsimprovementsrunb_matching_2x2_summary_table2csv) | - | 5 |
+| 73 | [`SOURCES/results/improvements/runC_dataset_secret_manifest.json`](#sourcesresultsimprovementsrunc_dataset_secret_manifestjson) | json | 183 |
+| 74 | [`SOURCES/results/improvements/runC_dataset_secret_summary_table2.csv`](#sourcesresultsimprovementsrunc_dataset_secret_summary_table2csv) | - | 3 |
+| 75 | [`SOURCES/results/improvements/single/improvements_single.csv`](#sourcesresultsimprovementssingleimprovements_singlecsv) | - | 25 |
+| 76 | [`SOURCES/results/improvements/single/improvements_single_manifest.json`](#sourcesresultsimprovementssingleimprovements_single_manifestjson) | json | 166 |
+| 77 | [`SOURCES/results/single/single_metrics.csv`](#sourcesresultssinglesingle_metricscsv) | - | 4 |
+| 78 | [`SOURCES/scripts/__init__.py`](#sourcesscripts__init__py) | python | 0 |
+| 79 | [`SOURCES/scripts/make_manifest.py`](#sourcesscriptsmake_manifestpy) | python | 261 |
+| 80 | [`SOURCES/scripts/run_baseline_subset.py`](#sourcesscriptsrun_baseline_subsetpy) | python | 185 |
+| 81 | [`SOURCES/scripts/run_benchmark.py`](#sourcesscriptsrun_benchmarkpy) | python | 242 |
+| 82 | [`SOURCES/scripts/run_improvements_benchmark.py`](#sourcesscriptsrun_improvements_benchmarkpy) | python | 443 |
+| 83 | [`SOURCES/scripts/run_improvements_single.py`](#sourcesscriptsrun_improvements_singlepy) | python | 212 |
+| 84 | [`SOURCES/scripts/run_single.py`](#sourcesscriptsrun_singlepy) | python | 218 |
+| 85 | [`SOURCES/src/__init__.py`](#sourcessrc__init__py) | python | 0 |
+| 86 | [`SOURCES/src/config.py`](#sourcessrcconfigpy) | python | 31 |
+| 87 | [`SOURCES/src/crypto/__init__.py`](#sourcessrccrypto__init__py) | python | 43 |
+| 88 | [`SOURCES/src/crypto/aes_cipher.py`](#sourcessrccryptoaes_cipherpy) | python | 69 |
+| 89 | [`SOURCES/src/crypto/base.py`](#sourcessrccryptobasepy) | python | 72 |
+| 90 | [`SOURCES/src/crypto/chaotic_cipher.py`](#sourcessrccryptochaotic_cipherpy) | python | 121 |
+| 91 | [`SOURCES/src/crypto/des3_cipher.py`](#sourcessrccryptodes3_cipherpy) | python | 84 |
+| 92 | [`SOURCES/src/improvements/__init__.py`](#sourcessrcimprovements__init__py) | python | 66 |
+| 93 | [`SOURCES/src/improvements/compression.py`](#sourcessrcimprovementscompressionpy) | python | 333 |
+| 94 | [`SOURCES/src/improvements/config_ext.py`](#sourcessrcimprovementsconfig_extpy) | python | 105 |
+| 95 | [`SOURCES/src/improvements/lsb_matching.py`](#sourcessrcimprovementslsb_matchingpy) | python | 165 |
+| 96 | [`SOURCES/src/improvements/pipeline_ext.py`](#sourcessrcimprovementspipeline_extpy) | python | 422 |
+| 97 | [`SOURCES/src/improvements/steganalysis.py`](#sourcessrcimprovementssteganalysispy) | python | 41 |
+| 98 | [`SOURCES/src/metrics/__init__.py`](#sourcessrcmetrics__init__py) | python | 56 |
+| 99 | [`SOURCES/src/metrics/security.py`](#sourcessrcmetricssecuritypy) | python | 139 |
+| 100 | [`SOURCES/src/metrics/visual.py`](#sourcessrcmetricsvisualpy) | python | 88 |
+| 101 | [`SOURCES/src/pipeline.py`](#sourcessrcpipelinepy) | python | 242 |
+| 102 | [`SOURCES/src/stego/__init__.py`](#sourcessrcstego__init__py) | python | 5 |
+| 103 | [`SOURCES/src/stego/lsb.py`](#sourcessrcstegolsbpy) | python | 218 |
+| 104 | [`SOURCES/src/ui/__init__.py`](#sourcessrcui__init__py) | python | 5 |
+| 105 | [`SOURCES/src/ui/app_window.py`](#sourcessrcuiapp_windowpy) | python | 156 |
+| 106 | [`SOURCES/src/ui/controller.py`](#sourcessrcuicontrollerpy) | python | 1217 |
+| 107 | [`SOURCES/src/ui/plots.py`](#sourcessrcuiplotspy) | python | 217 |
+| 108 | [`SOURCES/src/ui/resources.py`](#sourcessrcuiresourcespy) | python | 68 |
+| 109 | [`SOURCES/src/ui/tabs/__init__.py`](#sourcessrcuitabs__init__py) | python | 1 |
+| 110 | [`SOURCES/src/ui/tabs/common.py`](#sourcessrcuitabscommonpy) | python | 136 |
+| 111 | [`SOURCES/src/ui/tabs/tab_benchmark.py`](#sourcessrcuitabstab_benchmarkpy) | python | 263 |
+| 112 | [`SOURCES/src/ui/tabs/tab_compare.py`](#sourcessrcuitabstab_comparepy) | python | 224 |
+| 113 | [`SOURCES/src/ui/tabs/tab_decrypt.py`](#sourcessrcuitabstab_decryptpy) | python | 454 |
+| 114 | [`SOURCES/src/ui/tabs/tab_encrypt.py`](#sourcessrcuitabstab_encryptpy) | python | 413 |
+| 115 | [`SOURCES/src/ui/theme.py`](#sourcessrcuithemepy) | python | 159 |
+| 116 | [`SOURCES/src/ui/widgets.py`](#sourcessrcuiwidgetspy) | python | 344 |
+| 117 | [`SOURCES/src/ui/worker.py`](#sourcessrcuiworkerpy) | python | 128 |
+| 118 | [`SOURCES/tests/test_compression.py`](#sourcesteststest_compressionpy) | python | 520 |
+| 119 | [`SOURCES/tests/test_crypto.py`](#sourcesteststest_cryptopy) | python | 377 |
+| 120 | [`SOURCES/tests/test_improvements_scripts.py`](#sourcesteststest_improvements_scriptspy) | python | 280 |
+| 121 | [`SOURCES/tests/test_lsb.py`](#sourcesteststest_lsbpy) | python | 262 |
+| 122 | [`SOURCES/tests/test_lsb_matching.py`](#sourcesteststest_lsb_matchingpy) | python | 281 |
+| 123 | [`SOURCES/tests/test_make_manifest.py`](#sourcesteststest_make_manifestpy) | python | 51 |
+| 124 | [`SOURCES/tests/test_metrics.py`](#sourcesteststest_metricspy) | python | 408 |
+| 125 | [`SOURCES/tests/test_pipeline.py`](#sourcesteststest_pipelinepy) | python | 210 |
+| 126 | [`SOURCES/tests/test_pipeline_ext.py`](#sourcesteststest_pipeline_extpy) | python | 504 |
+| 127 | [`SOURCES/tests/test_steganalysis.py`](#sourcesteststest_steganalysispy) | python | 162 |
+| 128 | [`SOURCES/tests/test_ui_controller.py`](#sourcesteststest_ui_controllerpy) | python | 1135 |
 
 **File bị bỏ qua (không có nội dung bên dưới):**
 
+- `SOURCES/notebooks/improvements_analysis.ipynb` — quá lớn (559 KB)
 - `SOURCES/notebooks/visualize_results.ipynb` — quá lớn (6690 KB)
+- `SOURCES/results/baseline_rerun/benchmark_results.csv` — quá lớn (858 KB)
+- `SOURCES/results/improvements/full8000_png_matching_results.csv` — quá lớn (12223 KB)
+- `SOURCES/results/improvements/improvements_results.csv` — quá lớn (6122 KB)
+- `SOURCES/results/improvements/runB_matching_2x2_results.csv` — quá lớn (2023 KB)
+- `SOURCES/results/improvements/runC_dataset_secret_results.csv` — quá lớn (1017 KB)
 - `SOURCES/results/benchmark_results.csv` — quá lớn (6868 KB)
 
 ## 4. Nội dung chi tiết
 
 ### .antigravity/rules.md
 
-- **Vị trí:** `.antigravity/rules.md`  |  **Ngôn ngữ:** markdown  |  **Dòng:** 59  |  **File 1/88**
+- **Vị trí:** `.antigravity/rules.md`  |  **Ngôn ngữ:** markdown  |  **Dòng:** 59  |  **File 1/128**
 
 ```markdown
 # Antigravity Project Rules — Hybrid Crypto-Steganography Framework (CT204)
@@ -311,7 +404,7 @@ Project/
 
 ### .gitignore
 
-- **Vị trí:** `.gitignore`  |  **Ngôn ngữ:** gitignore  |  **Dòng:** 8  |  **File 2/88**
+- **Vị trí:** `.gitignore`  |  **Ngôn ngữ:** gitignore  |  **Dòng:** 10  |  **File 2/128**
 
 ```gitignore
 .venv/
@@ -322,11 +415,13 @@ data/linnaeus5/
 results/*.csv
 results/*.png
 .ipynb_checkpoints/
+# Office temp lock files
+~$*
 ```
 
 ### CLAUDE.md
 
-- **Vị trí:** `CLAUDE.md`  |  **Ngôn ngữ:** markdown  |  **Dòng:** 93  |  **File 3/88**
+- **Vị trí:** `CLAUDE.md`  |  **Ngôn ngữ:** markdown  |  **Dòng:** 111  |  **File 3/128**
 
 ````markdown
 # CLAUDE.md
@@ -352,6 +447,11 @@ Python 3.12 (`pyenv-win`, `SOURCES/.python-version`) with the venv at `SOURCES/.
 .\.venv\Scripts\python.exe -m scripts.run_single                # demo: one cover/secret pair → images + histograms
 .\.venv\Scripts\python.exe -m scripts.run_benchmark             # batch over Linnaeus 5 → CSV
 .\.venv\Scripts\python.exe app.py                               # offline Tkinter desktop UI (Phase 6A)
+.\.venv\Scripts\python.exe app.py --smoke                       # build all 4 tabs, then exit 0 (R-INT-3)
+.\.venv\Scripts\pytest.exe -q -m "not slow"                     # fast suite (slow = dataset / multi-image tests)
+.\.venv\Scripts\python.exe -m scripts.run_improvements_single   # Phase 7: cipher × codec × stego mode on one pair
+.\.venv\Scripts\python.exe -m scripts.run_improvements_benchmark --secret-size 156 156 --cache-chaotic-mask  # Phase 7 batch → results/improvements/
+.\.venv\Scripts\python.exe -m scripts.make_manifest --out <json> -- <recorded args>       # reproducibility manifest
 ```
 
 Imports are package-absolute (`from src.crypto.aes_cipher import AESCipher`); pytest resolves them via `pythonpath = .` in its config.
@@ -394,12 +494,24 @@ Keys/IVs are generated deterministically from the config seed so encrypt/decrypt
 - `security.py`: `EncTime`, NPCR, UACI, entropy (`−Σ p log2 p`, 256 bins), correlation coefficient. Functions accept any two images so they can run on **secret vs encrypted** and on **stego** images.
   - `EncTime` times only `cipher.encrypt` with `time.perf_counter()`; call the chaotic cipher once on a dummy input before timing to exclude Numba JIT compilation.
 
+### Phase 7 improvements — `configs/improvements.yaml`, `src/improvements/`
+Optional, **all OFF by default** (default options ⇒ ciphertext/stego bit-identical to the reproduction). Spec: `Plans/05_IMPROVEMENTS/` (01 compression, 02 LSB matching, 03 plan I0–I6, 04 checklist, 05 test rules R-*). Never modifies Phase 1–4 core files; `v1.0-baseline` tag marks the reproduction (`git diff --stat v1.0-baseline -- <core files>` must stay empty).
+- `configs/improvements.yaml` (load with `src.improvements.config_ext.load_improvements_config()`, `_MEIPASS`-aware): `compression` (enabled, codec zlib|lzma|png, levels), `stego_ext` (mode replacement|matching, `matching_seed`), `benchmark_ext` (codecs, modes, secret_mode, csv_name).
+- `compression.py` (C1): blob = `codec_id` byte (0x01 zlib, 0x02 lzma, 0x03 png) + data; raw fallback when `len(blob) >= H·W`. No header flag: `decode_payload` detects by plaintext length (`== H·W` raw, `< H·W` blob, `>` → `PayloadLengthError`). Errors subclass `CompressionError(ValueError)`. `CompressingCipher` decorator exists, but pipeline/UI call `encode_payload`/`decode_payload` around the **inner** cipher (compression timed separately from `EncTime`).
+- `lsb_matching.py` (C2): ±1 matching at k = 1 (header region first), OPAP at k = 2, 3; post-processing of `EmbedResult`, extraction unchanged; vectorized (an AST test forbids Python loops).
+- `steganalysis.py`: PoV χ² `pov_chi_square_pvalue` (flagged when p > 0.95), shared with `Reports/.../tools/run_experiments.py`.
+- `pipeline_ext.py`: `run_pipeline_ext(secret, cover, inner_cipher, *, codec, level, stego_mode, rng, ...)` → `PipelineExtResult` (subclass of `PipelineResult`: codec, compressed, raw_len, blob_len, ct_len, compress_ratio, bpp, change_rate, chi2_p, `ciphertext_1d`…). When compressed, `encrypted_view` is `(ceil(ct_len/W), W)` zero-padded **for display only**; histograms must use `ciphertext_1d`.
+- UI (`src/ui/controller.py`): `run_encrypt_workflow(..., compression=None, stego_mode="replacement")` calls the old `run_pipeline` at defaults (R-UI-1), else `run_pipeline_ext`; `run_decrypt_workflow` auto-detects compression (`stage="decompress"` on invalid stream); `BenchmarkBundle` filters improvement CSVs to one `(codec, stego_mode)` variant before `ours()`/`overview()` (R-UI-7).
+
 ### `scripts/`
 - `run_single.py`: one cover + secret through all three ciphers; saves cover/secret/encrypted/stego/recovered images and histograms (reproduces Figures 4–5) to `results/`.
 - `run_benchmark.py`: all 8,000 Linnaeus 5 images (`data/linnaeus5/`, 5 classes × (1200 train + 400 test), 256×256) × 3 ciphers; per-image rows + averages to CSV (reproduces Table 2). Use `tqdm`.
+- `run_improvements_single.py` / `run_improvements_benchmark.py` (Phase 7): matrix cipher × codec {none,zlib,lzma,png} × mode {replacement,matching}; outputs `results/improvements/{single/, improvements_results.csv, improvements_summary_table2.csv, improvements_manifest.json}`. `--secret-mode dataset` uses Linnaeus image `(i+1) mod N` as secret (needs `--secret-size`).
+- `run_baseline_subset.py`: control run of the untouched `run_pipeline` on the same strided subset (`--stride 8` = 1,000 stratified images, `image_index` = original index, rows match `results/benchmark_results.csv`). `run_improvements_benchmark.py` has the same `--stride` (applied before `--limit`).
+- `make_manifest.py`: `build_manifest`/`write_manifest` (git commit/dirty, command, configs + SHA-256, library versions, CPU/OS), reused by the Phase 7 scripts.
 
 ### `tests/`
-`test_crypto.py` (round-trip, key/IV sizes, padding, determinism), `test_lsb.py` (embed/extract round-trip, header, capacity → `num_lsb`, scale-up), `test_pipeline.py` (end-to-end: recovered secret identical, MSE = 0).
+`test_crypto.py` (round-trip, key/IV sizes, padding, determinism), `test_lsb.py` (embed/extract round-trip, header, capacity → `num_lsb`, scale-up), `test_pipeline.py` (end-to-end: recovered secret identical, MSE = 0). Phase 7: `test_compression.py`, `test_lsb_matching.py`, `test_steganalysis.py`, `test_pipeline_ext.py`, `test_improvements_scripts.py`, `test_make_manifest.py`; UI rules R-UI-1..7 + widget end-to-end in `test_ui_controller.py`. `@pytest.mark.slow` (registered in `pytest.ini`) marks dataset / multi-image tests.
 
 ## Reproduction targets & known paper quirks
 
@@ -417,7 +529,8 @@ Paper Table 2 averages (3DES / AES / Chaotic): MSE ≈ 0.50, PSNR ≈ 51.15 dB, 
 3. `src/stego/lsb.py` + `src/pipeline.py` + `tests/test_lsb.py`, `tests/test_pipeline.py`. (Completed)
 4. `src/metrics/` + `scripts/run_single.py`, `scripts/run_benchmark.py`. (Completed)
 5. Full 8,000-image benchmark (`results/*.csv`) + `notebooks/visualize_results.ipynb`. (Completed)
-6. Offline Tkinter Desktop UI (`SOURCES/app.py`, `SOURCES/src/ui/*`, `SOURCES/tests/test_ui_controller.py`) & PyInstaller `.exe` readiness — **strictly follow `Plans/04_TKINTER_UI_SPEC_AND_PLAN.md` without modifying any Phase 1–4 core files**.
+6. Offline Tkinter Desktop UI (`SOURCES/app.py`, `SOURCES/src/ui/*`, `SOURCES/tests/test_ui_controller.py`) & PyInstaller `.exe` readiness — **strictly follow `Plans/04_TKINTER_UI_SPEC_AND_PLAN.md` without modifying any Phase 1–4 core files**. UI rules: no `matplotlib.pyplot` / `matplotlib.use` in `src/ui/*` (AST test), the worker thread never touches Tk widgets, the left control column must fit 1366×768 / High-DPI.
+7. Improvements (`Plans/05_IMPROVEMENTS/`, progress in `04_CHECKLIST.md`): I0 manifest + I1 compression (Completed), I2 LSB matching + I3 scripts (Completed), I4 UI (Completed), I5 analysis + report (Completed), I6 `.exe` rebuild + acceptance (Completed; R-INT-4 manual check pending, record in `Plans/05_IMPROVEMENTS/test_reports/2026-12-03.md`). I5 used a two-stage design at commit `f2ab82e`: screening on 1,000 stratified images (`--stride 8`: `results/baseline_rerun/`, runs A `improvements_*`, B `runB_matching_2x2_*`, C `runC_dataset_secret_*`, D `single/`), then `png + matching` × 3 ciphers on all 8,000 images (`results/improvements/full8000_png_matching_*`) vs the official CSV. Analysis: `SOURCES/notebooks/improvements_analysis.ipynb` (pre-executed; read-only on `results/`); report section `Reports/My_reports/Latex/chapters/chuong3_caitien.tex`, figures from `tools/make_improvement_figures.py`. Never overwrite these result CSVs.
 
 ## Gitignore note
 
@@ -426,7 +539,7 @@ The root `Project/.gitignore` patterns `data/linnaeus5/` and `results/*.csv|png`
 
 ### Docs/145987.md
 
-- **Vị trí:** `Docs/145987.md`  |  **Ngôn ngữ:** markdown  |  **Dòng:** 298  |  **File 4/88**
+- **Vị trí:** `Docs/145987.md`  |  **Ngôn ngữ:** markdown  |  **Dòng:** 298  |  **File 4/128**
 
 ````markdown
 ---
@@ -731,7 +844,7 @@ Observations from Table 2:
 
 ### Plans/01_TECHNICAL_SPEC.md
 
-- **Vị trí:** `Plans/01_TECHNICAL_SPEC.md`  |  **Ngôn ngữ:** markdown  |  **Dòng:** 303  |  **File 5/88**
+- **Vị trí:** `Plans/01_TECHNICAL_SPEC.md`  |  **Ngôn ngữ:** markdown  |  **Dòng:** 303  |  **File 5/128**
 
 ````markdown
 # Đặc tả Kỹ thuật Toàn diện (Technical Specification)
@@ -1041,7 +1154,7 @@ So sánh giữa `cover_used_rgb` và `stego_rgb` (cùng kích thước `(H, W, 3
 
 ### Plans/02_EXECUTION_PLAN_AND_ROLES.md
 
-- **Vị trí:** `Plans/02_EXECUTION_PLAN_AND_ROLES.md`  |  **Ngôn ngữ:** markdown  |  **Dòng:** 153  |  **File 6/88**
+- **Vị trí:** `Plans/02_EXECUTION_PLAN_AND_ROLES.md`  |  **Ngôn ngữ:** markdown  |  **Dòng:** 165  |  **File 6/128**
 
 ```markdown
 # Kế hoạch Thực hiện Chi tiết & Phân công Vai trò (Project Execution Plan)
@@ -1055,7 +1168,7 @@ Tài liệu này là **bảng điều khiển trung tâm (Master Tracker)** dàn
 
 ## 1. Bảng Theo dõi Trạng thái Dự án Hiện tại (Project Dashboard)
 
-*Cập nhật: 27/11/2026 — Đã hoàn thành và chốt Git toàn bộ GĐ1 → GĐ5 (`f03d754`: 275/275 tests, thực nghiệm 8,000 ảnh Linnaeus 5 khôi phục 100%, và Notebook 11 biểu đồ). Đang chuyển sang **Giai đoạn 6: Xây dựng Ứng dụng Desktop Tkinter Offline & Đóng gói `.exe`** theo đặc tả [04_TKINTER_UI_SPEC_AND_PLAN.md](./04_TKINTER_UI_SPEC_AND_PLAN.md).*
+*Cập nhật: 03/12/2026 — Đã hoàn thành và chốt Git toàn bộ GĐ1 → GĐ6 (`3787bf6`, `764bd59`: 347/347 tests, ứng dụng Desktop Tkinter Offline và đóng gói `.exe`). Đang chuyển sang **Giai đoạn 7: Cải tiến sau phục dựng (Nén Lossless C1 & LSB Matching/OPAP C2)** theo bộ đặc tả [05_IMPROVEMENTS/README.md](./05_IMPROVEMENTS/README.md).*
 
 | Giai đoạn | Hạng mục chính | Trạng thái | Người thực hiện chính | Người Review / Nghiệm thu | Git Commit |
 |---|---|---|---|---|---|
@@ -1067,8 +1180,9 @@ Tài liệu này là **bảng điều khiển trung tâm (Master Tracker)** dàn
 | **Giai đoạn 4** | Tầng Metrics kép (`src/metrics/visual.py`, `security.py`, `__init__.py`) + tích hợp `pipeline.py` + Scripts (`run_single.py`, `run_benchmark.py`) + `tests/test_metrics.py` theo `BM-01, BM-08, BM-09, BM-10` | ✅ **Hoàn thành & Đã Audit** *(`275/275 PASSED`)* | **Gemini (Carbon)** | **Claude Code (Opus)** (audit pass) + **Gemini** (SSIM Gaussian `σ=1.5`) | `93c72e1` |
 | **Giai đoạn 5A (Thực nghiệm)** | Chạy `run_single` (Hình 4–5) & `run_benchmark` trên **8,000 ảnh Linnaeus 5** (`24,000` lượt chạy, khôi phục `100%`) | ✅ **Hoàn thành** | **Bạn** | **Gemini** (đã kiểm chứng & đối chiếu Bảng 2) | `f03d754` |
 | **Giai đoạn 5B (Notebook)** | Viết & thực thi `SOURCES/notebooks/visualize_results.ipynb` (nạp dữ liệu từ GitHub clone, 11 biểu đồ đa chiều & bảng tổng hợp) | ✅ **Hoàn thành** | **Gemini (Carbon)** | **Bạn** | `f03d754` |
-| **Giai đoạn 6A (Desktop UI)** | Thiết kế đặc tả [04_TKINTER_UI_SPEC_AND_PLAN.md](./04_TKINTER_UI_SPEC_AND_PLAN.md) & Cài đặt ứng dụng Tkinter Offline (`SOURCES/app.py`, `SOURCES/src/ui/*`, `tests/test_ui_controller.py`) | ✅ **Hoàn thành & Đã Audit** *(`347/347 PASSED`)* | **Gemini** (Spec) + **Claude Code (Opus)** (Code) | **Gemini** (Audit pass + sửa 3 điểm biên) + **Bạn** | ⏳ Sẵn sàng `git commit` |
-| **Giai đoạn 6B (Đóng gói `.exe`)** | Cấu hình `PyInstaller` (`ct204_app.spec` + `build_exe.ps1`), nhúng `configs/`, `sample/`, `results/*.csv` và xuất file `.exe` chạy độc lập | ⏳ **Kế hoạch tiếp theo** | **Claude / Gemini** + **Bạn** | **Bạn** chạy kiểm thử `.exe` ngoài `.venv` | ⏳ Chưa thực hiện |
+| **Giai đoạn 6A (Desktop UI)** | Thiết kế đặc tả [04_TKINTER_UI_SPEC_AND_PLAN.md](./04_TKINTER_UI_SPEC_AND_PLAN.md) & Cài đặt ứng dụng Tkinter Offline (`SOURCES/app.py`, `SOURCES/src/ui/*`, `tests/test_ui_controller.py`) | ✅ **Hoàn thành & Đã Audit** *(`347/347 PASSED`)* | **Gemini** (Spec) + **Claude Code (Opus)** (Code) | **Gemini** (Audit pass) + **Bạn** | `3787bf6` |
+| **Giai đoạn 6B (Đóng gói `.exe`)** | Cấu hình `PyInstaller` (`ct204_app.spec`), nhúng `configs/`, `sample/`, `results/*.csv` và xuất `CT204_CryptoStego.exe` độc lập | ✅ **Hoàn thành** | **Claude / Gemini** + **Bạn** | **Bạn** | `764bd59` |
+| **Giai đoạn 7 (Cải tiến C1 + C2)** | Nén Lossless trước mã hóa (`zlib`/`lzma`/`png`) + LSB Matching ±1 / OPAP + Kiểm định PoV χ² + Benchmark mở rộng + UI + Đóng gói `.exe` mới (`I0 → I6`) | ⏳ **Đang triển khai** | **Claude Code (Opus)** (Build) | **Gemini (Carbon)** (Audit Spec & Code) + **Bạn** | ⏳ Theo dõi tại `05_IMPROVEMENTS/04_CHECKLIST.md` |
 
 ---
 
@@ -1191,17 +1305,28 @@ Tài liệu này là **bảng điều khiển trung tâm (Master Tracker)** dàn
 
 - **Đặc tả kỹ thuật chuẩn:** [04_TKINTER_UI_SPEC_AND_PLAN.md](./04_TKINTER_UI_SPEC_AND_PLAN.md)
 - **Giai đoạn 6A — Cài đặt Giao diện Desktop Tkinter (`SOURCES/app.py`, `SOURCES/src/ui/*`, `SOURCES/tests/test_ui_controller.py`):**
-  - [ ] **Claude Code (Opus)** cài đặt đầy đủ 4 Tab (Mã hóa & Giấu tin, Giải mã & Tamper Lab, So sánh trực tiếp 3 thuật toán, Dashboard 8,000 ảnh) + `resources.py` sẵn sàng cho `PyInstaller`, không chạm vào code lõi GĐ1–GĐ4.
-  - [ ] **Antigravity (Gemini)** audit code, kiểm tra `git diff` tầng lõi = 0, chạy `pytest` toàn hệ thống và kiểm thử khởi chạy ứng dụng.
-  - [ ] **Bạn** trải nghiệm trực tiếp giao diện `.\.venv\Scripts\python.exe app.py` và chốt Git commit GĐ6A.
+  - [x] **Claude Code (Opus)** cài đặt đầy đủ 4 Tab (Mã hóa & Giấu tin, Giải mã & Tamper Lab, So sánh trực tiếp 3 thuật toán, Dashboard 8,000 ảnh) + `resources.py` sẵn sàng cho `PyInstaller`, không chạm vào code lõi GĐ1–GĐ4.
+  - [x] **Antigravity (Gemini)** audit code, kiểm tra `git diff` tầng lõi = 0, chạy `pytest` toàn hệ thống (`347/347 PASSED`) và kiểm thử khởi chạy ứng dụng.
+  - [x] **Bạn** trải nghiệm trực tiếp giao diện và chốt Git commit GĐ6A (`3787bf6`).
 - **Giai đoạn 6B — Đóng gói thành file `.exe` độc lập bằng `PyInstaller`:**
-  - [ ] Tạo cấu hình `SOURCES/packaging/ct204_app.spec` + `build_exe.ps1` (hỗ trợ `NUMBA_CACHE_DIR` và nhúng `configs/`, `data/sample/`, `results/*.csv`).
-  - [ ] Xuất bản `.exe` và kiểm thử chạy độc lập hoàn toàn ngoài môi trường Python `.venv`.
+  - [x] Tạo cấu hình `SOURCES/packaging/ct204_app.spec` (hỗ trợ `NUMBA_CACHE_DIR` và nhúng `configs/`, `data/sample/`, `results/*.csv`).
+  - [x] Xuất bản `.exe` và kiểm thử chạy độc lập (`764bd59`).
+
+---
+
+### Bước 7: Triển khai Cải tiến sau Phục dựng — Nén Lossless (C1) & LSB Matching / OPAP (C2) (Giai đoạn 7)
+
+- **Bộ đặc tả & quy tắc nghiệm thu chuẩn:** [05_IMPROVEMENTS/README.md](./05_IMPROVEMENTS/README.md) (`01_SPEC_COMPRESSION.md`, `02_SPEC_LSB_MATCHING.md`, `03_IMPLEMENTATION_PLAN.md`, `04_CHECKLIST.md`, `05_TEST_RULES.md`).
+- **Lộ trình 4 chặng giao việc cho Claude Code (Opus) và Audit chéo bởi Gemini:**
+  - [ ] **Chặng 1 (`I0 + I1`):** Chốt mốc baseline (`make_manifest.py`, `baseline_rerun`) + Tầng Nén Lossless C1 (`configs/improvements.yaml`, `config_ext.py`, `compression.py`, `pipeline_ext.py`, `test_compression.py`, `test_pipeline_ext.py`).
+  - [ ] **Chặng 2 (`I2 + I3`):** LSB Matching ±1 / OPAP C2 + Kiểm định PoV χ² (`lsb_matching.py`, `steganalysis.py`, đồng bộ `run_experiments.py`, `test_lsb_matching.py`, `test_steganalysis.py`) + CLI đánh giá (`run_improvements_single.py`, `run_improvements_benchmark.py`).
+  - [ ] **Chặng 3 (`I4`):** Mở rộng 4 Tab UI Desktop Tkinter (`controller.py`, `tabs/*`, `test_ui_controller.py`).
+  - [ ] **Chặng 4 (`I5 + I6`):** Chạy thực nghiệm đầy đủ Lượt A–D, tạo `notebooks/improvements_analysis.ipynb`, cập nhật tài liệu, đóng gói lại `CT204_CryptoStego.exe` và điền Biên bản nghiệm thu.
 ```
 
 ### Plans/03_TECHNICAL_BLIND_SPOTS_AND_DECISIONS.md
 
-- **Vị trí:** `Plans/03_TECHNICAL_BLIND_SPOTS_AND_DECISIONS.md`  |  **Ngôn ngữ:** markdown  |  **Dòng:** 161  |  **File 7/88**
+- **Vị trí:** `Plans/03_TECHNICAL_BLIND_SPOTS_AND_DECISIONS.md`  |  **Ngôn ngữ:** markdown  |  **Dòng:** 161  |  **File 7/128**
 
 ```markdown
 # Hồ sơ Điểm mù Kỹ thuật của Bài báo Gốc & Quyết định Thiết kế (ADR)
@@ -1369,7 +1494,7 @@ Tài liệu này là **bảng điều khiển trung tâm (Master Tracker)** dàn
 
 ### Plans/04_TKINTER_UI_SPEC_AND_PLAN.md
 
-- **Vị trí:** `Plans/04_TKINTER_UI_SPEC_AND_PLAN.md`  |  **Ngôn ngữ:** markdown  |  **Dòng:** 311  |  **File 8/88**
+- **Vị trí:** `Plans/04_TKINTER_UI_SPEC_AND_PLAN.md`  |  **Ngôn ngữ:** markdown  |  **Dòng:** 311  |  **File 8/128**
 
 ````markdown
 # Đặc tả Kỹ thuật & Kế hoạch Triển khai Ứng dụng Desktop Tkinter (`Giai đoạn 6`)
@@ -1685,9 +1810,1005 @@ Chỉ nhúng những file gọn nhẹ cần thiết (tổng dung lượng dữ l
 - [x] Tab 4 đọc offline thành công CSV 8.000 ảnh, hiển thị bảng đối chiếu Bảng 2 bài báo và lọc biểu đồ mượt theo lớp ảnh Linnaeus 5.
 ````
 
+### Plans/05_IMPROVEMENTS/01_SPEC_COMPRESSION.md
+
+- **Vị trí:** `Plans/05_IMPROVEMENTS/01_SPEC_COMPRESSION.md`  |  **Ngôn ngữ:** markdown  |  **Dòng:** 206  |  **File 9/128**
+
+````markdown
+# 01 – Đặc tả kỹ thuật: Nén không mất dữ liệu trước khi mã hóa (C1)
+
+> Trạng thái: **Bản nháp đã duyệt hướng**, chưa triển khai.
+> Liên quan: [README](./README.md) · [Kế hoạch](./03_IMPLEMENTATION_PLAN.md) · [Quy tắc test](./05_TEST_RULES.md)
+
+## 1. Động cơ
+
+Benchmark tái hiện Bảng 2 giấu ảnh bí mật 156×156 (24.336 B) vào ảnh phủ 256×256×3. Mức tải vì thế là ≈ **0,99 bpp**, gần như lấp đầy 1-LSB. Ảnh coins mặc định (246×300 = 73.800 B) còn vượt sức chứa 3-LSB, nên ảnh phủ bị phóng lên 257×257.
+
+Nén **không mất dữ liệu** ảnh bí mật trước khi mã hóa giúp:
+- giảm `ct_len`, nên giảm bpp, giảm số LSB k, và có thể không phải phóng ảnh phủ;
+- giữ đúng mục tiêu khôi phục chính xác (MSE = 0);
+- tạo tiền đề cho các phương pháp giấu tin thích nghi sau này (S-UNIWARD/WOW chỉ có lợi ở tải thấp).
+
+## 2. Yêu cầu
+
+| Mã | Yêu cầu |
+|---|---|
+| R1.1 | Thứ tự xử lý bắt buộc là **nén → mã hóa → nhúng**. Phía giải là **trích xuất → giải mã → giải nén → reshape**. Bản mã gần như không nén được, nên không bao giờ nén sau khi mã hóa. |
+| R1.2 | Chỉ dùng codec **không mất dữ liệu**. Ảnh khôi phục phải giống bit-for-bit ảnh gốc. |
+| R1.3 | Hỗ trợ 3 codec: `zlib`, `lzma` (thư viện chuẩn) và `png` (dùng `cv2.imencode`, đã có trong requirements). Không thêm thư viện mới. |
+| R1.4 | **Không đổi header 16 byte.** Người giải **không cần biết** lúc giấu có nén hay không, và không phải tích ô chọn khi giải. |
+| R1.5 | Tắt nén (mặc định) thì bản mã và ảnh stego **giống hệt** baseline. |
+| R1.6 | Nếu nén không làm dữ liệu nhỏ đi thì lưu bản gốc (*raw fallback*). Trường hợp này bản mã cũng giống hệt baseline. |
+| R1.7 | Không sửa file lõi Phase 1–4 (xem README §Nguyên tắc). |
+| R1.8 | Đo riêng thời gian nén, thời gian mã hóa và tỷ lệ nén. Chỉ số bảo mật phải được định nghĩa lại cho trường hợp `ct_len ≠ H·W` (§6). |
+
+## 3. Định dạng dữ liệu
+
+### 3.1 Blob nén (là bản rõ đưa vào cipher)
+
+```text
+blob = codec_id (1 B) || compressed_bytes
+```
+
+| `codec_id` | Codec | Nén | Giải nén |
+|---|---|---|---|
+| `0x01` | zlib | `zlib.compress(raw, level)` | `zlib.decompress(data)` |
+| `0x02` | lzma | `lzma.compress(raw, preset=…)` (định dạng `.xz`, có CRC) | `lzma.decompress(data)` |
+| `0x03` | png | `cv2.imencode(".png", secret_2d, [cv2.IMWRITE_PNG_COMPRESSION, level])` | `cv2.imdecode(..., IMREAD_UNCHANGED)`, kiểm tra shape = (H, W) và dtype uint8 |
+
+Ghi chú:
+- PNG cần ảnh 2D để dùng được bộ lọc dự đoán theo hàng, nên codec cần biết `secret_shape`. Xem §4.
+- Mã `0x00` và `0x04`–`0xFF` được dành riêng. Gặp các mã này khi giải thì báo lỗi `UnknownCodecError`.
+
+### 3.2 Quy tắc tự nhận biết khi giải (thay cho cờ trong header)
+
+Khi mã hóa:
+```text
+raw = secret.tobytes()                      # len = H·W
+blob = codec_id || compress(raw)
+plaintext = blob if len(blob) < H·W else raw    # raw fallback (R1.6)
+```
+
+Khi giải (H, W đọc từ header qua `lsb.extract`):
+```text
+p = cipher.decrypt(ciphertext)              # AES/3DES đã gỡ PKCS#7
+if len(p) == H·W:  secret = p               # dữ liệu gốc
+elif len(p) <  H·W: secret = decompress(p)  # p[0] = codec_id
+                    phải đúng len == H·W, nếu không thì DecompressionError
+else:              lỗi "độ dài bản rõ vượt H·W"
+```
+
+**Vì sao không thể nhầm:** blob chỉ được dùng khi `len(blob) < H·W` (bất đẳng thức chặt). Vì vậy độ dài `== H·W` luôn có nghĩa là dữ liệu gốc. Không cần thêm cờ, header giữ nguyên version 1.
+
+## 4. Thiết kế mô-đun
+
+```text
+SOURCES/src/improvements/
+├── __init__.py
+├── config_ext.py        # load_improvements_config() → dict, mặc định khi thiếu khóa
+├── compression.py       # codec, pack/unpack blob, CompressingCipher
+└── pipeline_ext.py      # hide_ext / reveal_ext / run_pipeline_ext
+```
+
+### 4.1 `compression.py`
+
+```python
+CODEC_IDS = {"zlib": 0x01, "lzma": 0x02, "png": 0x03}
+
+class CompressionError(ValueError): ...           # gồm UnknownCodecError, DecompressionError
+
+def compress_secret(raw: bytes, shape: tuple[int, int], codec: str, level: int) -> bytes:
+    """Trả về blob (codec_id || data). Không tự áp dụng raw fallback."""
+
+def decompress_secret(blob: bytes, shape: tuple[int, int]) -> bytes:
+    """Ngược lại; kiểm tra codec_id và độ dài kết quả == H·W."""
+
+def encode_payload(raw: bytes, shape, codec: str | None, level) -> tuple[bytes, bool]:
+    """Áp dụng R1.6. Trả về (plaintext, compressed_flag)."""
+
+def decode_payload(plaintext: bytes, shape) -> tuple[bytes, bool]:
+    """Áp dụng §3.2. Trả về (raw, was_compressed)."""
+
+class CompressingCipher(BaseCipher):
+    """Decorator: encrypt = inner.encrypt(encode_payload(x)), decrypt = decode_payload(inner.decrypt(c)).
+
+    - inner: BaseCipher tạo bởi src.crypto.create_cipher (3DES/AES/Chaotic) — không sửa lớp gốc;
+      phơi bày qua property ``.inner`` để truy xuất đối tượng gốc khi cần.
+    - name: f"{inner.name}+{codec}" (ví dụ 'aes+zlib'); block_size = inner.block_size.
+    - secret_shape: bắt buộc (codec png và quy tắc §3.2 cần H, W).
+    - warmup(): gọi inner.warmup().
+    """
+```
+
+Lý do dùng Decorator:
+- Đóng gói trọn vẹn hợp đồng `BaseCipher` cho các tác vụ độc lập mà không sửa ba lớp cipher gốc;
+- **Lưu ý tích hợp:** Trong `pipeline_ext.py` và `src/ui/controller.py`, luôn truyền trực tiếp `inner_cipher` gốc (`3des` / `aes` / `chaotic`) kết hợp gọi rời `encode_payload` / `decode_payload` (thay vì bọc `CompressingCipher`) để đo tách bạch `compress_time_s` / `enc_time_s`, giữ tương thích `ChaoticCipher.cache_mask`, `canonical_cipher_name` và `_raw_block_decrypt`.
+
+### 4.2 `pipeline_ext.py`
+
+`src/pipeline.reveal` (dòng 126–132) bắt buộc `len(plaintext) == H·W`, và `ciphertext_to_image_view` (`src/crypto/base.py:58`) báo lỗi khi `len(ct) < H·W`. Vì vậy **không thể** dùng `run_pipeline` gốc khi bật nén. Cần một pipeline riêng, tái sử dụng tối đa mã sẵn có:
+
+| Hàm mới | Tái sử dụng |
+|---|---|
+| `hide_ext(secret, cover, inner_cipher, *, codec, level, stego_mode, rng, max_lsb, interpolation)` | `lsb.embed`, `compression.encode_payload`, `lsb_matching.apply_matching` (C2) |
+| `reveal_ext(stego, inner_cipher)` | `lsb.extract`, `compression.decode_payload` |
+| `run_pipeline_ext(...) -> PipelineExtResult` | `measure_enc_time`, `compute_visual_metrics`, `compute_dual_security_metrics`, `save_stego_png`, `read_rgb` |
+
+Khi `codec=None` và `stego_mode="replacement"`, `run_pipeline_ext` phải cho `stego_rgb` và `ciphertext` **giống hệt** `src.pipeline.run_pipeline` (kiểm tra bằng test, xem 05 §R-REG).
+
+**Quy ước `encrypted_view` và Histogram bản mã khi `ct_len < H·W`:**
+- Khi `ct_len >= H·W` (tắt nén hoặc rơi vào *raw fallback*): `encrypted_view = ciphertext_to_image_view(ciphertext, secret.shape)` (giống hệt baseline).
+- Khi `ct_len < H·W` (đã nén): tạo `encrypted_view` dạng mảng 2D `uint8` kích thước thu gọn `(ceil(ct_len / W), W)`, chép `ct_len` byte đầu từ `ciphertext` và chỉ đệm `0` cho tối đa `W − 1` byte còn thiếu ở hàng cuối cùng để phục vụ hiển thị ảnh 2D (`imshow` / lưu `*_encrypted.png`).
+- **Tuyệt đối không dùng mảng `encrypted_view` đã đệm `0` để tính `entropy_enc` hay vẽ Histogram bản mã** (sẽ sinh gai giả tại mức xám `0`). Mọi phép tính `entropy_enc` và vẽ Histogram của bản mã trên UI / script phải truyền mảng 1D `np.frombuffer(ciphertext, dtype=np.uint8)` có đúng `ct_len` phần tử.
+
+`PipelineExtResult` gồm mọi trường của `PipelineResult` (theo quy ước tên của nó) và thêm:
+
+```text
+codec: str | None          compressed: bool          raw_len: int
+blob_len: int              ct_len: int               compress_ratio: float  (= raw_len / blob_len)
+bpp: float                 change_rate: float        stego_mode: str
+compress_time_s: float     enc_time_s: float         total_time_s: float
+```
+
+### 4.3 Cấu hình `SOURCES/configs/improvements.yaml` (tệp mới)
+
+```yaml
+compression:
+  enabled: false            # mặc định TẮT (R1.5)
+  codec: zlib               # zlib | lzma | png
+  zlib_level: 9
+  lzma_preset: 9
+  png_level: 9
+stego_ext:
+  mode: replacement         # replacement | matching   (C2, xem 02_SPEC)
+  matching_seed: 7
+benchmark_ext:
+  codecs: [none, zlib, lzma, png]
+  modes: [replacement, matching]
+  secret_mode: fixed        # fixed | dataset
+  csv_name: improvements_results.csv
+```
+
+`configs/default.yaml` giữ nguyên. Hàm `config_ext.load_improvements_config(path: str | Path | None = None)`:
+- Khi `path=None`: ưu tiên tìm `Path(sys._MEIPASS) / "configs" / "improvements.yaml"` nếu đang chạy trong gói đóng băng PyInstaller (`getattr(sys, "frozen", False)` và có `sys._MEIPASS`), ngược lại đọc `PROJECT_ROOT / "configs" / "improvements.yaml"` qua `src.config.load_config`. Nếu tệp mặc định chưa tồn tại (ví dụ trong các test giả lập bundle cũ chỉ copy `default.yaml`), trả về bản sao sâu của dict mặc định bên trên thay vì ném lỗi.
+- Khi `path` được truyền tường minh mà tệp không tồn tại: ném `FileNotFoundError`. Thiếu khóa con nào trong YAML thì tự điền giá trị mặc định.
+
+## 5. Đo thời gian
+
+- `compress_time_s`: thời gian chạy `encode_payload`, đo bằng `time.perf_counter()`.
+- `enc_time_s`: thời gian chỉ chạy `inner.encrypt(plaintext)`, đo bằng `measure_enc_time(inner, plaintext)` có sẵn. Vì vậy số này **so trực tiếp được với baseline**.
+  - Với Chaotic ở chế độ `cache_mask`, mặt nạ được tính sẵn theo `len(plaintext)`, tức độ dài blob.
+- `total_time_s = compress_time_s + enc_time_s`. Báo cáo phải nêu rõ con số nào đang được so.
+
+## 6. Chỉ số bảo mật khi `ct_len ≠ H·W`
+
+| Chỉ số | Khi tắt nén | Khi bật nén |
+|---|---|---|
+| `npcr_enc`, `uaci_enc`, `corr_enc` | như cũ (secret ↔ encrypted_view) | so trên đoạn đầu chung `n = min(ct_len, H·W)` byte, dạng mảng `(1, n)`. Ghi cột `enc_overlap_n` |
+| `entropy_enc` | trên encrypted_view | trên **toàn bộ** bản mã, dạng `(1, ct_len)` |
+| `npcr_ps`, `uaci_ps` (**mới**) | đổi pixel `(H // 2, W // 2)` của ảnh bí mật `+1 (mod 256)`, mã hóa lại, so 2 bản mã trên `min(len)` byte | như cột bên trái (nén lại rồi mã hóa lại ảnh đã đổi 1 pixel) |
+| `*_stego`, MSE/PSNR/SSIM | như cũ (`cover_used` ↔ stego) | như cũ |
+
+Lưu ý:
+- Dùng phép chia nguyên `(H // 2, W // 2)` để hoạt động đúng với cả ảnh kích thước lẻ và ảnh `1×1`.
+- Trong benchmark hàng loạt khi `secret` và khóa cipher không đổi giữa các ảnh phủ (`--secret-mode fixed` và không bật `--vary-key-per-image`), cặp `(npcr_ps, uaci_ps)` chỉ phụ thuộc `(secret, cipher, codec)` nên được phép tính một lần rồi dùng lại cho các ảnh phủ cùng cấu hình để tránh lặp lại `lzma.compress` hàng chục nghìn lần.
+- `npcr_ps`/`uaci_ps` là định nghĩa "chuẩn" của độ nhạy bản rõ, và được đo cho **cả hai chế độ** để so được với nhau.
+- Kết quả dự kiến (cần đo, không được khẳng định trước):
+  - **Không nén:** CBC với IV cố định chỉ lan thay đổi sang các khối phía sau; Chaotic (XOR) chỉ đổi 1 byte.
+  - **Có nén:** thay đổi ở giữa ảnh làm lệch luồng nén từ vị trí đó trở đi.
+
+## 7. Rủi ro và đánh đổi (phải ghi vào báo cáo)
+
+| Rủi ro | Mô tả | Xử lý |
+|---|---|---|
+| Rò rỉ độ dài | `ct_len` phụ thuộc độ phức tạp ảnh bí mật (cùng loại với tấn công CRIME/BREACH) | Nêu trong báo cáo. Hướng phát triển: đệm độ dài lên các mức cố định |
+| Mất khả năng khôi phục từng phần | Baseline sai vài bit vẫn cho ảnh gần đúng. Khi có nén, một lỗi nhỏ thường làm hỏng toàn bộ phần giải nén | Ghi rõ là đánh đổi. Tamper Lab hiển thị đúng thông báo |
+| Không phải xác thực | zlib (Adler-32), xz (CRC) và PNG (CRC từng chunk) giúp **phát hiện** dữ liệu hỏng, nhưng kẻ tấn công có thể tạo dữ liệu hợp lệ | Gọi đúng tên là "tầng phát hiện lỗi"; xác thực mật mã (GCM/HMAC) để ở hướng phát triển |
+| Bom giải nén | Một blob độc hại có thể bung ra rất lớn | Giới hạn đầu ra đúng H·W: zlib dùng `decompressobj().decompress(data, max_length=H·W + 1)` (kiểm tra thêm `unconsumed_tail == b""` sau `flush`), lzma dùng `LZMADecompressor().decompress(data, max_length=H·W + 1)` (kiểm tra `needs_input` / `eof`). Với png (`data = blob[1:]`), kiểm tra `len(data) >= 33`, chữ ký PNG `data[:8] == b"\x89PNG\r\n\x1a\n"`, `data[12:16] == b"IHDR"`, đọc `(width, height) = struct.unpack(">II", data[16:24])` (**lưu ý PNG lưu `(W, H)` ngược thứ tự với `shape = (H, W)`!**), `bit_depth = data[24] == 8` và `color_type = data[25] == 0` (ảnh xám 8-bit) **trước khi** gọi `imdecode`. Sai bất kỳ điều kiện nào thì báo `DecompressionError` |
+| Keystream Chaotic vẫn bị dùng lại | Nén không sửa được điểm yếu dùng chung khóa/IV | Ngoài phạm vi. Ghi vào hướng phát triển (nonce) |
+
+## 8. Ảnh hưởng tới UI (chi tiết ở kế hoạch I4)
+
+- **Tab 1:** ô chọn "Nén không mất dữ liệu trước khi mã hóa" (mặc định tắt) cùng danh sách codec. Hiển thị `raw_len → ct_len (tỷ lệ)`, số LSB, và có phóng ảnh phủ hay không.
+- **Tab 2:** **không có** ô chọn, vì giải tự nhận biết theo §3.2. Thêm `stage = "decompress"` khi giải nén lỗi, với thông báo tiếng Việt nêu rõ cả nguyên nhân *"dữ liệu sau giải mã không phải luồng nén hợp lệ — thường do SAI KHÓA (với Chaotic) hoặc payload đã bị sửa đổi"*. Khi `len(source) < H·W`, `raw_corrupted_preview` để `None`.
+- **Tab 3:** tùy chọn so sánh khi bật và tắt nén.
+- **Tab 4:** nạp được CSV benchmark mới.
+
+## 9. Tiêu chí hoàn thành C1
+
+- [ ] Round-trip đúng 100% với 3 codec × 3 cipher × 2 chế độ giấu tin.
+- [ ] Khi tắt nén, kết quả giống hệt baseline (bản mã, stego, chỉ số).
+- [ ] Dữ liệu không nén được (ví dụ ảnh nhiễu ngẫu nhiên) → raw fallback, bản mã giống baseline.
+- [ ] Ảnh coins 246×300 khi bật nén: ghi lại `num_lsb` và `was_scaled_up` thực đo. Kỳ vọng không phải phóng ảnh phủ.
+- [ ] Các cột mới có trong CSV benchmark; có tệp manifest.
+````
+
+### Plans/05_IMPROVEMENTS/02_SPEC_LSB_MATCHING.md
+
+- **Vị trí:** `Plans/05_IMPROVEMENTS/02_SPEC_LSB_MATCHING.md`  |  **Ngôn ngữ:** markdown  |  **Dòng:** 140  |  **File 10/128**
+
+````markdown
+# 02 – Đặc tả kỹ thuật: LSB Matching (±1) và OPAP (C2)
+
+> Trạng thái: **Bản nháp đã duyệt hướng**, chưa triển khai.
+> Liên quan: [README](./README.md) · [Spec nén](./01_SPEC_COMPRESSION.md) · [Kế hoạch](./03_IMPLEMENTATION_PLAN.md) · [Quy tắc test](./05_TEST_RULES.md)
+
+## 1. Động cơ
+
+`src/stego/lsb.py` dùng **LSB replacement**: ghi đè k bit thấp bằng bit tin (`(v & keep) | symbols`, hàm `_write_lsb`). Khi bit thấp nhất bị thay thế, các cặp giá trị (2i, 2i+1) trong histogram bị cân bằng. Đây chính là dấu vết mà phép thử **PoV χ²** (Westfeld–Pfitzmann) bắt được.
+
+Báo cáo đã đo: **99,84%** ảnh stego bị phát hiện (ngưỡng p > 0,95), dùng hàm `pov_chi_square_pvalue` trong `Reports/My_reports/Latex/tools/run_experiments.py`.
+
+**LSB matching** (còn gọi là ±1 embedding) cho cùng một giá trị bit thấp nhất, nhưng thay vì lật bit thì cộng hoặc trừ 1 ngẫu nhiên. Cách này không tạo ra hiện tượng cân bằng cặp giá trị.
+
+## 2. Yêu cầu
+
+| Mã | Yêu cầu |
+|---|---|
+| R2.1 | Phía trích xuất **không đổi**: `lsb.extract` đọc đúng ảnh stego tạo bởi matching, và người giải không cần biết lúc giấu dùng chế độ nào. |
+| R2.2 | Không sửa `src/stego/lsb.py`. Matching được cài như **hậu xử lý** trên `EmbedResult` do `lsb.embed` trả về. |
+| R2.3 | Chế độ `replacement` (mặc định) cho kết quả giống hệt baseline. |
+| R2.4 | Có tính tất định: cùng `matching_seed` (lấy từ `configs/improvements.yaml`) thì cho cùng ảnh stego. Seed **không** cần cho việc giải. |
+| R2.5 | Hỗ trợ k = 1, 2, 3 và trường hợp ảnh phủ bị phóng to (dùng `EmbedResult.cover_used_rgb`). |
+| R2.6 | Vector hóa hoàn toàn bằng NumPy, không có vòng lặp Python theo pixel (giống quy ước của `lsb.py`). |
+| R2.7 | Có hàm phát hiện χ² dùng chung cho benchmark, UI và báo cáo, thay cho bản sao trong tools báo cáo. |
+
+## 3. Thuật toán
+
+Ký hiệu:
+- `c = cover_used.reshape(-1)` (int16);
+- `s = stego_replacement.reshape(-1)` (int16);
+- `d = s − c`.
+
+Các vùng trên mảng làm phẳng (theo docstring của `lsb.py`):
+
+```text
+R_H = [0, 128)                    header, luôn 1-LSB
+R_P = [128, 128 + n_used)         payload, k = num_lsb,  n_used = ceil(8·ct_len / k)
+còn lại                           không đụng tới (d = 0)
+```
+
+`n_used` tính lại từ `EmbedResult.ciphertext_len` và `EmbedResult.num_lsb`, đúng công thức trong `lsb.embed`.
+
+### 3.1 k = 1 (header, và payload khi num_lsb = 1): ±1 matching
+
+```text
+changed = (d != 0)                 # ở các vị trí này LSB(s) ≠ LSB(c), |d| = 1
+sign    = rng.choice([-1, +1], size=changed.sum())
+sign[c[changed] == 0]   = +1       # không cho xuống dưới 0
+sign[c[changed] == 255] = −1       # không cho vượt 255
+out[changed] = c[changed] + sign
+```
+
+Tính đúng: c ± 1 luôn có LSB ngược với c, tức bằng LSB(s). Vì vậy `extract` đọc ra đúng bit tin.
+
+### 3.2 k = 2, 3 (payload khi num_lsb ≥ 2): OPAP
+
+OPAP (Optimal Pixel Adjustment Process, Chan & Cheng 2004): giữ đúng k bit thấp mục tiêu `t = s & (2^k − 1)`, rồi chọn giá trị gần c nhất.
+
+```text
+candidates = { s, s + 2^k, s − 2^k } ∩ [0, 255]       # cả 3 đều có k bit thấp = t
+out = argmin_{v ∈ candidates} |v − c|
+hòa (|v − c| bằng nhau): chọn ngẫu nhiên theo rng
+```
+
+**Thứ tự rút số ngẫu nhiên `rng` (để tất định tuyệt đối):** trong `apply_matching`, luôn xử lý vùng header `R_H = [0, 128)` bằng ±1 matching (`k = 1`) **trước**, rồi mới xử lý vùng payload `R_P = [128, 128 + n_used)` (±1 matching nếu `num_lsb == 1`, hoặc OPAP nếu `num_lsb >= 2`).
+
+**Bất biến khoảng cách (phân biệt miền trong và sát biên 0/255):**
+- Tại mọi kênh miền trong `2^(k−1) ≤ c ≤ 255 − 2^(k−1)` (ứng viên tối ưu không bị cắt bởi biên `[0, 255]`): `|out − c| ≤ 2^(k−1)` (`≤ 2` khi `k = 2`, `≤ 4` khi `k = 3`).
+- Tại sát hai biên `c < 2^(k−1)` hoặc `c > 255 − 2^(k−1)` khi `s − 2^k < 0` hoặc `s + 2^k > 255` bị loại khỏi `candidates` (ví dụ `k = 2, c = 255, t = 0 ⇒ s = 252`, `252 + 4 = 256` vượt biên nên `out = 252`, `|out − c| = 3`): ta luôn có `out = s`, nên trên **toàn ảnh** luôn thỏa `|out − c| ≤ |s − c| ≤ 2^k − 1`, kéo theo `MSE_matching ≤ MSE_replacement` đúng tuyệt đối ở mọi ảnh (kể cả ảnh toàn `0` hoặc toàn `255`).
+
+> **Lưu ý trung thực:** OPAP làm giảm MSE, nhưng các bit thấp vẫn được *thay thế*. Vì vậy hiệu quả chống χ² ở k ≥ 2 **không được đảm bảo**. Phần cải thiện chính kỳ vọng ở k = 1. Benchmark sẽ đo và ghi nhận đúng thực tế.
+
+### 3.3 API
+
+```python
+# SOURCES/src/improvements/lsb_matching.py
+STEGO_MODES = ("replacement", "matching")
+
+def apply_matching(result: EmbedResult, rng: np.random.Generator) -> EmbedResult:
+    """Hậu xử lý EmbedResult (replacement) → EmbedResult (matching/OPAP).
+    Trả về bản sao qua dataclasses.replace(result, stego_rgb=...); không sửa input."""
+
+def embed_ext(cover_rgb, ciphertext, secret_shape, *, mode="replacement",
+              rng=None, max_lsb=3, interpolation="cubic") -> EmbedResult:
+    """lsb.embed + (tùy chọn) apply_matching. mode='replacement' ⇒ đúng bằng lsb.embed."""
+
+def change_rate(cover_used: np.ndarray, stego: np.ndarray) -> float:
+    """Tỷ lệ giá trị kênh bị thay đổi, trong khoảng [0, 1]."""
+```
+
+`rng = np.random.default_rng(matching_seed + image_index)`. Trong UI, `image_index = 0`.
+
+## 4. Phân tích giấu tin (`src/improvements/steganalysis.py`)
+
+```python
+def pov_chi_square_pvalue(img: np.ndarray) -> float      # chuyển nguyên văn từ run_experiments.py:95
+def chi2_flagged(img, threshold: float = 0.95) -> bool   # p > threshold ⇒ "bị phát hiện"
+```
+
+Quy ước giữ nguyên như báo cáo:
+- tính trên histogram 256 bin của **toàn bộ** giá trị kênh màu;
+- ngưỡng 0,95.
+
+Sau khi chuyển, `run_experiments.py` nên import từ mô-đun mới để báo cáo và benchmark dùng chung một định nghĩa. Đây là sửa đổi trong tools báo cáo, không phải lõi.
+
+**Giới hạn phải ghi trong báo cáo:**
+- PoV χ² chỉ nhạy với kiểu *thay thế* LSB, nên vượt qua được χ² **không có nghĩa** là an toàn.
+- Ở tải ≈ 1 bpp, các phương pháp như RS analysis, SPA, histogram characteristic function, SPAM/SRM vẫn có thể phát hiện matching.
+- Những phần này, cùng S-UNIWARD/WOW, để ở mục "Hướng phát triển".
+
+## 5. Kết quả kỳ vọng (giả thuyết, phải đo để xác nhận)
+
+| Chỉ số | Replacement (baseline) | Matching, k = 1 |
+|---|---|---|
+| change rate | ≈ 0,5 trên vùng payload | **bằng đúng** replacement (cùng vị trí bị đổi) |
+| MSE / PSNR / SSIM | 0,4956 / 51,18 / 0,9969 | MSE và PSNR **bằng đúng** (\|d\| = 1 tại cùng vị trí). SSIM có thể lệch nhẹ |
+| PoV χ² bị phát hiện | 99,84% (ảnh phủ sạch gốc: 4,58%) | giảm mạnh về gần mức nền tự nhiên của ảnh phủ. Mục tiêu tham khảo ≤ 20% |
+| Trích xuất / khôi phục | 100% | 100% |
+
+Lập luận MSE bằng nhau: với k = 1, cả hai chế độ đổi đúng cùng tập vị trí, mỗi vị trí lệch đúng 1. Vì vậy `Σd²` không đổi. Điều này là một **test xác định** (05 §R-LSBM-3), không phải giả thuyết.
+
+## 6. Tương tác với C1 (nén)
+
+- Nén làm giảm `ct_len`, tức giảm `n_used` và change rate. χ² trên **toàn ảnh** vì vậy cũng yếu đi, kể cả với replacement.
+- Để tách bạch tác động, benchmark phải báo **đủ 4 tổ hợp**: {không nén, có nén} × {replacement, matching}. Không được quy toàn bộ mức giảm phát hiện cho riêng một cải tiến.
+
+## 7. Ảnh hưởng tới UI
+
+- **Tab 1:** ô chọn/radio "Kiểu nhúng: LSB replacement (bài báo) / LSB matching ±1". Kèm nhãn change rate và p-value χ² của ảnh vừa tạo.
+- **Tab 2:** không đổi gì (R2.1). Bộ kiểm tra header `inspect_stego_header` đọc được bình thường.
+- **Tab 3:** có thể thêm cột χ² p-value.
+
+## 8. Tiêu chí hoàn thành C2
+
+- [ ] `extract(matching_stego)` cho kết quả giống hệt `extract(replacement_stego)` với mọi k và mọi trường hợp phóng to.
+- [ ] Với k = 1: `|stego − cover_used| ≤ 1`, change rate bằng nhau, MSE bằng nhau tuyệt đối.
+- [ ] Với k ≥ 2: `|stego − cover_used| ≤ 2^(k−1)` tại mọi kênh miền trong (`2^(k−1) ≤ cover_used ≤ 255 − 2^(k−1)`), `|stego − cover_used| ≤ |stego_replacement − cover_used| ≤ 2^k − 1` trên toàn ảnh, và `MSE_matching ≤ MSE_replacement`.
+- [ ] Pixel biên 0/255 không bị tràn (không wrap-around uint8).
+- [ ] Tất định theo seed. `mode="replacement"` cho kết quả giống hệt `lsb.embed`.
+- [ ] Benchmark có các cột `stego_mode`, `change_rate`, `chi2_p`, `chi2_flagged`, kèm bảng 2×2 (nén × chế độ).
+````
+
+### Plans/05_IMPROVEMENTS/03_IMPLEMENTATION_PLAN.md
+
+- **Vị trí:** `Plans/05_IMPROVEMENTS/03_IMPLEMENTATION_PLAN.md`  |  **Ngôn ngữ:** markdown  |  **Dòng:** 197  |  **File 11/128**
+
+````markdown
+# 03 – Kế hoạch triển khai cải tiến (I0 → I6)
+
+> Dựa trên: [01_SPEC_COMPRESSION](./01_SPEC_COMPRESSION.md) (C1) · [02_SPEC_LSB_MATCHING](./02_SPEC_LSB_MATCHING.md) (C2)
+> Theo dõi tiến độ: [04_CHECKLIST](./04_CHECKLIST.md) · Nghiệm thu: [05_TEST_RULES](./05_TEST_RULES.md)
+
+## Tổng quan
+
+```text
+I0 Mốc so sánh ─► I1 Nén (C1) ─┐
+                └► I2 Matching (C2) ─┴─► I3 Benchmark mới ─► I4 UI ─► I5 Phân tích + báo cáo ─► I6 Đóng gói + nghiệm thu
+```
+
+- I1 và I2 **độc lập** (khác tệp, khác tầng), có thể làm song song hoặc theo thứ tự tùy ý.
+- I3 cần cả hai. I4 chỉ cần I1 và I2, nên có thể bắt đầu song song với I3.
+
+| Giai đoạn | Đầu ra chính | Ước lượng |
+|---|---|---|
+| I0 | Tag `v1.0-baseline`, manifest, baseline chạy lại | 0,5 buổi |
+| I1 | `compression.py`, `pipeline_ext.py`, `config_ext.py`, `improvements.yaml`, test | 1–1,5 ngày |
+| I2 | `lsb_matching.py`, `steganalysis.py`, test | 0,5–1 ngày |
+| I3 | `scripts/run_improvements_benchmark.py`, `scripts/run_improvements_single.py`, CSV + manifest | 1 ngày (chưa kể thời gian máy chạy) |
+| I4 | Sửa `src/ui/*`, mở rộng `tests/test_ui_controller.py` | 1–1,5 ngày |
+| I5 | Notebook/biểu đồ, bảng trước/sau, cập nhật LaTeX và README | 1–2 ngày |
+| I6 | `.exe` mới, chạy toàn bộ bộ test nghiệm thu | 0,5 ngày |
+
+Quy ước commit: mỗi giai đoạn ít nhất một commit kiểu `feat(improve-I1): ...`, chỉ commit khi chủ dự án yêu cầu. Ghi hash commit vào checklist.
+
+---
+
+## I0 – Chốt mốc so sánh (baseline)
+
+**Mục tiêu:** có một điểm chuẩn để so trước/sau, chạy lại được trên cùng máy.
+
+Các bước:
+1. Kiểm tra `git status` sạch: thêm `~$*` vào `Project/.gitignore` để bỏ qua tệp khóa Office; nếu có tệp `~$*` đã lỡ được git track từ commit trước (ví dụ trong `Reports/Final/`) thì gỡ khỏi git index (`git rm --cached` / commit dọn sạch) cùng bộ tài liệu `Plans/05_IMPROVEMENTS/` trước khi gắn tag.
+2. `git tag v1.0-baseline` tại commit hiện tại.
+3. Viết `SOURCES/scripts/make_manifest.py` (**tệp mới**, không sửa `run_benchmark.py`). Script ghi `results/<tên>_manifest.json` gồm:
+   - commit hash, cờ "có thay đổi chưa commit";
+   - dòng lệnh đã chạy;
+   - nội dung `default.yaml` (và `improvements.yaml` nếu có);
+   - phiên bản Python, NumPy, Numba, OpenCV, scikit-image, pycryptodome;
+   - CPU, hệ điều hành, thời điểm chạy.
+4. Chạy lại baseline vào thư mục riêng, **không ghi đè** CSV chính thức:
+   ```powershell
+   .\.venv\Scripts\python.exe -m scripts.run_benchmark --secret-size 156 156 --cache-chaotic-mask --out-dir results/baseline_rerun
+   ```
+   ```powershell
+   .\.venv\Scripts\python.exe -m scripts.make_manifest --out results/baseline_rerun/benchmark_manifest.json -- --secret-size 156 156 --cache-chaotic-mask
+   ```
+5. So `results/baseline_rerun/benchmark_summary_table2.csv` với bản chính thức:
+   - các chỉ số tất định (MSE, PSNR, SSIM, NPCR, UACI, entropy, tương quan) phải trùng;
+   - EncTime được phép lệch.
+
+**Xong khi:** có tag, có manifest, các chỉ số tất định trùng khớp (05 §R-REG-2).
+
+---
+
+## I1 – Nén không mất dữ liệu (C1)
+
+**Tệp mới:**
+- `SOURCES/configs/improvements.yaml` (01 §4.3);
+- `SOURCES/src/improvements/__init__.py`;
+- `SOURCES/src/improvements/config_ext.py`;
+- `SOURCES/src/improvements/compression.py` (01 §3, §4.1);
+- `SOURCES/src/improvements/pipeline_ext.py` (01 §4.2, §5, §6). Phần matching để trống, nhận `stego_mode="replacement"` cho tới khi I2 xong;
+- `SOURCES/tests/test_compression.py`, `SOURCES/tests/test_pipeline_ext.py`.
+
+**Tái sử dụng (không sửa):**
+- `create_cipher` (`src/crypto/__init__.py`);
+- `embed`/`extract` (`src/stego/lsb.py`);
+- `measure_enc_time`, `compute_visual_metrics`, `npcr`, `uaci`, `shannon_entropy`, `cross_correlation` (`src/metrics`);
+- `read_rgb`, `read_gray`, `ensure_secret_gray`, `save_stego_png` (`src/pipeline.py`).
+
+Các bước:
+1. Đăng ký marker `slow` trong `SOURCES/pytest.ini` (`markers = slow: ...`).
+2. Viết `config_ext.load_improvements_config(path=None)` hỗ trợ cả `sys._MEIPASS` (khi chạy `.exe`) và trả về dict mặc định khi `path=None` mà tệp chưa tồn tại (giữ xanh test giả lập bundle cũ).
+3. Viết `compress_secret`/`decompress_secret` cho 3 codec, có giới hạn đầu ra chống bom giải nén; với PNG kiểm tra chữ ký, `IHDR` `(W, H)`, `bit_depth == 8`, `color_type == 0` trước khi `imdecode` (01 §7).
+4. Viết `encode_payload`/`decode_payload` theo quy tắc tự nhận biết (01 §3.2).
+5. Viết `CompressingCipher` (Decorator, có property `.inner`), đặt tên `"<cipher>+<codec>"`.
+6. Viết `hide_ext`, `reveal_ext`, `run_pipeline_ext` và `PipelineExtResult` (dùng trực tiếp `inner_cipher`, tạo `encrypted_view` kích thước `(ceil(ct_len / W), W)` khi `ct_len < H·W`, tính `entropy_enc` trên mảng 1D bản mã và `npcr_ps`/`uaci_ps` tại `(H // 2, W // 2)`).
+7. Test theo 05 §R-COMP và §R-REG-1.
+
+**Xong khi:** toàn bộ test cũ và mới pass; `run_pipeline_ext(codec=None)` cho kết quả giống hệt `run_pipeline`.
+
+---
+
+## I2 – LSB matching / OPAP (C2)
+
+**Tệp mới:**
+- `SOURCES/src/improvements/lsb_matching.py` (02 §3);
+- `SOURCES/src/improvements/steganalysis.py` (02 §4);
+- `SOURCES/tests/test_lsb_matching.py`, `SOURCES/tests/test_steganalysis.py`.
+
+**Sửa nhỏ, không phải lõi:** `Reports/My_reports/Latex/tools/run_experiments.py` import `pov_chi_square_pvalue` từ mô-đun mới thay cho bản sao cục bộ. Sau đó chạy lại tool và kiểm tra con số 99,84% không đổi.
+
+Các bước:
+1. Viết `apply_matching`, gồm ±1 cho k = 1 (cả vùng header) và OPAP cho k ≥ 2; xử lý biên 0/255.
+2. Viết `embed_ext(mode=...)` và `change_rate`.
+3. Viết `pov_chi_square_pvalue` (chuyển nguyên văn) và `chi2_flagged`.
+4. Nối vào `pipeline_ext` qua tham số `stego_mode` và `rng`.
+5. Test theo 05 §R-LSBM và §R-STEG.
+
+**Xong khi:** các bất biến ở 02 §8 đều có test và pass.
+
+---
+
+## I3 – Script đánh giá mới
+
+**Tệp mới:**
+- `SOURCES/scripts/run_improvements_single.py`: một cặp ảnh, chạy ma trận {không nén, zlib, lzma, png} × {replacement, matching} × 3 cipher. Xuất ảnh, histogram, `improvements_single.csv` vào `results/improvements/single/`.
+- `SOURCES/scripts/run_improvements_benchmark.py`, chạy trên Linnaeus 5. Tái sử dụng `discover_dataset_images` và `summary_csv_name` từ `scripts/run_benchmark.py` bằng import, không copy.
+
+**Tham số dòng lệnh:**
+
+| Tùy chọn | Mặc định |
+|---|---|
+| `--ciphers` | lấy từ `default.yaml` (`3des aes chaotic`) |
+| `--codecs` | `benchmark_ext.codecs` |
+| `--modes` | `benchmark_ext.modes` |
+| `--secret-mode fixed\|dataset` | `fixed` |
+| `--secret`, `--secret-size H W` | như `run_benchmark` |
+| `--limit`, `--out-dir`, `--csv-name`, `--cache-chaotic-mask`, `--quiet` | như `run_benchmark` |
+
+- `--secret-mode dataset`: ảnh bí mật của ảnh phủ thứ i là ảnh Linnaeus thứ `(i+1) mod N`, chuyển xám và resize về `--secret-size`. Mục đích là có **phân bố** tỷ lệ nén thay vì một con số.
+- **Tối ưu lượt chạy `--secret-mode fixed`:** khi không bật `--vary-key-per-image`, cặp `(npcr_ps, uaci_ps)` chỉ phụ thuộc `(secret, cipher, codec)` nên được cache theo `(cipher, codec)` thay vì nén lại ảnh nhiễu 1 pixel `8.000` lần (tiết kiệm lớn thời gian ở `lzma` preset 9 mà không đổi kết quả). Với `run_improvements_single.py`, luôn vẽ Histogram bản mã từ mảng 1D `np.frombuffer(ciphertext, dtype=np.uint8)` để tránh gai đệm `0`.
+- **Cột CSV** = các cột cũ của `benchmark_results.csv` cộng thêm:
+  `codec, compressed, stego_mode, raw_len, blob_len, ct_len, compress_ratio, bpp, change_rate, compress_time_s, total_time_s, enc_overlap_n, npcr_ps, uaci_ps, chi2_p, chi2_flagged, chi2_p_cover`.
+- Bảng tóm tắt được nhóm theo `(cipher, codec, stego_mode)`, thêm `chi2_flagged_rate`, `avg_compress_ratio`, `avg_bpp`.
+- Luôn ghi kèm manifest (dùng lại `make_manifest`).
+
+**Các lượt chạy đề xuất** (ước lượng thời gian bằng `--limit 50` trước):
+
+| Lượt | Ma trận | Mục đích |
+|---|---|---|
+| A | 3 cipher × {none, zlib, lzma, png} × replacement, secret fixed 156×156 | Tác động của nén lên bpp, EncTime, chỉ số |
+| B | aes × {none, codec tốt nhất} × {replacement, matching} | Bảng 2×2 phát hiện χ². Tầng giấu tin không phụ thuộc cipher, vì bản mã nào cũng như ngẫu nhiên đều |
+| C | aes × {none, codec tốt nhất} × replacement, secret dataset | Phân bố tỷ lệ nén trên ảnh tự nhiên |
+| D | `run_improvements_single` với coins 246×300 | Ví dụ trước/sau: số LSB và việc phóng ảnh phủ |
+
+**Xong khi:** chạy được `--limit 50` cho mọi lượt; CSV đủ cột; tóm tắt hợp lệ; có manifest.
+
+---
+
+## I4 – Giao diện người dùng
+
+**Sửa (Phase 6, được phép):**
+- `src/ui/controller.py` (và `src/ui/plots.py` nếu cần tách dữ liệu Histogram bản mã khỏi ảnh hiển thị 2D):
+  - `run_encrypt_workflow` (dòng 300) thêm tham số `compression: str | None = None` và `stego_mode: str = "replacement"`. Khi cả hai ở giá trị mặc định thì gọi `run_pipeline` như cũ; ngược lại gọi `run_pipeline_ext` với `inner_cipher` gốc (không bọc `CompressingCipher`).
+  - `EncryptWorkflowResult` thêm các thuộc tính `codec`, `compressed`, `compress_ratio`, `raw_len`, `bpp`, `change_rate`, `chi2_p` và `ciphertext_bytes_1d` (để các hàm vẽ Histogram bản mã ở Tab 1, Tab 3 và `export_compare_bundle` vẽ trên đúng `ct_len` byte, không dính phần đệm `0`).
+  - `run_decrypt_workflow` (dòng 445): thay phép so `len(plaintext) == h * w` (dòng 489) bằng `decode_payload`, thêm `stage="decompress"` kèm thông báo tiếng Việt nêu rõ khả năng *"sai khóa (với Chaotic) hoặc payload đã bị sửa đổi"*, và để `raw_corrupted_preview=None` khi `len(source) < h * w`.
+  - `run_compare_workflow`: thêm tùy chọn chạy theo cấu hình cải tiến (`compression`, `stego_mode`).
+  - `BenchmarkBundle` & `load_benchmark_bundle`: nhận diện thêm cột `codec` và `stego_mode` trong CSV cải tiến; lọc cả `summary` lẫn `details` theo `(codec, stego_mode)` trước khi tính `ours()`, `comparison_table()` và `overview()` để các dòng cùng `cipher` không ghi đè nhau hoặc cộng dồn sai `n_images`.
+- `src/ui/tabs/tab_encrypt.py`:
+  - ô "Nén không mất dữ liệu" kèm combobox codec;
+  - radio "LSB replacement / LSB matching";
+  - nhãn hiển thị `raw_len → ct_len (×tỷ lệ)`, `num_lsb`, phóng ảnh phủ, change rate, χ² p.
+- `src/ui/tabs/tab_decrypt.py`: hiển thị dòng "Phát hiện nén: có (zlib) / không". Không thêm ô chọn nào.
+- `src/ui/tabs/tab_compare.py`, `src/ui/tabs/tab_benchmark.py`: thêm cột và bộ lọc theo `codec`/`stego_mode`.
+- `tests/test_ui_controller.py`: thêm test theo 05 §R-UI.
+
+**Xong khi:**
+- `app.py --smoke` chạy qua;
+- mọi test UI pass;
+- tạo stego có nén và matching ở Tab 1 → lưu PNG → giải ở Tab 2 không cần tích gì → khớp 100%.
+
+---
+
+## I5 – Chạy đầy đủ, phân tích, cập nhật tài liệu
+
+1. Chạy đầy đủ các lượt A–D của I3, kèm manifest.
+2. Notebook mới `SOURCES/notebooks/improvements_analysis.ipynb` (không sửa notebook cũ), gồm:
+   - bảng trước/sau (baseline ↔ C1 ↔ C2 ↔ C1+C2);
+   - biểu đồ phân bố tỷ lệ nén, bpp, χ² p (replacement và matching);
+   - EncTime tách phần nén.
+3. Báo cáo LaTeX: thêm chương hoặc mục "Cải tiến" gồm phương pháp, kết quả, đánh đổi (01 §7, 02 §4) và hướng phát triển (S-UNIWARD/WOW, SPAM, GCM, nonce).
+4. Cập nhật `README.md`, `SOURCES/README.md` (cấu hình mới, CLI mới, cột CSV) và `CLAUDE.md` (Phase 7).
+
+**Xong khi:** mọi số liệu trong báo cáo truy được về CSV và manifest; báo cáo biên dịch không lỗi.
+
+---
+
+## I6 – Đóng gói và nghiệm thu
+
+1. Cập nhật `packaging/ct204_app.spec` để kèm `configs/improvements.yaml` và CSV cải tiến (nếu muốn hiển thị ở Tab 4).
+2. Build lại `.exe`, chạy `--smoke` từ thư mục `dist/`.
+3. Chạy toàn bộ [05_TEST_RULES](./05_TEST_RULES.md) và điền biên bản (05 §9).
+
+**Xong khi:** biên bản nghiệm thu không còn mục FAIL.
+
+## Rủi ro kế hoạch
+
+| Rủi ro | Ứng phó |
+|---|---|
+| Benchmark đầy đủ quá lâu (ma trận lớn) | Làm theo lượt A–D thay vì tích Descartes đầy đủ; đo trước bằng `--limit 50` |
+| χ² với matching không giảm như kỳ vọng | Đây là kết quả khoa học, không phải lỗi. Ghi nhận và phân tích (ví dụ ảnh hưởng của header và vùng không nhúng) |
+| Thay đổi UI làm hỏng luồng cũ | Mặc định đi đúng đường `run_pipeline` cũ; có test hồi quy UI |
+| Lệch EncTime do máy khác | Luôn so với baseline chạy lại có manifest trên cùng máy |
+````
+
+### Plans/05_IMPROVEMENTS/04_CHECKLIST.md
+
+- **Vị trí:** `Plans/05_IMPROVEMENTS/04_CHECKLIST.md`  |  **Ngôn ngữ:** markdown  |  **Dòng:** 174  |  **File 12/128**
+
+```markdown
+# 04 – Checklist tiến độ cải tiến
+
+Đánh dấu `[x]` khi xong và ghi **ngày (YYYY-MM-DD)** cùng **commit** ở cuối dòng hoặc ở bảng tổng.
+Mã yêu cầu (R…) tham chiếu tới [01](./01_SPEC_COMPRESSION.md) / [02](./02_SPEC_LSB_MATCHING.md); mã test (R-…) tham chiếu tới [05](./05_TEST_RULES.md).
+
+## Bảng tổng
+
+| Giai đoạn | Trạng thái | Bắt đầu | Xong | Commit |
+|---|---|---|---|---|
+| I0 Mốc so sánh | ✅ Xong (rerun rút gọn; bản đầy đủ dời sang sau I4) | 2026-12-03 | 2026-12-03 | `f666b9e` |
+| I1 Nén (C1) | ✅ Xong | 2026-12-03 | 2026-12-03 | `f666b9e` |
+| I2 LSB matching (C2) | ✅ Xong | 2026-12-03 | 2026-12-03 | `f2ab82e` |
+| I3 Script đánh giá | ✅ Xong (thêm `--stride`, `run_baseline_subset.py`) | 2026-12-03 | 2026-12-03 | `f2ab82e` |
+| I4 UI | ✅ Xong (thử tay R-INT-4 chờ người dùng xác nhận) | 2026-12-03 | 2026-12-03 | `f2ab82e` |
+| I5 Phân tích + báo cáo | ✅ Xong (số liệu tại `f2ab82e`; notebook/báo cáo/README chưa commit) | 2026-12-03 | 2026-12-03 | |
+| I6 Đóng gói + nghiệm thu | ✅ Xong (biên bản ĐẠT; R-INT-4 SKIP chờ thử tay) | 2026-12-03 | 2026-12-03 | |
+
+Ký hiệu trạng thái: ⬜ chưa làm · 🟨 đang làm · ✅ xong · ⛔ bị chặn (ghi lý do vào "Vấn đề mở").
+
+---
+
+## I0 – Mốc so sánh
+- [x] Thêm `~$*` vào `Project/.gitignore` và gỡ các tệp `~$*` đã lỡ track khỏi git; `git status` sạch.
+- [x] Gắn tag `v1.0-baseline` (tại `dd8cdfd`).
+- [x] Viết `scripts/make_manifest.py` (kèm `tests/test_make_manifest.py`). — 2026-12-03
+- [x] Chạy lại baseline vào `results/baseline_rerun/` kèm manifest: bản rút gọn `--limit 200`; bản đầy đủ 8.000 ảnh dời sang sau I4 (xem Ghi chú). — 2026-12-03
+- [x] **Nghiệm thu:** chỉ số tất định trùng CSV chính thức (R-REG-2): 600/600 dòng, sai lệch 0. — 2026-12-03
+
+## I1 – Nén không mất dữ liệu
+- [x] Đăng ký marker `slow` trong `SOURCES/pytest.ini`; viết `configs/improvements.yaml` và `src/improvements/config_ext.py` (tương thích `sys._MEIPASS` và trả về mặc định khi `path=None` mà thiếu tệp).
+- [x] `compress_secret`/`decompress_secret`: zlib, lzma, png (R1.2, R1.3). — 2026-12-03
+- [x] Giới hạn đầu ra chống bom giải nén; với png kiểm tra chữ ký, `IHDR` `(W, H)` (lưu ý thứ tự ngược `(H, W)`), `bit_depth == 8`, `color_type == 0` trước khi `imdecode` (01 §7).
+- [x] `encode_payload`/`decode_payload`: raw fallback và tự nhận biết theo độ dài (R1.4, R1.6).
+- [x] `CompressingCipher` (Decorator, có `.inner`), tên `"<cipher>+<codec>"`.
+- [x] `pipeline_ext`: `hide_ext`, `reveal_ext`, `run_pipeline_ext`, `PipelineExtResult` (tạo `encrypted_view` kích thước `(ceil(ct_len / W), W)` khi `ct_len < H·W`, không dùng vùng đệm `0` cho `entropy_enc` hay Histogram).
+- [x] Đo `compress_time_s`, `enc_time_s`, `total_time_s` (01 §5).
+- [x] Chỉ số `enc_overlap_n`, `npcr_ps`, `uaci_ps` tại `(H // 2, W // 2)`, entropy trên toàn bản mã (01 §6).
+- [x] `tests/test_compression.py`, `tests/test_pipeline_ext.py`.
+- [x] **Nghiệm thu:** R-COMP-1…8 và R-REG-1 pass; 347 test cũ vẫn pass. — 2026-12-03
+
+## I2 – LSB matching / OPAP
+- [x] `apply_matching`: ±1 cho k = 1, xử lý `R_H` trước rồi tới `R_P` theo đúng thứ tự `rng` (02 §3.1–3.2).
+- [x] OPAP cho k = 2, 3, hòa thì chọn ngẫu nhiên theo rng; giữ đúng bất biến miền trong `≤ 2^(k−1)` và biên `0`/`255` `≤ |s − c|` (02 §3.2).
+- [x] Xử lý biên 0/255 (không wrap-around).
+- [x] `embed_ext(mode=…)`, `change_rate` (định nghĩa duy nhất trong `lsb_matching.py`, `pipeline_ext` dùng lại).
+- [x] `steganalysis.py`: `pov_chi_square_pvalue`, `chi2_flagged`.
+- [x] `run_experiments.py` import hàm χ² từ mô-đun mới; con số 99,84% không đổi (tính lại trên 8.000 ảnh: 99,8375% / nền ảnh phủ 4,575%, trùng tuyệt đối `experiments.json`).
+- [x] Nối `stego_mode`/`rng` vào `pipeline_ext` (`rng`: Generator / seed int / `None` → `stego_ext.matching_seed`); thêm `chi2_p`, `chi2_flagged`, `chi2_p_cover`.
+- [x] `tests/test_lsb_matching.py` (kèm test AST không vòng lặp), `tests/test_steganalysis.py`.
+- [x] **Nghiệm thu:** R-LSBM-1…7 và R-STEG-1…3 pass. — 2026-12-03
+
+## I3 – Script đánh giá
+- [x] `scripts/run_improvements_single.py` (ma trận codec × mode × cipher, xuất ảnh, histogram, CSV).
+- [x] `scripts/run_improvements_benchmark.py` với đủ CLI (03 §I3).
+- [x] `--secret-mode dataset`.
+- [x] Đủ cột CSV mới; bảng tóm tắt theo `(cipher, codec, stego_mode)`.
+- [x] Ghi manifest mỗi lần chạy.
+- [x] Đo thời gian bằng `--limit 50` để ước lượng lượt A–D: ghi số phút vào "Ghi chú".
+- [x] **Nghiệm thu:** R-INT-2 pass (và R-INT-1). — 2026-12-03
+
+## I4 – Giao diện
+- [x] `run_encrypt_workflow`: tham số `compression`, `stego_mode` (dùng `inner_cipher` gốc); mặc định đi đường cũ (`run_pipeline`), ngược lại `run_pipeline_ext` với mức nén từ `improvements.yaml` và `rng = default_rng(stego_ext.matching_seed)`. — 2026-12-03
+- [x] `EncryptWorkflowResult`: `codec`, `compressed`, `compress_ratio`, `raw_len`, `bpp`, `change_rate`, `chi2_p`, `ciphertext_1d` (bí danh `ciphertext_bytes_1d`); Histogram bản mã ở Tab 1, Tab 3 (`draw_figure5`) và `export_compare_bundle` vẽ trên đúng `ct_len` byte. — 2026-12-03
+- [x] `run_decrypt_workflow`: `decode_payload`, `stage="decompress"` kèm thông báo tiếng Việt nêu rõ khả năng sai khóa (Chaotic) / sửa payload; `raw_corrupted_preview=None` khi `len(source) < H·W`; `extra["was_compressed"]`, `extra["codec"]`. — 2026-12-03
+- [x] Tab 1: mục "4. Cải tiến" có ô nén + codec, combobox kiểu nhúng; KPI `raw_len → ct_len (×tỷ lệ)`, `num_lsb`, phóng ảnh phủ, change rate, χ² p. Giá trị mặc định đọc từ `improvements.yaml`. — 2026-12-03
+- [x] Tab 2: dòng "Phát hiện nén: Có (codec) / Không"; không thêm ô chọn. — 2026-12-03
+- [x] Tab 3 và Tab 4: Tab 3 chọn codec/kiểu nhúng, bảng có thêm cột "Nén", "Kiểu nhúng", `ct_len`, change rate, χ² p. Tab 4 có nút nạp `results/improvements/` và bộ lọc `codec`/`stego_mode` (tắt khi mở CSV gốc). `BenchmarkBundle` lọc cả `summary` và `details` theo đúng một `(codec, stego_mode)` trước `ours()`, `comparison_table()`, `overview()`. — 2026-12-03
+- [x] Mở rộng `tests/test_ui_controller.py`: thêm 72 test (R-UI-1…7, so sánh/histogram, widget đầu–cuối). — 2026-12-03
+- [x] Cập nhật `README.md`, `SOURCES/README.md`, `CLAUDE.md` (cấu hình + CLI Phase 7); `packaging/ct204_app.spec` kèm `configs/improvements.yaml` (+ CSV cải tiến nếu có). — 2026-12-03
+- [x] **Nghiệm thu (tự động):** R-UI-1…7 pass; `app.py --smoke` thoát mã 0 (R-INT-3). Test widget tự động mô phỏng luồng Tab 1 (png + matching) → lưu PNG → Tab 2 mở PNG, không tích gì → khớp 100%, hiện "Phát hiện nén: Có (png)". — 2026-12-03
+- [ ] Thử tay R-INT-4 trên giao diện thật (người dùng).
+
+## I5 – Phân tích và tài liệu
+- [x] Thêm `--stride K` vào `run_improvements_benchmark.py` và tạo `scripts/run_baseline_subset.py` (chạy lại `run_pipeline` lõi trên cùng tập con), kèm test. — 2026-12-03
+- [x] Giai đoạn sàng lọc trên **1.000 ảnh phân tầng (`--stride 8`)**, chạy tại commit sạch `f2ab82e`, có CSV và manifest:
+  - đối chứng `results/baseline_rerun/`;
+  - lượt A `improvements_*`, lượt B `runB_matching_2x2_*`, lượt C `runC_dataset_secret_*`;
+  - lượt D `single/`. — 2026-12-03
+- [x] Giai đoạn đối đầu toàn phần: `png + matching` × 3 cipher trên **đủ 8.000 ảnh** (`full8000_png_matching_*`, 24.000 lượt), so với CSV chính thức `none + replacement`. — 2026-12-03
+- [x] `notebooks/improvements_analysis.ipynb` (32 ô, đã thực thi sẵn), gồm:
+  - nghiệm thu R-REG-2 / R-ACC;
+  - chọn mẫu phân tầng;
+  - trước/sau trên coins;
+  - lượt A, B, C;
+  - đối đầu 8.000 ảnh;
+  - `compress_time_s` so với `enc_time_s`.
+
+  Notebook cũ `visualize_results.ipynb` không đổi. — 2026-12-03
+- [x] Mục 3.9 "Cải tiến đề xuất và đánh giá thực nghiệm" (`chapters/chuong3_caitien.tex`); hình sinh bằng `tools/make_improvement_figures.py`, kèm số liệu ở `tools/out/improvements.json`. Đã cập nhật Kết luận, Hạn chế (phạm vi 1.000 ảnh) và Hướng phát triển. XeLaTeX → BibTeX → XeLaTeX ×2 (biên dịch trong bản sao): 0 lỗi, 0 overfull, 0 tham chiếu thiếu. — 2026-12-03
+- [x] Cập nhật `README.md`, `SOURCES/README.md` (bảng sàng lọc N = 1.000 ảnh phân tầng `--stride 8` và đối đầu 8.000 ảnh, lệnh chạy từng lượt) và `CLAUDE.md`. — 2026-12-03
+- [x] **Nghiệm thu:** R-ACC-1…5 PASS (xem biên bản `test_reports/2026-12-03.md`). — 2026-12-03
+
+## I6 – Đóng gói và nghiệm thu
+- [x] Cập nhật `packaging/ct204_app.spec` (kèm `improvements.yaml`, và `results/improvements/improvements_{summary_table2,results}.csv` nếu đã có). Chưa build. — 2026-12-03
+- [x] Thêm `results/improvements/full8000_png_matching_summary_table2.csv` vào `optional_files` của spec. — 2026-12-03
+- [x] Build `.exe` (`pyinstaller packaging\ct204_app.spec --noconfirm --clean`, ≈ 3 phút, 434 MB). `dist\CT204_CryptoStego\CT204_CryptoStego.exe --smoke` thoát mã 0 (R-INT-5). — 2026-12-03
+- [x] Điền biên bản nghiệm thu (05 §9): [`test_reports/2026-12-03.md`](./test_reports/2026-12-03.md). — 2026-12-03
+- [x] **Nghiệm thu:** không còn mục FAIL; chỉ R-INT-4 SKIP, chờ thử tay. — 2026-12-03
+
+---
+
+## Quyết định đã chốt
+
+| # | Quyết định | Lý do | Tài liệu |
+|---|---|---|---|
+| D1 | Nén **trước** mã hóa, chỉ dùng codec không mất dữ liệu | Bản mã không nén được; giữ MSE = 0 | 01 §2 |
+| D2 | Không đổi header; tự nhận biết theo `len == H·W` | Tương thích ngược, không sửa lõi | 01 §3.2 |
+| D3 | Matching là hậu xử lý sau `lsb.embed` | `extract` giữ nguyên, không sửa lõi | 02 §2 |
+| D4 | k ≥ 2 dùng OPAP | ±1 không xác định rõ cho nhiều bit | 02 §3.2 |
+| D5 | Tham số mới ở `configs/improvements.yaml` | Không sửa `default.yaml` của Phase 1 | 01 §4.3 |
+| D6 | Mặc định tắt cả C1 và C2 | Giữ tái hiện Bảng 2 | README |
+| D7 | Lượt B (phát hiện) chỉ chạy với AES | Tầng giấu tin không phụ thuộc cipher | 03 §I3 |
+
+## Vấn đề mở
+
+| # | Vấn đề | Người xử lý | Trạng thái |
+|---|---|---|---|
+| Q1 | Có muốn thêm codec WebP lossless không (cv2 hỗ trợ khi quality > 100)? | Chủ dự án | Mở |
+| Q2 | Có muốn đệm độ dài bản mã để che rò rỉ (01 §7) không, hay chỉ ghi vào hướng phát triển? | Chủ dự án | Mở |
+
+## Ghi chú
+<!-- Ghi số đo thời gian, sự cố, thay đổi kế hoạch… kèm ngày. -->
+
+- **2026-12-03 – I0, nghiệm thu R-REG-2 (bản rút gọn): ĐẠT.** `run_benchmark --limit 200 --secret-size 156 156 --cache-chaotic-mask --out-dir results/baseline_rerun` (≈ 1 phút 20 giây). 600 dòng khớp 600 dòng đầu của `results/benchmark_results.csv` ở mọi cột tất định (sai lệch 0); tóm tắt khớp bảng tính lại trên cùng 600 dòng (sai lệch ≤ 3e-14). Báo cáo: `SOURCES/results/baseline_rerun/compare_vs_official.md`; manifest: `SOURCES/results/baseline_rerun/benchmark_manifest.json` (thư mục `results/` không vào git).
+- **Thay đổi kế hoạch (2026-12-03):** ~~lần chạy lại baseline đầy đủ 8.000 ảnh hoãn tới ngay trước I3~~ → **đã thay bằng quyết định bên dưới (dời sang sau I4)**. Lần chạy đầy đủ đầu tiên đã bị dừng vì hai tiến trình benchmark chạy trùng nhau, tranh CPU và ghi đè cùng thư mục.
+- **EncTime bản rút gọn chưa dùng làm mốc:** lần chạy lại chậm hơn CSV chính thức khoảng 2 lần (3DES 2,64e-3 so với 1,32e-3 s; AES 2,15e-4 so với 1,20e-4 s; Chaotic 7,81e-5 so với 3,79e-5 s), do điều kiện máy khác. Mốc EncTime lấy từ lần chạy đầy đủ sau I4.
+- **2026-12-03 – I1, nghiệm thu: ĐẠT.** `pytest -q -m "not slow"`: 546 passed (347 test cũ + 110 `test_compression.py` + 87 `test_pipeline_ext.py` + 2 `test_make_manifest.py`), 18 skipped, ≈ 2 phút 17 giây (máy đang chạy song song benchmark). 18 skip là các tổ hợp `stego_mode="matching"` của R-COMP-2; chúng tự bật khi I2 thêm `"matching"` vào `SUPPORTED_STEGO_MODES`. `git diff --stat v1.0-baseline` trên các tệp lõi Phase 1–4: rỗng (R-REG-3, có test tự động). R-REG-2 có test `slow` (`--limit 200`).
+- **Số đo I1 (coins 246×300, ảnh phủ 256×256, AES):** không nén 73.808 B → 3 LSB, phải phóng ảnh phủ lên 257×257; zlib 60.192 B (tỷ lệ 1,23), lzma 50.537 B (1,46), png 47.698 B (1,55). Có nén thì **không phải phóng** ảnh phủ; riêng png còn giảm xuống 2 LSB.
+- **Đảo bit blob (I1):** mọi phép cắt blob đều bị bắt. Vài bit đảo không bị phát hiện (bit đệm cuối luồng deflate, CRC của chunk IEND trong PNG) nhưng vẫn cho đúng dữ liệu gốc. Test khẳng định không bao giờ trả về ảnh sai.
+- **Môi trường (2026-12-03):** Python gốc của `.venv` (pyenv-win 3.12.8) không còn trên máy. `SOURCES/.venv/pyvenv.cfg` đã được trỏ sang CPython 3.12.8 do uv quản lý (`%APPDATA%/uv/python/cpython-3.12.8-windows-x86_64-none`); bản gốc lưu ở `pyvenv.cfg.bak-pyenv`.
+- **Quyết định kế hoạch mới (2026-12-03, thay ghi chú "hoãn tới ngay trước I3"):** toàn bộ các lượt chạy 8.000 ảnh (`baseline_rerun` đầy đủ + lượt A, B, C) được **gom lại chạy một lần duy nhất SAU KHI xong I4 (UI) và commit sạch mã nguồn**, chạy một mình trên máy để EncTime so được công bằng. Ở I2–I3 chỉ chạy `run_improvements_single` (1 cặp ảnh) và `run_improvements_benchmark --limit 50` vào thư mục tạm ngoài git.
+- **2026-12-03 – I2, nghiệm thu: ĐẠT.** R-LSBM-1…7: `tests/test_lsb_matching.py` (57 test, có test AST: `lsb_matching.py` không có vòng lặp Python). R-STEG-1…3: `tests/test_steganalysis.py`. R-STEG-1 so với hàm gốc lấy bằng `git show v1.0-baseline:…/run_experiments.py`, sai số 0. 18 tổ hợp `matching` của R-COMP-2 trong `test_pipeline_ext.py` (trước đây skip) nay chạy và PASS.
+- **R-STEG-3 (slow, 50 ảnh Linnaeus đầu, AES, bí mật 156×156, k = 1):** tỷ lệ bị χ² phát hiện: ảnh phủ 2,00%, **replacement 100,00%, matching 18,00%** (ngưỡng tham khảo ≤ 20%: đạt, nhưng sát ngưỡng). Matching vẫn cao hơn nền ảnh phủ: ±1 ở ≈ 50% vị trí làm trơn histogram nên cũng kéo các cặp giá trị lại gần nhau một phần.
+- **Lưu ý k ≥ 2 (OPAP), coins 246×300:** χ² p của matching vẫn ≈ 0,81–1,0 (replacement ≈ 1,0), tức OPAP gần như không chống được χ² khi các bit thấp vẫn bị thay thế. Đúng như 02 §3.2 đã cảnh báo; PSNR tăng ≈ 2,2–2,7 dB.
+- **2026-12-03 – I3: R-INT-1 ĐẠT.** `run_improvements_single` (coins 246×300, 3 cipher × 4 codec × 2 mode = 24 tổ hợp), 38 giây, mọi tổ hợp `exact_recovery=True`. Không nén: 3 LSB, **phải phóng** ảnh phủ lên 257×257. zlib/lzma: 3 LSB, **không phóng**; png: **2 LSB, không phóng**. Histogram bản mã vẽ từ `res.ciphertext_1d`.
+- **2026-12-03 – I3: R-INT-2 ĐẠT.** `run_improvements_benchmark --limit 50 --secret-size 156 156 --cache-chaotic-mask --out-dir <thư mục tạm>`: 1.200 lượt chạy, `exact_recovery` = 100%, CSV đủ các cột của 03 §I3 (thêm `secret_name`), không ô trống; có bảng tóm tắt 24 nhóm `(cipher, codec, stego_mode)` và `improvements_manifest.json`. Kết quả nhanh (50 ảnh, AES): tỷ lệ nén zlib 1,18 / lzma 1,39 / **png 1,50** → codec tốt nhất cho lượt B, C là **png**. χ² phát hiện (none/png × replacement/matching) = 100% / 44% / 18% / 16%. Lượt C (dataset, png): tỷ lệ nén trung vị 1,47 (1,20–2,72).
+- **Ước lượng thời gian cho đợt chạy đầy đủ 8.000 ảnh** (đo bằng `--limit 50`, cùng máy, `--cache-chaotic-mask`):
+
+  | Lượt | Ma trận | s/ảnh phủ | Ước lượng 8.000 ảnh |
+  |---|---|---|---|
+  | `baseline_rerun` | 3 cipher (lõi) | ≈ 0,26–0,40 | ≈ 35–55 phút |
+  | A | 3 cipher × {none, zlib, lzma, png} × replacement | 1,03 | ≈ 2 giờ 17 phút |
+  | B | aes × {none, png} × {replacement, matching} | 0,28 | ≈ 37 phút |
+  | C | aes × {none, png} × replacement, `--secret-mode dataset` | 0,15 | ≈ 20 phút |
+  | D | `run_improvements_single` (coins 246×300) | — | ≈ 40 giây |
+  | (tham khảo) | ma trận mặc định đầy đủ 3 × 4 × 2 | 1,90 | ≈ 4 giờ 13 phút |
+
+  Tổng đợt sau I4 (`baseline_rerun` + A + B + C + D) ≈ **3 giờ 50 phút – 4 giờ 10 phút**. lzma preset 9 chiếm phần lớn thời gian nén (≈ 33 ms/lần so với zlib ≈ 1,4 ms, png ≈ 2,4 ms).
+- **2026-12-03 – kiểm thử sau I2+I3:** `pytest -q -m "not slow"`: **634 passed, 0 skipped**, 79 giây. `pytest -q -m slow`: 2 passed (R-REG-2, R-STEG-3). `git diff --stat v1.0-baseline` trên các tệp lõi Phase 1–4: rỗng.
+- **2026-12-03 – I4, nghiệm thu tự động: ĐẠT.** `pytest -q -m "not slow"`: **706 passed, 0 skipped**, 88 giây (thêm 72 test Phase 7 trong `test_ui_controller.py`). `app.py --smoke`: mã thoát 0. `git diff --stat v1.0-baseline` trên các tệp lõi Phase 1–4: rỗng (0 dòng). AST test: `src/ui/*` không import `matplotlib.pyplot`, không gọi `matplotlib.use`. Mọi thao tác Tk vẫn ở luồng chính: `collect_params` đọc widget, worker chỉ chạy hàm controller.
+- **I4 – các điểm đáng chú ý:**
+  - **R-UI-4.** AES/3DES sai khóa trên ảnh có nén thường hỏng PKCS#7 ở giai đoạn `decrypt`. Chaotic sai khóa luôn rơi vào giai đoạn `decompress`. Bản rõ dài hơn `H·W` vẫn báo ở giai đoạn `decrypt`, như cũ.
+  - **Cột trái Tab 1 ở 133% DPI.** Mục "4. Cải tiến" rộng 273 px (vừa cột 330 px) và cao khoảng 118 px; nhãn số liệu chỉ hiện khi đã có kết quả. Ở thang 133% (1366×768) cột trái Tab 1 (và Tab 2, vốn đã như vậy từ trước I4) cao hơn vùng nhìn thấy nên phải cuộn. Ở thang 100% thì vừa.
+- **Quyết định (2026-12-03) – khảo sát I5 trên 1.000 ảnh phân tầng thay cho 8.000 ảnh** (thay quyết định "gom chạy 8.000 ảnh sau I4" ở trên).
+  - **Vì sao không dùng `--limit 1000`:** `discover_dataset_images` xếp `train/berry` (1.200 ảnh) đầu tiên, nên `--limit 1000` chỉ lấy toàn ảnh `berry` của `train`.
+  - **Cách chọn mẫu:** `--stride 8`, tức `all_entries[::8]`. Kết quả là đúng 1.000 ảnh cân bằng tuyệt đối: 5 lớp × (150 `train` + 50 `test`), tổng 750 `train` + 250 `test`.
+  - **Đối chiếu 1–1 với CSV chính thức:** `image_index` giữ chỉ số gốc trong 8.000 ảnh (0, 8, …, 7992), nên mỗi dòng đối chiếu được với `results/benchmark_results.csv`. RNG của matching và `--vary-key-per-image` cũng dùng chỉ số gốc này.
+  - **Ảnh bí mật ở `--secret-mode dataset`:** mẫu thứ `pos` lấy ảnh `strided[(pos + 1) % len(strided)]`, nên ảnh bí mật cũng trải đều 5 lớp và cả `train`/`test`. `--limit` (nếu có) áp dụng sau `--stride` và không cắt bớt danh sách nguồn ảnh bí mật.
+  - **Đối chứng công bằng:** pipeline cũ (`src.pipeline.run_pipeline` gốc, không qua `pipeline_ext`) chạy lại trên đúng 1.000 ảnh đó, cùng máy, cùng đợt, nên EncTime so được.
+  - **Kiểm thử:** `tests/test_improvements_scripts.py` có `--stride 400` trên Linnaeus thật (20 ảnh = 5 lớp × (3 `train` + 1 `test`)); mọi giá trị tất định trùng tuyệt đối với dòng tương ứng của CSV chính thức (sai số ≤ 1e-12).
+  - **Lệnh** (chạy trong `SOURCES/`, chạy riêng một mình trên máy; thời gian ước lượng = 1/8 bảng ước lượng ở trên, tổng ≈ 30–35 phút):
+
+    | Lượt | Lệnh | Ước lượng |
+    |---|---|---|
+    | Đối chứng | `.\.venv\Scripts\python.exe -m scripts.run_baseline_subset --stride 8 --secret-size 156 156 --cache-chaotic-mask` → `results/baseline_subset/` | ≈ 4–7 phút |
+    | A | `.\.venv\Scripts\python.exe -m scripts.run_improvements_benchmark --stride 8 --codecs none zlib lzma png --modes replacement --secret-size 156 156 --cache-chaotic-mask --csv-name run_a_results.csv` | ≈ 17 phút |
+    | B | `... --stride 8 --ciphers aes --codecs none png --modes replacement matching --secret-size 156 156 --cache-chaotic-mask --csv-name run_b_results.csv` | ≈ 5 phút |
+    | C | `... --stride 8 --ciphers aes --codecs none png --modes replacement --secret-mode dataset --secret-size 156 156 --cache-chaotic-mask --csv-name run_c_results.csv` | ≈ 2,5 phút |
+    | D | `.\.venv\Scripts\python.exe -m scripts.run_improvements_single` | ≈ 40 giây |
+- **2026-12-03 – I5/I6 hoàn tất.** Biên bản đầy đủ ở [`test_reports/2026-12-03.md`](./test_reports/2026-12-03.md).
+  - **Tên tệp thực tế** khác bảng lệnh dự kiến ở trên: lượt A ghi tên mặc định `improvements_*`, B là `runB_matching_2x2_*`, C là `runC_dataset_secret_*`; đối chứng ghi vào `results/baseline_rerun/`. Lệnh chính xác nằm trong từng manifest và trong `SOURCES/README.md`.
+  - **Bổ sung giai đoạn 2:** `png + matching` × 3 cipher chạy trên đủ 8.000 ảnh (1.481 s). Kết quả: PSNR 51,18 → 52,94 dB (100% cặp ảnh cải thiện), bpp 0,99 → 0,66, χ² 99,84% → 14,65–15,41%. Nén png tốn ≈ 2,1–2,5 ms mỗi ảnh.
+  - **Thời gian cùng phiên (1.000 ảnh):** EncTime đối chứng 3DES / AES / Chaotic = 1.610 / 146 / 43 µs; CSV chính thức 8.000 ảnh = 1.303 / 111 / 31 µs.
+  - **Quan sát:** lzma (≈ 27 ms) làm EncTime đo ngay sau đó tăng gần gấp đôi với AES và Chaotic.
+```
+
+### Plans/05_IMPROVEMENTS/05_TEST_RULES.md
+
+- **Vị trí:** `Plans/05_IMPROVEMENTS/05_TEST_RULES.md`  |  **Ngôn ngữ:** markdown  |  **Dòng:** 137  |  **File 13/128**
+
+````markdown
+# 05 – Bộ quy tắc kiểm thử và nghiệm thu
+
+Áp dụng **sau mỗi lần build hoặc trước mỗi commit** của các giai đoạn I1–I6. Mỗi quy tắc có mã để tham chiếu trong [checklist](./04_CHECKLIST.md) và biên bản (§9).
+
+## 0. Quy tắc chung
+
+1. Mọi lệnh chạy trong `SOURCES/` bằng `.venv`. Không dùng `python` hay `pytest` của hệ thống.
+2. Test **tất định**:
+   - cố định seed (`crypto.key_seed`, `stego_ext.matching_seed`, `np.random.default_rng(<số>)`);
+   - không phụ thuộc thời gian hay thứ tự chạy;
+   - không cần mạng và không cần bộ Linnaeus 5. Test nào cần dataset thì đánh dấu `@pytest.mark.skipif` khi thiếu thư mục.
+3. Test **không** ghi vào `results/` chính thức. Dùng `tmp_path`.
+4. Mức "đúng":
+   - khôi phục so bằng `np.array_equal`;
+   - chỉ số tất định so với dung sai `1e-12` (tuyệt đối);
+   - thời gian **không bao giờ** được assert theo giá trị cụ thể.
+5. Một lỗi ở nhóm **R-REG** chặn mọi giai đoạn sau, phải sửa trước tiên.
+6. Bộ test nhanh (unit) phải chạy dưới khoảng 2 phút. Test chậm (dataset, nhiều ảnh) đánh dấu `@pytest.mark.slow` và chạy riêng.
+
+## 1. Lệnh chạy
+
+```powershell
+.\.venv\Scripts\pytest.exe -q
+```
+```powershell
+.\.venv\Scripts\pytest.exe tests/test_compression.py tests/test_lsb_matching.py tests/test_pipeline_ext.py tests/test_steganalysis.py -q
+```
+```powershell
+.\.venv\Scripts\pytest.exe -q -m "not slow"
+```
+```powershell
+.\.venv\Scripts\pytest.exe -q -m slow
+```
+
+Muốn dùng mark `slow` thì phải đăng ký trong `pytest.ini` (`markers = slow: ...`). Đây là tệp cấu hình, không phải mã lõi.
+
+---
+
+## 2. R-REG – Hồi quy (bảo vệ bản phục dựng)
+
+| Mã | Quy tắc | Cách kiểm |
+|---|---|---|
+| R-REG-1 | Tắt cả C1 và C2 thì kết quả giống hệt baseline | `run_pipeline_ext(codec=None, stego_mode="replacement")` so với `run_pipeline`: `ciphertext` bằng nhau, `stego_rgb` `array_equal`, mọi chỉ số tất định bằng nhau. Chạy cho 3 cipher |
+| R-REG-2 | Benchmark baseline chạy lại khớp CSV chính thức | `run_benchmark --limit 200 --secret-size 156 156 --cache-chaotic-mask --out-dir <tmp>`; so từng dòng với 600 dòng đầu của `results/benchmark_results.csv` theo các cột tất định (`mse, psnr, ssim, npcr_*, uaci_*, corr_*, entropy_*, num_lsb, was_scaled_up, exact_recovery`). Bỏ qua `enc_time_s`. Đánh dấu `slow` |
+| R-REG-3 | Toàn bộ test cũ (347 test lúc baseline) vẫn pass, và không file lõi Phase 1–4 nào bị sửa | `pytest -q`; `git diff --stat v1.0-baseline -- SOURCES/src/crypto SOURCES/src/stego SOURCES/src/pipeline.py SOURCES/src/metrics SOURCES/scripts/run_single.py SOURCES/scripts/run_benchmark.py SOURCES/configs/default.yaml` phải **rỗng** |
+
+## 3. R-COMP – Nén (C1)
+
+| Mã | Quy tắc |
+|---|---|
+| R-COMP-1 | Round-trip `decode_payload(encode_payload(raw))` bằng `raw` với mọi codec ∈ {zlib, lzma, png}, trên các ảnh: coins 246×300, coins 156×156, ảnh hằng (toàn 0), ảnh gradient, ảnh nhiễu ngẫu nhiên, ảnh 1×1, ảnh có W lẻ |
+| R-COMP-2 | Đầu cuối: `reveal_ext(hide_ext(...))` khớp 100% với 3 codec × 3 cipher × 2 stego_mode (18 tổ hợp), kể cả khi qua `save_stego_png` → `read_rgb` |
+| R-COMP-3 | Raw fallback: ảnh nhiễu ngẫu nhiên (không nén được) cho `compressed=False`, và `ciphertext` **giống hệt** khi tắt nén |
+| R-COMP-4 | Tính chặt của quy tắc §3.2: khi `compressed=True` thì `len(blob) < H·W`. Kiểm bằng vòng lặp 200 ảnh ngẫu nhiên cỡ nhỏ có seed (không thêm thư viện mới) |
+| R-COMP-5 | Lỗi rõ ràng, không treo, không crash: mã codec lạ → `UnknownCodecError`; blob bị cắt hoặc đảo bit → `DecompressionError` (hoặc `CompressionError`); kết quả giải nén sai độ dài → lỗi; PNG khai `IHDR` khác `(W, H)` (kể cả đảo ngược `H` và `W` trên ảnh không vuông) hoặc khác `8-bit grayscale` (`bit_depth != 8` hay `color_type != 0`) → lỗi **trước khi** `imdecode` |
+| R-COMP-6 | Chống bom giải nén: blob zlib/lzma bung ra lớn hơn H·W thì bị chặn ở `H·W + 1` byte và báo lỗi. Bộ nhớ không tăng vọt (kiểm bằng blob nén 50 MB số 0) |
+| R-COMP-7 | Giải sai khóa khi có nén: AES/3DES báo lỗi padding hoặc giải nén; Chaotic báo lỗi giải nén. Không cái nào trả về ảnh "thành công" |
+| R-COMP-8 | Chỉ số mới hợp lệ: `compress_ratio = raw_len / blob_len` > 0; `bpp = 8·ct_len / (3·H_c·W_c)`; `enc_overlap_n = min(ct_len, H·W)`; `npcr_ps`, `uaci_ps` ∈ [0, 100]; `total_time_s ≥ enc_time_s ≥ 0`. Khi `ct_len < H·W`, `encrypted_view.shape == (ceil(ct_len / W), W)` và `entropy_enc` tính trên đúng `ct_len` byte bản mã (không dính byte đệm `0`). `CompressingCipher.name` có dạng `"aes+zlib"` và có `.inner` |
+
+## 4. R-LSBM – LSB matching / OPAP (C2)
+
+| Mã | Quy tắc |
+|---|---|
+| R-LSBM-1 | `lsb.extract(stego_matching)` bằng `lsb.extract(stego_replacement)` (cùng ciphertext, shape, num_lsb) với k = 1, 2, 3 và trường hợp ảnh phủ bị phóng to |
+| R-LSBM-2 | k = 1: `max |stego − cover_used| ≤ 1` trên toàn ảnh |
+| R-LSBM-3 | k = 1: tập vị trí bị đổi **trùng** với replacement, nên `change_rate` bằng nhau và MSE bằng nhau tuyệt đối |
+| R-LSBM-4 | k ≥ 2: tại mọi kênh miền trong (`2^(k−1) ≤ cover_used ≤ 255 − 2^(k−1)`) có `|stego − cover_used| ≤ 2^(k−1)`; trên toàn ảnh (kể cả biên `0`/`255`) có `|stego − cover_used| ≤ |stego_replacement − cover_used| ≤ 2^k − 1` và `MSE_matching ≤ MSE_replacement` |
+| R-LSBM-5 | Biên: ảnh phủ toàn 0 và toàn 255 (và bàn cờ 0/255) không bị tràn, dtype vẫn là uint8, round-trip đúng |
+| R-LSBM-6 | Tất định: cùng seed cho stego bằng nhau, khác seed cho stego khác nhau nhưng vẫn giải đúng. `mode="replacement"` cho kết quả bằng `lsb.embed` |
+| R-LSBM-7 | Không sửa input: `cover_rgb` và `EmbedResult` gốc không đổi sau `apply_matching` (so bản sao trước/sau) |
+
+## 5. R-STEG – Phân tích giấu tin
+
+| Mã | Quy tắc |
+|---|---|
+| R-STEG-1 | `pov_chi_square_pvalue` mới cho **đúng bằng** hàm cũ trong `run_experiments.py` trên 5 ảnh mẫu (sai số 0) |
+| R-STEG-2 | Kiểm tra tính hợp lý trên ảnh tổng hợp: histogram cặp hoàn toàn cân bằng → p ≈ 1, bị phát hiện; histogram lệch mạnh trong từng cặp → p ≈ 0, không bị phát hiện |
+| R-STEG-3 | (slow) Trên 50 ảnh Linnaeus đầu tiên, ảnh bí mật 156×156, AES: tỷ lệ bị phát hiện của matching **nhỏ hơn hẳn** replacement. Ghi cả hai con số vào biên bản; ngưỡng tham khảo là matching ≤ 20% |
+
+## 6. R-UI – Giao diện (controller, không cần Tk)
+
+| Mã | Quy tắc |
+|---|---|
+| R-UI-1 | `run_encrypt_workflow` với tham số mặc định cho kết quả giống hệt bản trước cải tiến (cùng `stego_rgb`, cùng chỉ số) |
+| R-UI-2 | Encrypt có nén và/hoặc matching, rồi `run_decrypt_workflow` **không truyền** tùy chọn nén → `success=True`, `is_exact=True` (4 tổ hợp × 3 cipher × 2 chế độ khóa) |
+| R-UI-3 | Ảnh stego cũ (tạo trước cải tiến, ví dụ `results/single/aes_stego.png`) vẫn giải đúng bằng controller mới |
+| R-UI-4 | Lỗi giải nén cho `success=False`, `stage="decompress"`, thông báo tiếng Việt không rỗng (có nhắc khả năng sai khóa / sửa payload); không ném exception lên UI |
+| R-UI-5 | Tamper Lab (`simulate_tamper`, 4 chế độ) và `wrong_key` trên ảnh có nén: không crash; mọi kết quả đều có `stage` và thông báo hợp lệ (`raw_corrupted_preview` được phép là `None` khi `ct_len < H·W`) |
+| R-UI-6 | `inspect_stego_header` đọc đúng header của ảnh stego tạo bằng matching và nén (`is_valid=True`) |
+| R-UI-7 | `BenchmarkBundle` nạp CSV cải tiến có nhiều dòng cho cùng `cipher` (nhóm theo `(cipher, codec, stego_mode)`): lọc đúng theo `(codec, stego_mode)`, không bị dòng sau ghi đè `ours()` và không cộng dồn sai `overview()["n_images"]` |
+
+## 7. R-INT – Tích hợp sau build
+
+| Mã | Lệnh / thao tác | Kỳ vọng |
+|---|---|---|
+| R-INT-1 | `.\.venv\Scripts\python.exe -m scripts.run_improvements_single` | Chạy xong; với coins 246×300 + nén, ghi `num_lsb` và `was_scaled_up` thực đo (kỳ vọng không phóng ảnh phủ); mọi tổ hợp đều `exact_recovery=True` |
+| R-INT-2 | `.\.venv\Scripts\python.exe -m scripts.run_improvements_benchmark --limit 50 --secret-size 156 156 --cache-chaotic-mask` | CSV đủ cột (03 §I3), có tóm tắt, có manifest, `exact_recovery` = 100% |
+| R-INT-3 | `.\.venv\Scripts\python.exe app.py --smoke` | Thoát với mã 0 |
+| R-INT-4 | Thử tay trên UI: Tab 1 bật nén và matching → lưu PNG → Tab 2 mở PNG → giải | Khớp 100%, hiển thị "Phát hiện nén: có" |
+| R-INT-5 | `.\.venv\Scripts\pyinstaller.exe packaging\ct204_app.spec`, rồi `dist\CT204_CryptoStego\CT204_CryptoStego.exe --smoke` | Build không lỗi; smoke thoát với mã 0 |
+
+## 8. R-ACC – Nghiệm thu số liệu (sau benchmark đầy đủ ở I5)
+
+| Mã | Tiêu chí |
+|---|---|
+| R-ACC-1 | `exact_recovery_rate` = 1,0 cho **mọi** cấu hình |
+| R-ACC-2 | C1: `avg_ct_len` có nén < không nén với ảnh coins; ghi `avg_compress_ratio` của từng codec |
+| R-ACC-3 | C2 (k = 1): `|avg_psnr_matching − avg_psnr_replacement| ≤ 0,1 dB` (lý thuyết là bằng nhau) |
+| R-ACC-4 | C2: `chi2_flagged_rate` của matching < replacement; báo đủ bảng 2×2 {nén} × {mode} |
+| R-ACC-5 | Mọi CSV dùng trong báo cáo đều có manifest tương ứng, commit trong manifest khớp commit đã gắn ở checklist |
+
+Nếu R-ACC-2…4 **không đạt** vì lý do khoa học (ví dụ χ² không giảm như kỳ vọng), không được sửa số liệu. Ghi PASS kèm ghi chú "kết quả trái kỳ vọng", rồi phân tích trong báo cáo. Chỉ ghi FAIL khi có lỗi phần mềm.
+
+---
+
+## 9. Mẫu biên bản nghiệm thu
+
+Sao chép khối dưới vào mục "Ghi chú" của checklist (hoặc tệp `Plans/05_IMPROVEMENTS/test_reports/<ngày>.md`) sau mỗi lần nghiệm thu:
+
+```markdown
+### Biên bản kiểm thử – <YYYY-MM-DD> – commit <hash> – giai đoạn <I?>
+Máy: <CPU / RAM / Windows build>   Python: <3.12.x>   Người chạy: <tên>
+
+| Nhóm | Số quy tắc | PASS | FAIL | SKIP | Ghi chú |
+|---|---|---|---|---|---|
+| R-REG  | 3 | | | | |
+| R-COMP | 8 | | | | |
+| R-LSBM | 7 | | | | |
+| R-STEG | 3 | | | | |
+| R-UI   | 7 | | | | |
+| R-INT  | 5 | | | | |
+| R-ACC  | 5 | | | | |
+
+pytest: <N passed, M skipped> trong <t> s
+Số đo chính: compress_ratio(zlib/lzma/png) = … ; χ² flagged (repl/match) = … % / … %
+Kết luận: ĐẠT / CHƯA ĐẠT – việc cần làm tiếp: …
+```
+````
+
+### Plans/05_IMPROVEMENTS/README.md
+
+- **Vị trí:** `Plans/05_IMPROVEMENTS/README.md`  |  **Ngôn ngữ:** markdown  |  **Dòng:** 58  |  **File 14/128**
+
+```markdown
+# 05 – Hướng cải tiến sau phục dựng
+
+Thư mục này chứa đặc tả, kế hoạch, checklist và quy tắc kiểm thử cho các cải tiến **sau khi** phục dựng bài báo (Phase 1–6A) đã xong. Bản phục dựng được giữ làm **mốc so sánh** (baseline). Mọi cải tiến đều là tùy chọn và mặc định **tắt**.
+
+## Phạm vi đợt cải tiến này
+
+| # | Cải tiến | Mục tiêu | Tầng |
+|---|---|---|---|
+| C1 | **Nén không mất dữ liệu** ảnh bí mật trước khi mã hóa | Giảm tải nhúng (bpp), giảm số LSB, tránh phóng to ảnh phủ | Mật mã (bọc quanh cipher) |
+| C2 | **LSB matching (±1) / OPAP** thay cho LSB replacement | Giảm tỷ lệ bị phát hiện bằng χ² (baseline: 99,84% ảnh stego bị phát hiện), giữ nguyên PSNR | Giấu tin (hậu xử lý sau `embed`) |
+
+Hai cải tiến **độc lập** nhau: bật/tắt riêng được, cả trong script lẫn trên UI.
+
+**Ngoài phạm vi** (chỉ ghi vào mục "hướng phát triển"):
+- S-UNIWARD/WOW kèm STC;
+- bộ phát hiện SPAM/SRM/CNN;
+- AES-GCM/HMAC;
+- IV/nonce ngẫu nhiên;
+- PBKDF2.
+
+## Danh mục tài liệu
+
+| Thứ tự đọc | Tệp | Nội dung |
+|---|---|---|
+| 1 | [01_SPEC_COMPRESSION.md](./01_SPEC_COMPRESSION.md) | Đặc tả C1: codec, định dạng blob, quy tắc tự nhận biết khi giải, pipeline mở rộng, cách đo chỉ số, rủi ro |
+| 2 | [02_SPEC_LSB_MATCHING.md](./02_SPEC_LSB_MATCHING.md) | Đặc tả C2: thuật toán ±1 (k = 1) và OPAP (k = 2, 3), bất biến, phép thử χ², rủi ro |
+| 3 | [03_IMPLEMENTATION_PLAN.md](./03_IMPLEMENTATION_PLAN.md) | Kế hoạch triển khai I0 → I6: tệp tạo/sửa, tiêu chí xong, ước lượng công sức |
+| 4 | [04_CHECKLIST.md](./04_CHECKLIST.md) | Checklist tiến độ: đánh dấu `[x]` khi xong, ghi ngày và commit |
+| 5 | [05_TEST_RULES.md](./05_TEST_RULES.md) | Bộ quy tắc kiểm thử và nghiệm thu sau mỗi lần build |
+
+## Nguyên tắc chung (áp dụng cho mọi tài liệu trong thư mục)
+
+1. **Không sửa lõi Phase 1–4:**
+   - `src/crypto/*`, `src/stego/lsb.py`, `src/pipeline.py`, `src/metrics/*`;
+   - `scripts/run_single.py`, `scripts/run_benchmark.py`;
+   - `configs/default.yaml`.
+
+   Mã mới nằm trong `SOURCES/src/improvements/` và `SOURCES/scripts/run_improvements_*.py`. Riêng UI (`src/ui/*`, Phase 6) được phép sửa.
+2. **Không hard-code tham số.** Tham số mới đặt trong `SOURCES/configs/improvements.yaml` và nạp bằng `src.config.load_config(path)` sẵn có.
+3. **Mặc định tắt và tương thích ngược:**
+   - khi tắt cả C1 và C2, ảnh stego, bản mã và mọi chỉ số phải **giống hệt** bản phục dựng;
+   - ảnh stego tạo bằng bản mới phải giải được bằng `lsb.extract` cũ, và ngược lại.
+4. **Không đổi header 16 byte** (`HCST`, version 1). Cả C1 và C2 đều được thiết kế để không cần cờ mới trong header.
+5. **Benchmark mới có manifest** (commit, tham số, cấu hình, phiên bản thư viện, CPU) và luôn so với baseline **chạy lại trên cùng máy**.
+6. Môi trường: `SOURCES/.venv` (Python 3.12). Mọi lệnh chạy trong `SOURCES/`.
+
+## Thuật ngữ
+
+| Ký hiệu | Nghĩa |
+|---|---|
+| H, W | Kích thước ảnh bí mật (lưu trong header) |
+| `raw_len` | H·W byte, tức ảnh bí mật chưa nén |
+| `blob` | Dữ liệu sau bước nén (gồm 1 byte mã codec) |
+| `ct_len` | Độ dài bản mã thực sự được nhúng |
+| bpp | Số bit tải trên mỗi giá trị kênh màu = `8·ct_len / (3·H_c·W_c)` |
+| k | `num_lsb`, số bit thấp dùng cho payload (1–3) |
+| change rate | Tỷ lệ giá trị kênh bị thay đổi giữa ảnh phủ và ảnh stego |
+| PoV χ² | Phép thử cặp giá trị Westfeld–Pfitzmann. Bị xem là "phát hiện" khi p > 0,95 (giống báo cáo) |
+```
+
+### Plans/05_IMPROVEMENTS/test_reports/2026-12-03.md
+
+- **Vị trí:** `Plans/05_IMPROVEMENTS/test_reports/2026-12-03.md`  |  **Ngôn ngữ:** markdown  |  **Dòng:** 35  |  **File 15/128**
+
+```markdown
+### Biên bản kiểm thử – 2026-12-03 – commit f2ab82e (số liệu) + thay đổi I5/I6 chưa commit – giai đoạn I5 + I6
+Máy: Intel Core i3-1005G1 (4 luồng) / 20 GB RAM / Windows 11 IoT Enterprise LTSC build 26100   Python: 3.12.8   Người chạy: Nguyen Minh Tri (lượt chạy số liệu), Claude Code (kiểm tra và tài liệu)
+
+| Nhóm | Số quy tắc | PASS | FAIL | SKIP | Ghi chú |
+|---|---|---|---|---|---|
+| R-REG  | 3 | 3 | 0 | 0 | R-REG-1: pytest. R-REG-2: test `slow` (`--limit 200`), và đối chiếu toàn bộ 3.000 dòng `baseline_rerun` (`--stride 8`) với các dòng `image_index % 8 == 0` của CSV chính thức: sai lệch 0 trên 21 cột tất định. R-REG-3: `git diff --stat v1.0-baseline` trên tệp lõi rỗng; 710 test nhanh pass |
+| R-COMP | 8 | 8 | 0 | 0 | `test_compression.py`, `test_pipeline_ext.py` |
+| R-LSBM | 7 | 7 | 0 | 0 | `test_lsb_matching.py` (có test AST không vòng lặp) |
+| R-STEG | 3 | 3 | 0 | 0 | R-STEG-3 (`slow`) chạy lại hôm nay; trên 1.000 ảnh phân tầng (lượt B): repl 99,7% → match 16,3% |
+| R-UI   | 7 | 7 | 0 | 0 | `test_ui_controller.py`; AST: `src/ui/*` không dùng `matplotlib.pyplot`/`matplotlib.use` |
+| R-INT  | 5 | 4 | 0 | 1 | R-INT-1, R-INT-2: PASS (I3). R-INT-3: `app.py --smoke` mã thoát 0. R-INT-5: PyInstaller `--noconfirm --clean` build không lỗi, `dist\CT204_CryptoStego\CT204_CryptoStego.exe --smoke` mã thoát 0. **R-INT-4 SKIP**: chờ người dùng thử tay; luồng tương đương đã có test widget tự động (Tab 1 png + matching → PNG → Tab 2 khớp 100%, "Phát hiện nén: Có (png)") |
+| R-ACC  | 5 | 5 | 0 | 0 | Xem chi tiết bên dưới |
+
+pytest: `-m "not slow"`: 710 passed, 2 deselected trong 112 s; `-m slow`: 2 passed, 710 deselected trong 54 s (R-REG-2, R-STEG-3: 50 ảnh đầu, ảnh phủ 2,0% / replacement 100% / matching 18,0%)
+Số đo chính:
+- compress_ratio (zlib/lzma/png): 1,226 / 1,460 / 1,547 trên coins 246×300; 1,180 / 1,390 / 1,500 trên ảnh bí mật chuẩn 156×156; png trên 1.000 ảnh bí mật tự nhiên có trung vị 1,53 (1,15–5,42).
+- χ² flagged (repl/match), AES, 1.000 ảnh: none 99,7% / 16,3%; png 47,2% / 16,8% (ảnh phủ 5,2%).
+- 8.000 ảnh, png + matching: 14,95% (3DES) / 15,41% (AES) / 14,65% (Chaotic); gốc 99,84% (AES); ảnh phủ 4,575%.
+
+R-ACC chi tiết:
+- **R-ACC-1 PASS.** `exact_recovery_rate` = 1,0 ở mọi cấu hình của mọi lượt: đối chứng 3.000, A 12.000, B 4.000, C 2.000, D 24, toàn phần 24.000; tổng 45.024 lượt.
+- **R-ACC-2 PASS.** coins: `ct_len` none 73.808 B > zlib 60.208 > lzma 50.544 > png 47.712 (AES). Có nén thì không phải phóng ảnh phủ; png còn giảm 3 → 2 LSB, ΔPSNR (png + matching so với gốc) = +8,52…+8,53 dB.
+- **R-ACC-3 PASS.** k = 1 trên lượt B: |ΔPSNR| = 0 dB (none và png), max |ΔMSE| theo ảnh = 0, `change_rate` trùng nhau. Toàn phần 8.000 ảnh (tập `stride 8`) trùng lượt A `(png, replacement)` ở các bất biến k = 1.
+- **R-ACC-4 PASS.** matching < replacement ở cả hai hàng của bảng 2×2. Ghi chú: matching vẫn cao hơn tỷ lệ báo nhầm của ảnh phủ (≈ 15–17% so với 4,6–5,2%), đã phân tích trong báo cáo (mục 3.9.8).
+- **R-ACC-5 PASS.** 6 manifest (`baseline_rerun`, A, B, C, D, `full8000_png_matching`) đều ở commit `f2ab82e` và `dirty = false`. SHA-256 của mọi CSV/PNG ghi trong manifest khớp tệp trên đĩa. Commit `f2ab82e` đã ghi cho I2–I4 trong bảng tổng.
+- **Đối chiếu chéo thêm (sai lệch 0):**
+  - lượt A `(none, replacement)` trùng `baseline_rerun`;
+  - các dòng AES thuộc tập `stride 8` của lượt toàn phần trùng lượt B `(png, matching)` ở 36 cột tất định;
+  - lượt toàn phần có đúng 8.000 ảnh phủ của CSV chính thức.
+
+Ràng buộc: không sửa tệp lõi Phase 1–4, `notebooks/visualize_results.ipynb` và `results/benchmark_*.csv` gốc (git diff rỗng); không sửa tay CSV nào.
+
+Kết luận: **ĐẠT** (không còn mục FAIL). Việc còn lại:
+- người dùng thử tay R-INT-4 trên `.exe`;
+- commit các thay đổi I5/I6.
+```
+
 ### Plans/README.md
 
-- **Vị trí:** `Plans/README.md`  |  **Ngôn ngữ:** markdown  |  **Dòng:** 42  |  **File 9/88**
+- **Vị trí:** `Plans/README.md`  |  **Ngôn ngữ:** markdown  |  **Dòng:** 44  |  **File 16/128**
 
 ````markdown
 # Thư mục Quản lý Kế hoạch & Đặc tả Kỹ thuật (`Plans/`)
@@ -1702,6 +2823,7 @@ Thư mục này nằm độc lập bên ngoài `SOURCES/` để lưu trữ toàn
 | 2 | [02_EXECUTION_PLAN_AND_ROLES.md](./02_EXECUTION_PLAN_AND_ROLES.md) | **Kế hoạch Thực hiện Chi tiết & Phân công Vai trò:** Bảng theo dõi tiến độ dự án hiện tại (GĐ1 đã hoàn thành bởi Claude Code), ma trận phân việc tối ưu theo thế mạnh từng tác nhân (**Bạn** vs. **Claude Opus** vs. **Gemini Neon/Carbon**), checklist nghiệm thu từng giai đoạn, chuẩn bị dữ liệu và prompt điều phối. |
 | 3 | [03_TECHNICAL_BLIND_SPOTS_AND_DECISIONS.md](./03_TECHNICAL_BLIND_SPOTS_AND_DECISIONS.md) | **Hồ sơ 10 Điểm mù Kỹ thuật & Quyết định Thiết kế (ADR):** Liệt kê 10 điểm bài báo gốc bỏ ngỏ hoặc mâu thuẫn nội tại, bằng chứng suy luận ngược từ PDF/Histogram/Table 2, phân tích các phương án đề xuất, phương án tốt nhất được chọn và lý do lựa chọn. Rất hữu ích khi viết phần Phương pháp & Bàn luận của báo cáo CT204. |
 | 4 | [04_TKINTER_UI_SPEC_AND_PLAN.md](./04_TKINTER_UI_SPEC_AND_PLAN.md) | **Đặc tả Kỹ thuật & Kế hoạch Ứng dụng Desktop Tkinter + Đóng gói `.exe` (Giai đoạn 6):** Kiến trúc giao diện `tkinter`/`ttk` chạy Offline 100%, tách biệt hoàn toàn khỏi lõi `src/`, hợp đồng 2 chế độ khóa (Seed chuẩn & Passphrase), 4 Tab chức năng (kèm Phòng thí nghiệm Tấn công/Toàn vẹn), kiểm thử tự động và thiết kế đóng gói `.exe` bằng PyInstaller. |
+| 5 | [05_IMPROVEMENTS/](./05_IMPROVEMENTS/README.md) | **Hướng cải tiến sau phục dựng (Giai đoạn 7):** Đặc tả nén không mất dữ liệu trước khi mã hóa (C1) và LSB matching ±1 / OPAP (C2), kế hoạch triển khai I0–I6, checklist tiến độ và bộ quy tắc kiểm thử/nghiệm thu. Mọi cải tiến mặc định tắt, không sửa lõi Phase 1–4. |
 
 ## Cấu trúc tổng thể Repository hiện tại
 
@@ -1718,7 +2840,8 @@ Project/                                              # Git repository root
 │   ├── 01_TECHNICAL_SPEC.md                          # Đặc tả kỹ thuật chi tiết GĐ1–GĐ4
 │   ├── 02_EXECUTION_PLAN_AND_ROLES.md                # Lộ trình, tiến độ & phân công Người / Claude / Gemini
 │   ├── 03_TECHNICAL_BLIND_SPOTS_AND_DECISIONS.md     # 10 điểm mù bài báo, các đề xuất & lý do chốt thiết kế
-│   └── 04_TKINTER_UI_SPEC_AND_PLAN.md                # Đặc tả ứng dụng Desktop Tkinter Offline & kế hoạch đóng gói .exe
+│   ├── 04_TKINTER_UI_SPEC_AND_PLAN.md                # Đặc tả ứng dụng Desktop Tkinter Offline & kế hoạch đóng gói .exe
+│   └── 05_IMPROVEMENTS/                              # [GĐ7] Cải tiến: spec nén + LSB matching, plan, checklist, quy tắc test
 └── SOURCES/                                          # Thư mục mã nguồn Python 3.12 + .venv
     ├── .venv/                                        # Virtual environment cục bộ (Python 3.12.8)
     ├── app.py                                        # [GĐ6A] Entry point ứng dụng Desktop Tkinter Offline
@@ -1736,7 +2859,7 @@ Project/                                              # Git repository root
 
 ### README.md
 
-- **Vị trí:** `README.md`  |  **Ngôn ngữ:** markdown  |  **Dòng:** 202  |  **File 10/88**
+- **Vị trí:** `README.md`  |  **Ngôn ngữ:** markdown  |  **Dòng:** 282  |  **File 17/128**
 
 ````markdown
 # Khung lai Mật mã – Giấu tin cho Truyền ảnh An toàn
@@ -1777,7 +2900,13 @@ Quy trình gồm ba bước:
   - dashboard 8.000 ảnh.
 
   Ứng dụng đóng gói được thành `.exe` chạy không cần cài Python.
-- **347 bài kiểm thử** pytest.
+- **Cải tiến Phase 7 (tùy chọn, mặc định tắt):**
+  - C1: nén không mất dữ liệu trước khi mã hóa (`zlib`, `lzma`, `png`), giải nén tự nhận biết;
+  - C2: LSB matching ±1 / OPAP thay cho LSB replacement, kèm kiểm định χ²;
+  - có trong cả CLI và ứng dụng desktop. Xem [`Plans/05_IMPROVEMENTS/`](Plans/05_IMPROVEMENTS/README.md);
+  - trên 8.000 ảnh, `png + matching` tăng PSNR 51,18 → 52,94 dB và giảm tỷ lệ bị χ² phát hiện từ 99,84% xuống ≈ 15% (xem [Kết quả cải tiến](#kết-quả-cải-tiến-phase-7)).
+  - Ma trận codec × kiểu nhúng được sàng lọc trên N = 1.000 ảnh phân tầng `--stride 8`.
+- **712 bài kiểm thử** pytest (710 bài nhanh + 2 bài `slow` cần bộ dữ liệu).
 
 ---
 
@@ -1796,10 +2925,10 @@ Project/                         ← gốc repository git
 │       └── Slide/               ← slide thuyết trình (.pptx)
 └── SOURCES/                     ← toàn bộ mã nguồn Python (xem SOURCES/README.md)
     ├── app.py                   ← ứng dụng desktop Tkinter
-    ├── configs/default.yaml     ← nguồn tham số duy nhất
-    ├── src/                     ← crypto/, stego/, metrics/, pipeline.py, ui/
-    ├── scripts/                 ← run_single.py, run_benchmark.py
-    ├── tests/                   ← 347 bài kiểm thử
+    ├── configs/                 ← default.yaml (tham số phục dựng), improvements.yaml (Phase 7)
+    ├── src/                     ← crypto/, stego/, metrics/, pipeline.py, ui/, improvements/
+    ├── scripts/                 ← run_single.py, run_benchmark.py, run_improvements_*.py, make_manifest.py
+    ├── tests/                   ← 712 bài kiểm thử
     ├── notebooks/               ← visualize_results.ipynb
     ├── packaging/               ← ct204_app.spec (PyInstaller)
     ├── data/                    ← sample/ (ảnh mẫu), linnaeus5/ (tự tải, không commit)
@@ -1866,6 +2995,18 @@ Thư mục này đã được `.gitignore` bỏ qua. Lệnh tái hiện Bảng 2
 
 Kết quả được ghi vào `results/benchmark_results.csv` (từng ảnh) và `results/benchmark_summary_table2.csv` (trung bình). Các tùy chọn khác như `--limit`, `--vary-key-per-image`, `--out-dir` và `--quiet` được liệt kê trong [SOURCES/README.md](SOURCES/README.md).
 
+Benchmark các cải tiến Phase 7 (thuật toán × codec × kiểu nhúng) ghi vào `results/improvements/`:
+
+```powershell
+.\.venv\Scripts\python.exe -m scripts.run_improvements_benchmark --secret-size 156 156 --cache-chaotic-mask
+```
+
+Bản một cặp ảnh:
+
+```powershell
+.\.venv\Scripts\python.exe -m scripts.run_improvements_single
+```
+
 ---
 
 ## Kết quả chính (8.000 ảnh, 1-LSB)
@@ -1892,6 +3033,60 @@ Ghi chú:
   - Tamper Lab;
   - phân tích giấu tin χ²: 99,84% ảnh stego bị phát hiện.
 
+## Kết quả cải tiến Phase 7
+
+Khảo sát gồm hai giai đoạn, cùng commit sạch `f2ab82e`, có manifest SHA-256 cho mọi CSV:
+
+1. **Sàng lọc trên N = 1.000 ảnh phân tầng `--stride 8`** (5 lớp × (150 `train` + 50 `test`), ảnh bí mật 156×156). Đối chứng là pipeline gốc chạy lại trên đúng 1.000 ảnh đó (`results/baseline_rerun/`); 3.000 dòng của nó trùng tuyệt đối các dòng `image_index % 8 == 0` của CSV chính thức 8.000 ảnh.
+2. **Đối đầu toàn phần trên đủ 8.000 ảnh** (24.000 lượt mỗi bên): cấu hình được chọn `png + matching` so với pipeline bài báo `none + replacement`.
+
+Toàn bộ 45.024 lượt chạy đều khôi phục chính xác 100%.
+
+**Sàng lọc 4 codec trên 1.000 ảnh phân tầng** (AES-128, nhúng replacement, k = 1):
+
+| Cấu hình | ct_len (B) | Tỷ lệ nén | bpp | PSNR (dB) | Bị PoV χ² phát hiện |
+|---|---|---|---|---|---|
+| Pipeline gốc / `none` | 24.352 | 1,000 | 0,991 | 51,18 | 99,7% |
+| `zlib` | 20.640 | 1,180 | 0,840 | 51,90 | 69,8% |
+| `lzma` | 17.520 | 1,390 | 0,713 | 52,61 | 52,4% |
+| `png` | 16.224 | 1,500 | 0,660 | 52,94 | 47,2% |
+
+Bảng 2×2 trên cùng 1.000 ảnh (AES):
+
+| | `replacement` | `matching` |
+|---|---|---|
+| `none` | 99,7% | 16,3% |
+| `png` | 47,2% | 16,8% |
+
+Ô là tỷ lệ bị PoV χ² phát hiện; ảnh phủ sạch là 5,2%. Ở k = 1, `matching` giữ nguyên MSE và PSNR (ΔPSNR = 0).
+
+Trên 1.000 ảnh bí mật tự nhiên (`--secret-mode dataset`), tỷ lệ nén `png` có trung vị 1,53 và dao động 1,15–5,42.
+
+**Đối đầu toàn phần trên 8.000 ảnh** (gốc `none + replacement` → cải tiến `png + matching`):
+
+| Chỉ số | 3DES | AES-128 | Chaotic |
+|---|---|---|---|
+| Tải nhúng (bpp) | 0,991 → 0,660 | 0,991 → 0,660 | 0,990 → 0,660 |
+| MSE | 0,4956 → 0,3304 | 0,4958 → 0,3304 | 0,4954 → 0,3303 |
+| PSNR (dB) | 51,18 → 52,94 | 51,18 → 52,94 | 51,18 → 52,94 |
+| SSIM | 0,99686 → 0,99785 | 0,99686 → 0,99785 | 0,99686 → 0,99785 |
+| Bị PoV χ² phát hiện | 99,7%¹ → 14,95% | 99,84% → 15,41% | 99,7%¹ → 14,65% |
+| EncTime + nén png (µs) | 1.303 → 1.259 + 2.476 | 111 → 112 + 2.128 | 31 → 35 + 2.128 |
+
+¹ Lấy từ lượt sàng lọc 1.000 ảnh. Tỷ lệ 99,84% của AES đo trên 8.000 ảnh. Ảnh phủ sạch bị báo nhầm 4,58%.
+
+- **PSNR:** 100% cặp ảnh đều cải thiện, mức tăng +1,70 đến +1,82 dB.
+- **Ảnh `coins` 246×300:** cải tiến giảm từ 3-LSB và phóng ảnh phủ 257×257 xuống 2-LSB, giữ nguyên 256×256, PSNR tăng +8,53 dB (37,95 → 46,48 dB với AES).
+- **Đánh đổi:**
+  - độ dài bản mã rò rỉ độ phức tạp của ảnh;
+  - một lỗi bit làm hỏng toàn bộ phần giải nén;
+  - checksum của codec không phải xác thực;
+  - nén tốn ≈ 2,1–2,5 ms mỗi ảnh;
+  - vượt qua χ² không có nghĩa là an toàn trước RS hay SPAM/SRM.
+- **Phạm vi:** ma trận codec × kiểu nhúng chỉ khảo sát trên 1.000 ảnh. Riêng `png + matching` được chạy đủ 8.000 ảnh.
+
+Phân tích đầy đủ, gồm bảng và biểu đồ đã thực thi sẵn, nằm trong [`SOURCES/notebooks/improvements_analysis.ipynb`](SOURCES/notebooks/improvements_analysis.ipynb). Lệnh chạy lại từng lượt có trong [SOURCES/README.md](SOURCES/README.md#khảo-sát-cải-tiến-i5).
+
 ---
 
 ## Ứng dụng desktop và bản `.exe`
@@ -1908,6 +3103,14 @@ Ghi chú:
 - **Passphrase**: khóa sinh từ SHA-256 của mật khẩu.
 
 Ảnh stego chỉ lưu dạng PNG, vì JPEG phá hủy các bit LSB.
+
+Cải tiến Phase 7 trong ứng dụng:
+- Tab 1 bật được nén trước mã hóa (chọn codec) và LSB matching ±1;
+- Tab 2 tự nhận biết ảnh có nén (dòng *Phát hiện nén*), không cần tích gì;
+- Tab 3 so sánh 3 thuật toán theo cùng cấu hình cải tiến;
+- Tab 4 đọc CSV cải tiến và lọc theo codec / kiểu nhúng.
+
+Mặc định mọi cải tiến đều tắt, nên ứng dụng cho kết quả giống hệt bài báo.
 
 Đóng gói thành thư mục độc lập `dist/CT204_CryptoStego/`:
 
@@ -1930,7 +3133,7 @@ Ghi chú:
 
 Báo cáo LaTeX nằm ở [`Reports/My_reports/Latex/`](Reports/My_reports/Latex/README.md) và được biên dịch bằng **XeLaTeX → BibTeX → XeLaTeX ×2**, kết quả là `main.pdf`.
 
-Các script trong `Reports/My_reports/Latex/tools/` sinh lại toàn bộ hình và số liệu bổ sung của báo cáo từ CSV kết quả.
+Các script trong `Reports/My_reports/Latex/tools/` sinh lại toàn bộ hình và số liệu bổ sung của báo cáo từ CSV kết quả. Riêng `make_improvement_figures.py` sinh hình cho mục cải tiến C1 + C2 (mục 3.9).
 
 ## Tài liệu liên quan
 
@@ -1945,7 +3148,7 @@ S. D. Raut, S. P. Ugale, D. M. Chandwadkar, "A Hybrid Crypto-Steganography Frame
 
 ### Reports/My_reports/Latex/.gitignore
 
-- **Vị trí:** `Reports/My_reports/Latex/.gitignore`  |  **Ngôn ngữ:** gitignore  |  **Dòng:** 19  |  **File 11/88**
+- **Vị trí:** `Reports/My_reports/Latex/.gitignore`  |  **Ngôn ngữ:** gitignore  |  **Dòng:** 19  |  **File 18/128**
 
 ```gitignore
 # Tệp trung gian của LaTeX
@@ -1971,7 +3174,7 @@ tools/__pycache__/
 
 ### Reports/My_reports/Latex/.latexmkrc
 
-- **Vị trí:** `Reports/My_reports/Latex/.latexmkrc`  |  **Ngôn ngữ:** unknown  |  **Dòng:** 6  |  **File 12/88**
+- **Vị trí:** `Reports/My_reports/Latex/.latexmkrc`  |  **Ngôn ngữ:** unknown  |  **Dòng:** 6  |  **File 19/128**
 
 ```
 # latexmk: biên dịch bằng XeLaTeX (dùng được với LaTeX Workshop trong VS Code)
@@ -1984,7 +3187,7 @@ $clean_ext = 'bbl synctex.gz xdv run.xml lol';
 
 ### Reports/My_reports/Latex/chapters/chuong1.tex
 
-- **Vị trí:** `Reports/My_reports/Latex/chapters/chuong1.tex`  |  **Ngôn ngữ:** unknown  |  **Dòng:** 214  |  **File 13/88**
+- **Vị trí:** `Reports/My_reports/Latex/chapters/chuong1.tex`  |  **Ngôn ngữ:** unknown  |  **Dòng:** 214  |  **File 20/128**
 
 ```
 % =====================================================================
@@ -2205,7 +3408,7 @@ báo và được tái hiện trong báo cáo này.
 
 ### Reports/My_reports/Latex/chapters/chuong2.tex
 
-- **Vị trí:** `Reports/My_reports/Latex/chapters/chuong2.tex`  |  **Ngôn ngữ:** unknown  |  **Dòng:** 513  |  **File 14/88**
+- **Vị trí:** `Reports/My_reports/Latex/chapters/chuong2.tex`  |  **Ngôn ngữ:** unknown  |  **Dòng:** 513  |  **File 21/128**
 
 ```
 % =====================================================================
@@ -2725,7 +3928,7 @@ mục~\ref{sec:antoan-morong}.
 
 ### Reports/My_reports/Latex/chapters/chuong3.tex
 
-- **Vị trí:** `Reports/My_reports/Latex/chapters/chuong3.tex`  |  **Ngôn ngữ:** unknown  |  **Dòng:** 518  |  **File 15/88**
+- **Vị trí:** `Reports/My_reports/Latex/chapters/chuong3.tex`  |  **Ngôn ngữ:** unknown  |  **Dòng:** 520  |  **File 22/128**
 
 ```
 % =====================================================================
@@ -3246,11 +4449,442 @@ khôi phục phải giống hệt ảnh gốc.
 \end{table}
 
 \input{chapters/chuong3_ketqua}
+
+\input{chapters/chuong3_caitien}
+```
+
+### Reports/My_reports/Latex/chapters/chuong3_caitien.tex
+
+- **Vị trí:** `Reports/My_reports/Latex/chapters/chuong3_caitien.tex`  |  **Ngôn ngữ:** unknown  |  **Dòng:** 422  |  **File 23/128**
+
+```
+% =====================================================================
+%  Mục 3.x — Cải tiến C1 + C2 và đánh giá thực nghiệm (Phase 7)
+%  Số liệu: SOURCES/results/{benchmark_*, baseline_rerun/*, improvements/*} (commit f2ab82e)
+%  Hình:    tools/make_improvement_figures.py → figures/generated/imp_*.png,
+%           tools/out/improvements.json
+% =====================================================================
+\section{Cải tiến đề xuất và đánh giá thực nghiệm}
+\label{sec:caitien}
+
+\subsection{Động cơ: hai hạn chế đo được của pipeline gốc}
+
+Các kết quả ở \muc{sec:ketqua} và \muc{sec:antoan-morong} cho thấy pipeline của bài báo có hai hạn
+chế thuần túy do thiết kế, không phụ thuộc thuật toán mã hóa:
+\begin{itemize}
+  \item \textbf{Bản mã luôn dài bằng hoặc hơn ảnh bí mật.} Với ảnh $156\times156$, bản mã lấp
+        $\approx 99\%$ sức chứa 1-LSB của ảnh phủ ($0.99$ bit mỗi giá trị kênh, bpp). Với ảnh
+        \code{coins} đầy đủ $246\times300$, bản mã \num{73808} byte vượt sức chứa 2-LSB nên hệ thống
+        buộc phải dùng 3-LSB \emph{và} phóng ảnh phủ lên $257\times257$; PSNR chỉ còn
+        \SI{37.95}{dB}.
+  \item \textbf{LSB thay thế bị kiểm định $\chi^2$ phát hiện gần như tuyệt đối}: $99.84\%$ ảnh
+        stego trên 8000 ảnh (\hinh{fig:chi2}).
+\end{itemize}
+Từ hai hạn chế này, em cài đặt hai cải tiến độc lập, đều là \textbf{tùy chọn và mặc định tắt}. Khi
+tắt, bản mã và ảnh stego trùng từng bit với pipeline tái hiện; điều này được kiểm tra bằng test hồi quy
+và bằng phép đối chiếu ở \muc{sec:caitien-thietke}. Mã nguồn cải tiến nằm riêng trong
+\code{src/improvements/}, không sửa tệp lõi nào của Phase 1--4.
+
+\subsection{C1 -- Nén không mất dữ liệu, tự nhận biết, không đổi header}
+
+Thứ tự xử lý luôn là \emph{nén $\rightarrow$ mã hóa $\rightarrow$ nhúng}, vì bản mã tốt không nén
+được. Ảnh bí mật $H\times W$ được nén thành
+\[
+  \text{blob} = \text{codec\_id}\ (1\ \text{byte}) \,\|\, \text{dữ liệu nén},
+\]
+với \code{codec\_id} là \code{0x01} (zlib), \code{0x02} (lzma) hoặc \code{0x03} (png).
+Bên gửi chỉ dùng blob khi $\mathrm{len(blob)} < HW$; ngược lại giữ nguyên bản rõ thô (\tn{raw
+fallback}). Bên nhận đã biết $(H, W)$ từ header 16 byte nên phân biệt được hai trường hợp chỉ bằng
+độ dài bản rõ sau giải mã: bằng $HW$ là ảnh thô, nhỏ hơn $HW$ là blob nén, lớn hơn là lỗi. Nhờ đó
+\textbf{định dạng header không thay đổi}, và ảnh stego cũ vẫn giải được.
+
+Bộ giải nén giới hạn đầu ra đúng $HW + 1$ byte để chống ``bom giải nén''. Với PNG, chữ ký, khối
+\code{IHDR}, kích thước và kiểu ảnh xám 8 bit được kiểm tra \emph{trước} khi giải mã ảnh. Thời gian
+nén được đo riêng (\code{compress\_time\_s}); \code{EncTime} vẫn chỉ đo \code{cipher.encrypt}, như
+định nghĩa của bài báo.
+
+Khi có nén, NPCR/UACI/hệ số tương quan giữa ảnh bí mật và bản mã chỉ tính trên phần chung
+$n = \min(\mathrm{ct\_len}, HW)$ byte. Thêm vào đó là hai đại lượng mới:
+\begin{itemize}
+  \item tải nhúng $\mathrm{bpp} = 8\,\mathrm{ct\_len} / (3\,H_c W_c)$;
+  \item độ nhạy bản rõ \code{npcr\_ps}/\code{uaci\_ps}: đổi điểm ảnh giữa $(H/2, W/2)$, rồi nén và mã
+        hóa lại và so hai bản mã.
+\end{itemize}
+
+\subsection{C2 -- LSB matching \texorpdfstring{$\pm1$}{±1} và OPAP}
+
+Kiểm định $\chi^2$ cặp giá trị \cite{westfeld2000} khai thác một dấu vết riêng của LSB \emph{thay
+thế}: mỗi giá trị chỉ dịch chuyển trong cặp $(2i, 2i+1)$ nên tần suất hai giá trị trong cặp bị cân
+bằng. C2 là bước hậu xử lý sau \code{lsb.embed}, phần trích xuất giữ nguyên:
+\begin{itemize}
+  \item \textbf{$k = 1$ (và vùng header): LSB matching $\pm1$} \cite{mielikainen2006}. Tại vị trí cần
+        đổi LSB, thay vì lật bit, giá trị được cộng hoặc trừ 1 ngẫu nhiên (bắt buộc $+1$ tại 0 và
+        $-1$ tại 255). LSB thu được vẫn đúng bit cần nhúng. Do tập vị trí bị đổi và độ lệch $|\Delta| = 1$
+        giữ nguyên, \textbf{MSE, PSNR và tỷ lệ thay đổi trùng tuyệt đối với LSB thay thế}; chỉ phân
+        bố histogram thay đổi.
+  \item \textbf{$k \in \{2, 3\}$: OPAP} \cite{chan2004opap}. Trong ba giá trị $\{s, s \pm 2^k\}$ có
+        cùng $k$ bit thấp, chọn giá trị gần ảnh phủ nhất. Sai số lớn nhất giảm từ $2^k - 1$ xuống
+        $2^{k-1}$.
+\end{itemize}
+Bộ sinh số ngẫu nhiên dùng hạt giống \code{matching\_seed + image\_index}, nên kết quả tái lập được.
+Bên nhận không cần biết hạt giống này.
+
+\subsection{Thiết kế thực nghiệm hai giai đoạn}
+\label{sec:caitien-thietke}
+
+Ma trận đầy đủ gồm 3 cipher $\times$ 4 codec (\code{none}, \code{zlib}, \code{lzma}, \code{png})
+$\times$ 2 kiểu nhúng, tức 24 cấu hình. Chạy ma trận này trên 8000 ảnh tốn nhiều giờ máy. Vì vậy em
+chia thực nghiệm thành hai giai đoạn (\bang{tab:imp-runs}): \textbf{sàng lọc} trên một tập con đại
+diện để chọn cấu hình, sau đó \textbf{đối đầu toàn phần} giữa cấu hình được chọn và pipeline gốc trên
+đủ 8000 ảnh.
+
+\textbf{Chọn mẫu phân tầng.} Danh sách ảnh được sắp theo \code{split} $\rightarrow$ lớp
+$\rightarrow$ tên tệp, nên lấy 1000 ảnh đầu sẽ chỉ được lớp \code{berry} của tập \code{train}. Em
+dùng bước nhảy \code{--stride 8} (lấy mỗi ảnh thứ 8). Vì mỗi lớp có 1200 ảnh \code{train} và 400 ảnh
+\code{test}, đều chia hết cho 8, mẫu thu được cân bằng tuyệt đối: \textbf{N = 1000 ảnh = 5 lớp
+$\times$ (150 \code{train} + 50 \code{test})}. Cột \code{image\_index} giữ chỉ số gốc (0, 8, \dots,
+7992) để đối chiếu từng dòng với kết quả 8000 ảnh.
+
+\textbf{Đối chứng công bằng.} Pipeline gốc (\code{run\_pipeline}, không qua lớp cải tiến) được chạy
+lại trên đúng 1000 ảnh đó, cùng máy và cùng đợt (\code{baseline\_rerun}). Nhờ vậy cả số đo tất định
+lẫn thời gian đều so được.
+
+\begin{table}[H]
+\centering
+\caption{Các lượt chạy của khảo sát cải tiến (ảnh bí mật $156\times156$ trừ lượt D; cùng commit
+\code{f2ab82e}, mã nguồn sạch)}
+\label{tab:imp-runs}
+\small
+\begin{tabularx}{\linewidth}{@{}P{2.6cm}P{3.2cm}Lr@{}}
+\toprule
+\thead{Lượt} & \thead{Dữ liệu} & \thead{Cấu hình} & \thead{Số lượt}\\
+\midrule
+D -- minh họa & \code{coins} $246\times300$ & 3 cipher $\times$ 4 codec $\times$ 2 kiểu nhúng & \num{24}\\
+Đối chứng & 1000 ảnh phân tầng & pipeline gốc, 3 cipher & \num{3000}\\
+A -- 4 codec & 1000 ảnh phân tầng & 3 cipher $\times$ 4 codec, \code{replacement} & \num{12000}\\
+B -- bảng $2\times2$ & 1000 ảnh phân tầng & AES $\times$ \{\code{none}, \code{png}\} $\times$ 2 kiểu nhúng & \num{4000}\\
+C -- bí mật tự nhiên & 1000 ảnh phân tầng & AES $\times$ \{\code{none}, \code{png}\}; ảnh bí mật là ảnh Linnaeus kế tiếp & \num{2000}\\
+\midrule
+Toàn phần & đủ 8000 ảnh & 3 cipher $\times$ \code{png + matching} & \num{24000}\\
+Gốc (đã có) & đủ 8000 ảnh & 3 cipher $\times$ \code{none + replacement} (\muc{sec:ketqua}) & \num{24000}\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Mỗi lượt chạy có một tệp manifest ghi commit, trạng thái mã nguồn, câu lệnh, cấu hình kèm SHA-256,
+phiên bản thư viện và cấu hình máy. Trước khi phân tích, em kiểm tra chéo bốn điều sau; tất cả đều cho
+\textbf{sai lệch bằng 0} trên mọi cột tất định:
+\begin{itemize}
+  \item 3000 dòng của \code{baseline\_rerun} trùng các dòng có \code{image\_index} chia hết cho 8
+        của CSV chính thức 8000 ảnh;
+  \item cấu hình \code{(none, replacement)} của lượt A trùng \code{baseline\_rerun};
+  \item các dòng AES thuộc tập 1000 ảnh của lượt toàn phần trùng ô \code{(png, matching)} của
+        lượt B;
+  \item SHA-256 của mọi CSV khớp với giá trị ghi trong manifest.
+\end{itemize}
+Trên \num{45024} lượt chạy của khảo sát này, \textbf{100\%} ảnh bí mật được khôi phục chính xác từng
+bit. Toàn bộ phân tích có trong notebook \code{SOURCES/notebooks/improvements\_analysis.ipynb}.
+
+\subsection{Giai đoạn 0: minh họa trên ảnh \texttt{coins}}
+
+\bang{tab:imp-coins} và \hinh{fig:imp-coins} cho thấy tác động rõ nhất của C1 trên ảnh bí mật lớn.
+\begin{itemize}
+  \item Nén \code{png} giảm bản mã từ \num{73808} xuống \num{47712} byte (tỷ lệ $1.55$). Bản mã vừa
+        2-LSB, nên hệ thống \textbf{bỏ được bước phóng ảnh phủ} và giảm từ 3-LSB xuống 2-LSB.
+  \item \code{zlib} và \code{lzma} cũng bỏ được bước phóng ảnh, nhưng vẫn cần 3-LSB.
+  \item Kết hợp với OPAP, PSNR tăng từ \SI{37.95}{dB} lên \SI{46.48}{dB}, tức \textbf{$+8.53$ dB}.
+        Mức tăng như nhau ở cả ba cipher: $+8.52$ đến $+8.53$ dB.
+\end{itemize}
+Ở $k \ge 2$, giá trị $p$ của $\chi^2$ vẫn cao ($0.91$--$1.0$). OPAP giảm méo nhưng không được thiết kế
+để chống kiểm định này.
+
+\begin{table}[H]
+\centering
+\caption{Ảnh \code{coins} $246\times300$, AES-128: ảnh hưởng của codec và kiểu nhúng (lượt D)}
+\label{tab:imp-coins}
+\small
+\begin{tabular}{@{}llcccrcc@{}}
+\toprule
+\thead{Codec} & \thead{Kiểu nhúng} & \thead{$k$} & \thead{Ảnh phủ} & \thead{Tỷ lệ nén} &
+  \thead{ct\_len (B)} & \thead{PSNR (dB)} & \thead{SSIM}\\
+\midrule
+none & replacement & 3 & $257\times257$ & 1.000 & \num{73808} & 37.95 & 0.9715\\
+none & matching    & 3 & $257\times257$ & 1.000 & \num{73808} & 40.66 & 0.9843\\
+zlib & replacement & 3 & $256\times256$ & 1.226 & \num{60208} & 38.80 & 0.9771\\
+zlib & matching    & 3 & $256\times256$ & 1.226 & \num{60208} & 41.51 & 0.9874\\
+lzma & replacement & 3 & $256\times256$ & 1.460 & \num{50544} & 39.56 & 0.9815\\
+lzma & matching    & 3 & $256\times256$ & 1.460 & \num{50544} & 42.27 & 0.9898\\
+png  & replacement & 2 & $256\times256$ & 1.547 & \num{47712} & 44.29 & 0.9929\\
+\textbf{png} & \textbf{matching} & \textbf{2} & $\mathbf{256\times256}$ & \textbf{1.547} &
+  \textbf{\num{47712}} & \textbf{46.48} & \textbf{0.9957}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.74\linewidth]{imp_coins_psnr}
+\caption{PSNR của ảnh stego \code{coins} theo codec và kiểu nhúng (AES-128), kèm số bit nhúng $k$}
+\label{fig:imp-coins}
+\end{figure}
+
+\subsection{Giai đoạn 1: sàng lọc trên 1000 ảnh phân tầng}
+
+\subsubsection{So sánh bốn codec (lượt A)}
+
+Với ảnh bí mật $156\times156$, mọi cấu hình đều nhúng ở $k = 1$ và không phóng ảnh. Lợi ích của nén
+vì vậy thể hiện ở tải nhúng: bản mã ngắn hơn thì ít giá trị kênh bị đổi hơn
+(\bang{tab:imp-screening}, \hinh{fig:imp-screening}). \code{png} là codec tốt nhất cho ảnh xám nhờ bộ
+lọc dự đoán theo hàng: tỷ lệ nén $1.50$, tải nhúng giảm từ $0.991$ xuống $0.660$ bpp, MSE giảm $1/3$
+và PSNR tăng \SI{1.76}{dB}.
+
+Nén đơn thuần cũng làm giảm tỷ lệ bị $\chi^2$ phát hiện, từ $99.7\%$ xuống $47.2\%$, vì phần ảnh phủ
+không mang tin lớn hơn. Tuy vậy, tỷ lệ này vẫn rất xa mức $5.2\%$ của ảnh phủ sạch. 3DES và Chaotic
+cho kết quả gần như trùng: $46.8\%$ và $47.1\%$ với \code{png}.
+
+\begin{table}[H]
+\centering
+\caption{Sàng lọc bốn codec trên 1000 ảnh phân tầng, AES-128, nhúng thay thế (lượt A và đối chứng)}
+\label{tab:imp-screening}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrcccccrr@{}}
+\toprule
+\thead{Cấu hình} & \thead{ct\_len} & \thead{Tỷ lệ nén} & \thead{bpp} & \thead{PSNR} & \thead{SSIM} &
+  \thead{$\chi^2$ (\%)} & \thead{Enc (µs)} & \thead{Nén (µs)}\\
+\midrule
+Gốc (đối chứng) & \num{24352} & --    & 0.991 & 51.18 & 0.99691 & --   & 146 & --\\
+none (đường mới)         & \num{24352} & 1.000 & 0.991 & 51.18 & 0.99691 & 99.7 & 144 & 10\\
+zlib                     & \num{20640} & 1.180 & 0.840 & 51.90 & 0.99737 & 69.8 & 141 & \num{1169}\\
+lzma                     & \num{17520} & 1.390 & 0.713 & 52.61 & 0.99775 & 52.4 & 264 & \num{26648}\\
+\textbf{png}             & \textbf{\num{16224}} & \textbf{1.500} & \textbf{0.660} & \textbf{52.94} &
+  \textbf{0.99790} & \textbf{47.2} & \textbf{107} & \num{2210}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{imp_screening_codecs}
+\caption{Tải nhúng, PSNR và tỷ lệ bị PoV $\chi^2$ phát hiện theo codec (lượt A, AES-128, 1000 ảnh;
+đường đứt: tỷ lệ báo nhầm trên ảnh phủ sạch)}
+\label{fig:imp-screening}
+\end{figure}
+
+Ảnh bí mật cố định nên tỷ lệ nén ở lượt A là hằng số. \code{lzma} (preset 9) nén kém hơn \code{png}
+nhưng tốn khoảng \SI{27}{ms} mỗi ảnh, gấp 12 lần \code{png}. Với AES và Chaotic, \code{lzma} còn làm
+EncTime đo ngay sau đó tăng gần gấp đôi; nguyên nhân nhiều khả năng là bộ từ điển $\approx 64$ MiB đẩy
+dữ liệu khỏi bộ đệm CPU. Đây là quan sát thực nghiệm, em chưa kiểm chứng sâu hơn.
+
+\subsubsection{Tỷ lệ nén trên ảnh bí mật tự nhiên (lượt C)}
+
+Để kiểm tra lợi ích của \code{png} có còn trên ảnh tự nhiên hay không, lượt C dùng chính ảnh
+Linnaeus kế tiếp trong tập phân tầng làm ảnh bí mật. Ảnh được chuyển về thang xám $156\times156$, nên
+ảnh bí mật trải đều cả 5 lớp. Kết quả (\hinh{fig:imp-ratio}):
+\begin{itemize}
+  \item $100\%$ ảnh thực sự được nén, không ảnh nào rơi về dạng thô;
+  \item tỷ lệ nén trung bình $1.60$, trung vị $1.53$, tứ phân vị $[1.38;\ 1.72]$, dao động từ $1.15$
+        đến $5.42$;
+  \item trung vị theo lớp nằm trong khoảng $1.48$ (\code{berry}) đến $1.57$ (\code{other}).
+\end{itemize}
+PSNR trung bình đạt \SI{53.14}{dB} và tỷ lệ $\chi^2$ là $46.2\%$, rất gần lượt A. Như vậy lợi ích của
+C1 không phụ thuộc vào một ảnh mẫu cụ thể. Ngược lại, chính độ biến thiên của tỷ lệ nén là nguồn rò rỉ
+độ dài được phân tích ở \muc{sec:caitien-danhdoi}.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{imp_ratio_natural}
+\caption{Phân bố tỷ lệ nén \code{png} trên 1000 ảnh bí mật tự nhiên (trái; 9 ảnh có tỷ lệ $> 3$ không
+vẽ) và theo lớp của ảnh bí mật (phải; không vẽ điểm ngoại lai)}
+\label{fig:imp-ratio}
+\end{figure}
+
+\subsubsection{Tách thành phần C1 \texorpdfstring{$\times$}{x} C2 (lượt B)}
+
+Bảng $2\times2$ (\bang{tab:imp-2x2}, \hinh{fig:imp-2x2}) tách riêng đóng góp của từng cải tiến:
+\begin{itemize}
+  \item \textbf{C2 không đổi chất lượng ảnh ở $k = 1$.} PSNR, MSE và tỷ lệ thay đổi của
+        \code{matching} trùng tuyệt đối với \code{replacement} ($|\Delta\mathrm{PSNR}| = 0$); SSIM chỉ
+        lệch ở chữ số thứ năm. Tỷ lệ bị phát hiện giảm từ $99.7\%$ xuống $16.3\%$, và trung vị $p$
+        giảm từ $\approx 1$ xuống $0.002$.
+  \item \textbf{C1 giảm méo và giảm tải}, đồng thời làm giảm $\chi^2$ một phần (xuống $47.2\%$).
+  \item \textbf{Hai thành phần bổ trợ nhau.} \code{png + matching} cho PSNR cao nhất. Về $\chi^2$, nó
+        tương đương \code{none + matching} ($16.8\%$ so với $16.3\%$; chênh lệch nằm trong dao động
+        lấy mẫu của 1000 ảnh).
+\end{itemize}
+Vì vậy \textbf{\code{png + matching}} được chọn cho giai đoạn đối đầu toàn phần.
+
+\begin{table}[H]
+\centering
+\caption{Bảng tách thành phần $2\times2$ trên 1000 ảnh phân tầng, AES-128 (lượt B; ảnh phủ sạch bị
+gắn cờ $5.2\%$, trung vị $p = 3.8\times10^{-24}$)}
+\label{tab:imp-2x2}
+\small
+\begin{tabular}{@{}llccccc@{}}
+\toprule
+\thead{Codec (C1)} & \thead{Kiểu nhúng (C2)} & \thead{bpp} & \thead{PSNR (dB)} & \thead{SSIM} &
+  \thead{$\chi^2$ phát hiện} & \thead{Trung vị $p$}\\
+\midrule
+none & replacement & 0.991 & 51.178 & 0.99691 & 99.7\% & 0.999999\\
+none & matching    & 0.991 & 51.178 & 0.99685 & 16.3\% & 0.0023\\
+png  & replacement & 0.660 & 52.941 & 0.99790 & 47.2\% & 0.9000\\
+\textbf{png} & \textbf{matching} & \textbf{0.660} & \textbf{52.941} & \textbf{0.99786} &
+  \textbf{16.8\%} & \textbf{0.00014}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{imp_chi2_2x2}
+\caption{Phân bố giá trị $p$ của PoV $\chi^2$ cho bốn ô của bảng $2\times2$, so với ảnh phủ sạch
+(thang log; đường đứt: ngưỡng $p = 0.95$)}
+\label{fig:imp-2x2}
+\end{figure}
+
+\subsection{Giai đoạn 2: đối đầu toàn phần trên 8000 ảnh}
+
+Cấu hình \code{png + matching} được chạy trên đủ 8000 ảnh Linnaeus 5 với cả ba cipher (\num{24000}
+lượt). Kết quả được so với pipeline gốc \code{none + replacement}, tức kết quả chính thức ở
+\muc{sec:ketqua} (\num{24000} lượt). Hai bên dùng cùng ảnh phủ, cùng ảnh bí mật $156\times156$ và cùng
+khóa. Một số đại lượng không có cột trong CSV gốc nên được lấy như sau:
+\begin{itemize}
+  \item \code{ct\_len}, bpp và độ nhạy bản rõ của bên gốc là hằng số, lấy từ cấu hình \code{none} của
+        lượt A (đã chứng minh trùng CSV gốc);
+  \item tỷ lệ thay đổi của bên gốc bằng MSE, vì ở $k = 1$ mỗi giá trị chỉ đổi $\pm1$;
+  \item tỷ lệ $\chi^2$ của bên gốc lấy từ \muc{sec:antoan-morong} (AES, 8000 ảnh); với 3DES và Chaotic
+        lấy từ lượt A ($99.7\%$, 1000 ảnh).
+\end{itemize}
+
+\begin{table}[H]
+\centering
+\caption{Đối đầu toàn phần trên 8000 ảnh: pipeline gốc (none + replacement) và pipeline cải tiến
+(png + matching)}
+\label{tab:imp-h2h}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+ & \multicolumn{2}{c}{\thead{3DES}} & \multicolumn{2}{c}{\thead{AES-128}} & \multicolumn{2}{c}{\thead{Chaotic}}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(l){6-7}
+\thead{Chỉ số} & \thead{Gốc} & \thead{Cải tiến} & \thead{Gốc} & \thead{Cải tiến} & \thead{Gốc} & \thead{Cải tiến}\\
+\midrule
+Khôi phục chính xác & 100\% & 100\% & 100\% & 100\% & 100\% & 100\%\\
+$k$ / phóng ảnh phủ & 1 / không & 1 / không & 1 / không & 1 / không & 1 / không & 1 / không\\
+ct\_len (byte) & \num{24344} & \num{16224} & \num{24352} & \num{16224} & \num{24336} & \num{16221}\\
+Tải nhúng (bpp) & 0.991 & \textbf{0.660} & 0.991 & \textbf{0.660} & 0.990 & \textbf{0.660}\\
+Tỷ lệ thay đổi (\%) & 49.56 & \textbf{33.04} & 49.58 & \textbf{33.04} & 49.54 & \textbf{33.03}\\
+MSE & 0.4956 & \textbf{0.3304} & 0.4958 & \textbf{0.3304} & 0.4954 & \textbf{0.3303}\\
+PSNR (dB) & 51.18 & \textbf{52.94} & 51.18 & \textbf{52.94} & 51.18 & \textbf{52.94}\\
+SSIM & 0.99686 & \textbf{0.99785} & 0.99686 & \textbf{0.99785} & 0.99686 & \textbf{0.99785}\\
+NPCR bản mã (\%) & 99.65 & 99.56 & 99.58 & 99.65 & 99.56 & 99.65\\
+Entropy bản mã & 7.993 & 7.988 & 7.992 & 7.989 & 7.993 & 7.989\\
+\code{npcr\_ps} (\%) & 49.53 & 50.96 & 49.50 & 50.97 & 0.004 & 50.37\\
+\code{uaci\_ps} (\%) & 16.60 & 16.92 & 16.49 & 17.26 & 0.00005 & 17.00\\
+PoV $\chi^2$ phát hiện (\%) & 99.7 & \textbf{14.95} & 99.84 & \textbf{15.41} & 99.7 & \textbf{14.65}\\
+EncTime (µs) & \num{1303} & \num{1259} & 111 & 112 & 31 & 35\\
+Thời gian nén (µs) & -- & \num{2476} & -- & \num{2128} & -- & \num{2128}\\
+Tổng thời gian (µs) & \num{1303} & \num{3734} & 111 & \num{2240} & 31 & \num{2162}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\bang{tab:imp-h2h} và \hinh{fig:imp-full} cho thấy kết quả sàng lọc được giữ nguyên khi mở rộng lên
+8000 ảnh:
+\begin{itemize}
+  \item \textbf{Toàn vẹn:} $100\%$ trong \num{24000} lượt khôi phục chính xác từng bit.
+  \item \textbf{Chất lượng ảnh:} PSNR tăng từ \SI{51.18}{dB} lên \SI{52.94}{dB}. So theo từng cặp
+        ảnh, mức tăng nằm trong $[+1.70;\ +1.82]$ dB và \textbf{$100\%$ cặp ảnh đều cải thiện}. MSE và
+        tỷ lệ điểm ảnh bị đổi giảm $33.3\%$, đúng bằng tỷ lệ rút ngắn bản mã ($16224/24352 \approx
+        0.666$). SSIM tăng ở $99.8\%$ cặp ảnh.
+  \item \textbf{Khả năng chống PoV $\chi^2$:} tỷ lệ bị phát hiện giảm từ $99.84\%$ xuống $14.65$--$15.41\%$
+        cho cả ba cipher. Với AES, tỷ lệ theo từng nhóm \code{split}/lớp của ảnh phủ dao động từ $9.3\%$
+        (\code{test/other}) đến $19.5\%$ (\code{test/bird}). Mức này vẫn cao hơn tỷ lệ báo nhầm $4.58\%$ của ảnh phủ sạch.
+  \item \textbf{Chất lượng bản mã:} NPCR và entropy bản mã giữ ở mức $\approx 99.6\%$ và $\approx 7.99$.
+        UACI giữa ảnh bí mật và bản mã giảm nhẹ ($\approx 29.5\%$). Nguyên nhân là phép so sánh giờ chỉ
+        trên phần đầu ảnh bí mật có độ dài bằng bản mã nén.
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{imp_full8000}
+\caption{Đối đầu toàn phần trên 8000 ảnh: (a) phân bố SSIM của hai pipeline; (b) mức tăng PSNR theo
+từng cặp ảnh; (c) tỷ lệ bị PoV $\chi^2$ gắn cờ}
+\label{fig:imp-full}
+\end{figure}
+
+\textbf{Về độ nhạy bản rõ.} Với Chaotic, \code{npcr\_ps} tăng từ $0.004\%$ lên $50.4\%$. Đây
+\emph{không} phải tính khuếch tán mật mã. Đó là hiệu ứng phụ của nén: sửa một điểm ảnh làm thay đổi
+dòng byte nén từ vị trí đó trở đi, tương tự CBC chỉ khuếch tán về phía sau. Dòng khóa Chaotic vẫn bị
+dùng lại cho mọi ảnh, nên tấn công biết bản rõ ở \hinh{fig:kpa} vẫn áp dụng được.
+
+\textbf{Về thời gian} (\hinh{fig:imp-time}):
+\begin{itemize}
+  \item EncTime của bên cải tiến gần như bằng bên gốc vì bản rõ ngắn hơn, nhưng hai bên được đo ở hai
+        phiên chạy khác nhau. Mốc cùng phiên ở \bang{tab:imp-screening} cho cùng kết luận.
+  \item Bước nén \code{png} tốn $\approx 2.1$--\SI{2.5}{ms} mỗi ảnh. Con số này lớn hơn EncTime
+        của AES khoảng 19 lần và của Chaotic khoảng 60 lần, nên làm mất lợi thế tốc độ của hai cipher
+        này.
+  \item Với 3DES, tổng thời gian tăng từ \SI{1.30}{ms} lên \SI{3.73}{ms}.
+\end{itemize}
+Chi phí này vẫn rất nhỏ so với thời gian đọc/ghi ảnh và truyền mạng, nhưng phải được tính khi so sánh
+tốc độ.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.84\linewidth]{imp_time}
+\caption{Thời gian trung bình mỗi ảnh trên 8000 ảnh: EncTime của pipeline gốc so với EncTime cộng thời
+gian nén \code{png} của pipeline cải tiến}
+\label{fig:imp-time}
+\end{figure}
+
+\subsection{Đánh đổi và giới hạn}
+\label{sec:caitien-danhdoi}
+
+\begin{table}[H]
+\centering
+\caption{Đánh đổi của hai cải tiến}
+\label{tab:imp-tradeoff}
+\small
+\begin{tabularx}{\linewidth}{@{}P{3.6cm}L@{}}
+\toprule
+\thead{Đánh đổi} & \thead{Mô tả và hướng xử lý}\\
+\midrule
+Rò rỉ độ dài (C1)
+  & Độ dài bản mã phụ thuộc độ phức tạp của ảnh bí mật: tỷ lệ nén dao động $1.15$--$5.42$ trên 1000 ảnh
+    tự nhiên. Đây là kênh rò rỉ cùng loại với tấn công CRIME/BREACH \cite{kelsey2002}. Hướng xử lý:
+    đệm độ dài bản rõ lên một số mức cố định.\\
+Mất khả năng khôi phục từng phần (C1)
+  & Với pipeline gốc, sai vài bit vẫn cho ảnh gần đúng. Khi có nén, một lỗi nhỏ thường làm hỏng toàn
+    bộ phần giải nén; ứng dụng báo lỗi ở bước \code{decompress}.\\
+Phát hiện lỗi không phải xác thực (C1)
+  & Checksum của zlib (Adler-32), xz (CRC) và PNG (CRC từng khối) chỉ phát hiện dữ liệu hỏng ngẫu
+    nhiên. Kẻ tấn công vẫn tạo được dữ liệu hợp lệ; muốn xác thực thật cần AES-GCM hoặc HMAC.\\
+Chi phí thời gian (C1)
+  & Nén \code{png} tốn $\approx 2.1$--\SI{2.5}{ms} mỗi ảnh, lớn hơn EncTime của AES và Chaotic
+    hàng chục lần; \code{lzma} tốn $\approx$ \SI{27}{ms}.\\
+Dòng khóa Chaotic vẫn bị dùng lại
+  & Nén không sửa được việc dùng chung khóa và IV. Cần thêm nonce cho mỗi ảnh.\\
+Giới hạn của $\chi^2$ (C2)
+  & PoV $\chi^2$ chỉ nhạy với LSB \emph{thay thế}, nên vượt qua $\chi^2$ \textbf{không} có nghĩa là an
+    toàn. LSB matching ở tải $\approx 0.66$ bpp vẫn có thể bị phát hiện bằng phân tích histogram
+    \cite{ker2005}, phân tích RS \cite{fridrich2001} và các bộ đặc trưng SPAM/SRM
+    \cite{pevny2010spam, fridrich2012rich}.\\
+Phạm vi thực nghiệm
+  & Ma trận đầy đủ codec $\times$ kiểu nhúng chỉ được khảo sát trên 1000 ảnh phân tầng. Riêng cấu hình
+    được chọn được đánh giá trên đủ 8000 ảnh.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Tóm lại, C1 + C2 cải thiện đồng thời chất lượng ảnh stego và khả năng chống kiểm định $\chi^2$ cổ
+điển. Đổi lại, hệ thống tốn thêm khoảng \SI{2}{ms} mỗi ảnh và rò rỉ thông tin độ dài. Hai cải tiến
+không thay đổi các điểm yếu của lớp mật mã đã nêu ở \muc{sec:antoan-morong}.
 ```
 
 ### Reports/My_reports/Latex/chapters/chuong3_ketqua.tex
 
-- **Vị trí:** `Reports/My_reports/Latex/chapters/chuong3_ketqua.tex`  |  **Ngôn ngữ:** unknown  |  **Dòng:** 597  |  **File 16/88**
+- **Vị trí:** `Reports/My_reports/Latex/chapters/chuong3_ketqua.tex`  |  **Ngôn ngữ:** unknown  |  **Dòng:** 601  |  **File 24/128**
 
 ```
 % =====================================================================
@@ -3850,11 +5484,15 @@ Giấu tin không bền trước nén và nhiễu
 \bottomrule
 \end{tabularx}
 \end{table}
+
+Trong các đề xuất trên, LSB matching được em cài đặt thành cải tiến C2. Kèm theo là cải tiến C1, nén
+ảnh bí mật trước khi mã hóa để giảm tải nhúng. Hai cải tiến được đánh giá bằng thực nghiệm ở
+\muc{sec:caitien}; các đề xuất còn lại thuộc lớp mật mã và được để ở hướng phát triển.
 ```
 
 ### Reports/My_reports/Latex/chapters/chuong4.tex
 
-- **Vị trí:** `Reports/My_reports/Latex/chapters/chuong4.tex`  |  **Ngôn ngữ:** unknown  |  **Dòng:** 75  |  **File 17/88**
+- **Vị trí:** `Reports/My_reports/Latex/chapters/chuong4.tex`  |  **Ngôn ngữ:** unknown  |  **Dòng:** 106  |  **File 25/128**
 
 ```
 % =====================================================================
@@ -3890,9 +5528,25 @@ Python. Các kết quả chính gồm:
         (đổi một điểm ảnh chỉ đổi một byte bản mã). CBC với IV cố định chỉ khuếch tán về phía sau.
         Giấu tin LSB thay thế bị kiểm định $\chi^2$ phát hiện ở $99.84\%$ ảnh stego và bị phá hủy bởi
         nén JPEG hay nhiễu nhẹ.
+  \item \textbf{Về cải tiến}: cài đặt hai cải tiến tùy chọn, mặc định tắt nên không làm đổi kết quả
+        tái hiện. C1 nén ảnh bí mật (zlib, lzma, png), tự nhận biết khi giải mã mà không đổi header.
+        C2 dùng LSB matching $\pm1$ ở $k = 1$ và OPAP ở $k \ge 2$. Hai cải tiến được đánh giá qua hai
+        giai đoạn (\muc{sec:caitien}):
+        \begin{itemize}
+          \item Sàng lọc trên \textbf{N = 1000 ảnh phân tầng} (\code{--stride 8}), đối chứng với
+                pipeline gốc chạy lại trên đúng 1000 ảnh đó. Kết quả chọn ra cấu hình
+                \code{png + matching}.
+          \item Đối đầu với pipeline gốc trên đủ \textbf{8000 ảnh}, \num{24000} lượt mỗi bên. Cấu hình
+                cải tiến vẫn khôi phục chính xác $100\%$; tải nhúng giảm từ $0.99$ xuống $0.66$ bpp; PSNR
+                tăng từ \SI{51.18}{dB} lên \SI{52.94}{dB}, với $100\%$ cặp ảnh cải thiện; tỷ lệ bị
+                kiểm định $\chi^2$ phát hiện giảm từ $99.84\%$ xuống khoảng $15\%$.
+          \item Trên ảnh \code{coins} $246\times300$, cải tiến bỏ được bước phóng ảnh phủ, giảm từ 3-LSB
+                xuống 2-LSB và tăng PSNR thêm \SI{8.53}{dB}.
+        \end{itemize}
   \item \textbf{Về sản phẩm}: xây dựng ứng dụng desktop bốn tab chạy ngoại tuyến, gồm mã hóa và giấu
         tin, giải mã kèm phòng thí nghiệm tấn công, so sánh ba thuật toán, và bảng điều khiển kết quả
-        8000 ảnh. Ứng dụng được đóng gói thành tệp \code{.exe} chạy độc lập trên Windows.
+        8000 ảnh. Các tab đã hỗ trợ chọn codec, kiểu nhúng và xem kết quả khảo sát cải tiến. Ứng dụng
+        được đóng gói thành tệp \code{.exe} chạy độc lập trên Windows.
 \end{itemize}
 
 Về câu hỏi nên chọn thuật toán nào, kết quả của báo cáo cho thấy chất lượng ảnh stego \emph{không
@@ -3909,24 +5563,39 @@ an toàn cho ứng dụng thực tế ở dạng hiện tại.
         stego) chưa xác định được nguyên nhân chính xác.
   \item Thời gian mã hóa được đo trên một máy tính cụ thể (Intel Core i3-1005G1) bằng Python, nên chỉ
         có ý nghĩa so sánh tương đối với MATLAB.
-  \item Các cải tiến đề xuất ở \bang{tab:improve} mới dừng ở mức phân tích, chưa được cài đặt và đánh
-        giá đầy đủ trong khuôn khổ đề tài.
-  \item Phần đánh giá phân tích giấu tin mới dùng kiểm định $\chi^2$; chưa thử các phương pháp mạnh
-        hơn như phân tích RS \cite{fridrich2001} hay các bộ phân loại học sâu.
+  \item Trong các đề xuất ở \bang{tab:improve}, mới có LSB matching (C2) được cài đặt, kèm thêm nén
+        (C1). Các đề xuất cho lớp mật mã (IV hoặc nonce ngẫu nhiên, AES-GCM, Argon2) vẫn dừng ở mức
+        phân tích.
+  \item \textbf{Phạm vi khảo sát cải tiến}: do chi phí tính toán của nhiều tổ hợp, ma trận cải tiến
+        (3 cipher $\times$ 4 codec $\times$ 2 kiểu nhúng) chỉ được đánh giá trên tập khảo sát đại diện
+        \textbf{N = 1000 ảnh phân tầng} (\code{--stride 8}). Em chưa chạy vét cạn trên 8000 ảnh cho
+        từng tổ hợp codec/kiểu nhúng; chỉ cấu hình được chọn \code{png + matching} được đối đầu trên
+        đủ 8000 ảnh.
+  \item C1 tạo ra các đánh đổi mới: rò rỉ độ dài bản mã theo độ phức tạp ảnh, mất khả năng khôi phục
+        từng phần khi dữ liệu hỏng, và thêm $\approx$ \SI{2}{ms} mỗi ảnh cho bước nén.
+  \item Phần đánh giá phân tích giấu tin mới dùng kiểm định $\chi^2$, vốn chỉ nhạy với LSB thay thế. Sau
+        cải tiến, tỷ lệ bị phát hiện ($\approx 15\%$) vẫn cao hơn tỷ lệ báo nhầm của ảnh phủ sạch
+        ($4.58\%$). Em chưa thử các phương pháp mạnh hơn như phân tích RS \cite{fridrich2001}, bộ đặc
+        trưng SPAM/SRM \cite{pevny2010spam, fridrich2012rich} hay các bộ phân loại học sâu.
 \end{itemize}
 
 \section{Hướng phát triển}
 
 \begin{itemize}
-  \item \textbf{Nâng cấp lớp mật mã}: thay CBC bằng mã hóa có xác thực AES-GCM \cite{sp80038d} với
-        nonce ngẫu nhiên cho mỗi ảnh, đưa header vào dữ liệu liên kết để phát hiện mọi chỉnh sửa; dẫn
-        xuất khóa từ mật khẩu bằng Argon2 \cite{rfc9106}.
+  \item \textbf{Nâng cấp lớp mật mã}: thay CBC bằng mã hóa có xác thực AES-GCM \cite{sp80038d}, với
+        nonce ngẫu nhiên cho mỗi ảnh và header đưa vào dữ liệu liên kết để phát hiện mọi chỉnh sửa.
+        Dẫn xuất khóa từ mật khẩu bằng Argon2 \cite{rfc9106}. Đệm độ dài bản rõ lên các mức cố định để
+        chặn rò rỉ độ dài do nén.
   \item \textbf{Cải tiến lớp hỗn loạn}: thiết kế lại theo các yêu cầu của Alvarez và Li
         \cite{alvarez2006}, gồm khóa bí mật đủ dài, dòng khóa phụ thuộc nonce và có vòng khuếch tán
         trên toàn ảnh; sau đó đánh giá lại bằng phân tích vi sai đúng định nghĩa.
-  \item \textbf{Cải tiến lớp giấu tin}: thử nghiệm LSB matching \cite{mielikainen2006}, hoán vị vị
-        trí nhúng bằng khóa, giấu tin thích nghi theo độ phức tạp vùng ảnh \cite{holub2014}; đánh giá
-        bằng phân tích RS và các bộ phát hiện dựa trên học máy.
+  \item \textbf{Cải tiến lớp giấu tin}: phát triển tiếp từ LSB matching đã cài đặt sang hoán vị vị
+        trí nhúng bằng khóa và giấu tin thích nghi theo độ phức tạp vùng ảnh như S-UNIWARD
+        \cite{holub2014} và WOW \cite{holub2012wow}. Đánh giá bằng các bộ phát hiện bậc cao: phân tích
+        RS \cite{fridrich2001}, SPAM \cite{pevny2010spam}, SRM \cite{fridrich2012rich} và các bộ phân
+        loại học sâu.
+  \item \textbf{Mở rộng khảo sát}: chạy toàn bộ ma trận codec $\times$ kiểu nhúng trên đủ 8000 ảnh,
+        thay vì chỉ trên 1000 ảnh phân tầng, khi có đủ tài nguyên tính toán.
   \item \textbf{Tăng độ bền vững}: kết hợp mã sửa lỗi và nhúng trong miền DCT/DWT để thông điệp sống
         sót qua nén JPEG.
   \item \textbf{Mở rộng ứng dụng}: hỗ trợ ảnh bí mật màu, video và âm thanh như hướng phát triển mà
@@ -3936,7 +5605,7 @@ an toàn cho ứng dụng thực tế ở dạng hiện tại.
 
 ### Reports/My_reports/Latex/chapters/phuluc.tex
 
-- **Vị trí:** `Reports/My_reports/Latex/chapters/phuluc.tex`  |  **Ngôn ngữ:** unknown  |  **Dòng:** 68  |  **File 18/88**
+- **Vị trí:** `Reports/My_reports/Latex/chapters/phuluc.tex`  |  **Ngôn ngữ:** unknown  |  **Dòng:** 68  |  **File 26/128**
 
 ```
 % =====================================================================
@@ -4011,7 +5680,7 @@ cd SOURCES
 
 ### Reports/My_reports/Latex/frontmatter/biachinh.tex
 
-- **Vị trí:** `Reports/My_reports/Latex/frontmatter/biachinh.tex`  |  **Ngôn ngữ:** unknown  |  **Dòng:** 48  |  **File 19/88**
+- **Vị trí:** `Reports/My_reports/Latex/frontmatter/biachinh.tex`  |  **Ngôn ngữ:** unknown  |  **Dòng:** 48  |  **File 27/128**
 
 ```
 % ============================== TRANG BÌA ==============================
@@ -4066,7 +5735,7 @@ cd SOURCES
 
 ### Reports/My_reports/Latex/frontmatter/loicamon.tex
 
-- **Vị trí:** `Reports/My_reports/Latex/frontmatter/loicamon.tex`  |  **Ngôn ngữ:** unknown  |  **Dòng:** 29  |  **File 20/88**
+- **Vị trí:** `Reports/My_reports/Latex/frontmatter/loicamon.tex`  |  **Ngôn ngữ:** unknown  |  **Dòng:** 29  |  **File 28/128**
 
 ```
 % ============================== LỜI CẢM ƠN ==============================
@@ -4102,7 +5771,7 @@ Em xin chân thành cảm ơn!
 
 ### Reports/My_reports/Latex/frontmatter/nhanxet.tex
 
-- **Vị trí:** `Reports/My_reports/Latex/frontmatter/nhanxet.tex`  |  **Ngôn ngữ:** unknown  |  **Dòng:** 14  |  **File 21/88**
+- **Vị trí:** `Reports/My_reports/Latex/frontmatter/nhanxet.tex`  |  **Ngôn ngữ:** unknown  |  **Dòng:** 14  |  **File 29/128**
 
 ```
 % ======================= NHẬN XÉT CỦA GIẢNG VIÊN =======================
@@ -4123,7 +5792,7 @@ Em xin chân thành cảm ơn!
 
 ### Reports/My_reports/Latex/frontmatter/viettat.tex
 
-- **Vị trí:** `Reports/My_reports/Latex/frontmatter/viettat.tex`  |  **Ngôn ngữ:** unknown  |  **Dòng:** 45  |  **File 22/88**
+- **Vị trí:** `Reports/My_reports/Latex/frontmatter/viettat.tex`  |  **Ngôn ngữ:** unknown  |  **Dòng:** 48  |  **File 30/128**
 
 ```
 % ========================= DANH MỤC TỪ VIẾT TẮT =========================
@@ -4144,6 +5813,7 @@ Em xin chân thành cảm ơn!
 \endfoot
 AES     & Advanced Encryption Standard & Chuẩn mã hóa nâng cao\\
 BER     & Bit Error Rate & Tỷ lệ lỗi bit\\
+bpp     & bits per pixel (channel value) & Số bit nhúng trên mỗi giá trị kênh màu\\
 CBC     & Cipher Block Chaining & Chế độ móc xích khối mã\\
 CIA     & Confidentiality, Integrity, Availability & Bí mật, toàn vẹn, sẵn sàng\\
 CRC     & Cyclic Redundancy Check & Mã kiểm tra dư vòng\\
@@ -4153,6 +5823,7 @@ DES     & Data Encryption Standard & Chuẩn mã hóa dữ liệu\\
 ECB     & Electronic Codebook & Chế độ sách mã điện tử\\
 ECC     & Elliptic Curve Cryptography & Mật mã đường cong elliptic\\
 EDE     & Encrypt--Decrypt--Encrypt & Mã hóa -- giải mã -- mã hóa\\
+GCM     & Galois/Counter Mode & Chế độ mã hóa có xác thực Galois/Counter\\
 GUI     & Graphical User Interface & Giao diện đồ họa người dùng\\
 IV      & Initialization Vector & Vectơ khởi tạo\\
 JIT     & Just-In-Time compilation & Biên dịch tức thời\\
@@ -4162,6 +5833,7 @@ MITM    & Man-In-The-Middle & Tấn công người đứng giữa\\
 MSE     & Mean Squared Error & Sai số bình phương trung bình\\
 NIST    & National Institute of Standards and Technology & Viện Tiêu chuẩn và Công nghệ Quốc gia Hoa Kỳ\\
 NPCR    & Number of Pixels Change Rate & Tỷ lệ số điểm ảnh thay đổi\\
+OPAP    & Optimal Pixel Adjustment Process & Quy trình điều chỉnh điểm ảnh tối ưu\\
 PKCS    & Public-Key Cryptography Standards & Bộ tiêu chuẩn mật mã khóa công khai\\
 PNG     & Portable Network Graphics & Định dạng ảnh nén không mất dữ liệu\\
 PoV     & Pairs of Values & Cặp giá trị (kiểm định $\chi^2$)\\
@@ -4175,7 +5847,7 @@ UACI    & Unified Average Changing Intensity & Cường độ thay đổi trung 
 
 ### Reports/My_reports/Latex/main.aux
 
-- **Vị trí:** `Reports/My_reports/Latex/main.aux`  |  **Ngôn ngữ:** unknown  |  **Dòng:** 364  |  **File 23/88**
+- **Vị trí:** `Reports/My_reports/Latex/main.aux`  |  **Ngôn ngữ:** unknown  |  **Dòng:** 420  |  **File 31/128**
 
 ```
 \relax 
@@ -4199,11 +5871,11 @@ UACI    & Unified Average Changing Intensity & Cường độ thay đổi trung 
     {1}{79.97733pt}\LT@entry 
     {1}{194.09746pt}\LT@entry 
     {1}{176.71652pt}}
-\@writefile{toc}{\contentsline {chapter}{DANH MỤC TỪ VIẾT TẮT}{vii}{chapter*.8}\protected@file@percent }
+\@writefile{toc}{\contentsline {chapter}{DANH MỤC TỪ VIẾT TẮT}{viii}{chapter*.8}\protected@file@percent }
 \citation{stallings2020,menezes1996}
 \citation{kerckhoffs1883}
 \citation{stallings2020}
-\HyPL@Entry{11<</S/D>>}
+\HyPL@Entry{13<</S/D>>}
 \@writefile{toc}{\contentsline {chapter}{\texorpdfstring {\MakeUppercase {Chương\ 1:\ Tổng quan về an toàn và bảo mật thông tin}}{Chương\ 1: Tổng quan về an toàn và bảo mật thông tin}}{1}{chapter.1}\protected@file@percent }
 \@writefile{lof}{\addvspace {10\p@ }}
 \@writefile{lot}{\addvspace {10\p@ }}
@@ -4482,22 +6154,72 @@ UACI    & Unified Average Changing Intensity & Cường độ thay đổi trung 
 \@writefile{toc}{\contentsline {subsection}{\numberline {3.8.6}Tổng hợp đánh giá và đề xuất cải tiến}{47}{subsection.3.8.6}\protected@file@percent }
 \@writefile{lot}{\contentsline {table}{\numberline {Bảng~3.15:}{\ignorespaces \xpg@aux {}{vietnamese}\ignorespaces Các hạn chế đã kiểm chứng và đề xuất cải tiến}}{48}{table.caption.58}\protected@file@percent }
 \newlabel{tab:improve}{{3.15}{48}{\texorpdfstring {\xpg@aux {\xpg@current@opts }{\languagename }}{}\ignorespaces Các hạn chế đã kiểm chứng và đề xuất cải tiến}{table.caption.58}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {3.9}Cải tiến đề xuất và đánh giá thực nghiệm}{48}{section.3.9}\protected@file@percent }
+\newlabel{sec:caitien}{{3.9}{48}{Cải tiến đề xuất và đánh giá thực nghiệm}{section.3.9}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.9.1}Động cơ: hai hạn chế đo được của pipeline gốc}{48}{subsection.3.9.1}\protected@file@percent }
+\citation{westfeld2000}
+\citation{mielikainen2006}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.9.2}C1 -- Nén không mất dữ liệu, tự nhận biết, không đổi header}{49}{subsection.3.9.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.9.3}C2 -- LSB matching $\pm 1$ và OPAP}{49}{subsection.3.9.3}\protected@file@percent }
+\citation{chan2004opap}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.9.4}Thiết kế thực nghiệm hai giai đoạn}{50}{subsection.3.9.4}\protected@file@percent }
+\newlabel{sec:caitien-thietke}{{3.9.4}{50}{Thiết kế thực nghiệm hai giai đoạn}{subsection.3.9.4}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {Bảng~3.16:}{\ignorespaces \xpg@aux {}{vietnamese}\ignorespaces Các lượt chạy của khảo sát cải tiến (ảnh bí mật $156\times 156$ trừ lượt D; cùng commit \texttt  {\small  \let \_\textunderscore \allowbreak  f2ab82e}, mã nguồn sạch)}}{50}{table.caption.59}\protected@file@percent }
+\newlabel{tab:imp-runs}{{3.16}{50}{\texorpdfstring {\xpg@aux {\xpg@current@opts }{\languagename }}{}\ignorespaces Các lượt chạy của khảo sát cải tiến (ảnh bí mật $156\times 156$ trừ lượt D; cùng commit \code {f2ab82e}, mã nguồn sạch)}{table.caption.59}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.9.5}Giai đoạn 0: minh họa trên ảnh \texttt  {coins}}{51}{subsection.3.9.5}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {Bảng~3.17:}{\ignorespaces \xpg@aux {}{vietnamese}\ignorespaces Ảnh \texttt  {\small  \let \_\textunderscore \allowbreak  coins} $246\times 300$, AES-128: ảnh hưởng của codec và kiểu nhúng (lượt D)}}{51}{table.caption.60}\protected@file@percent }
+\newlabel{tab:imp-coins}{{3.17}{51}{\texorpdfstring {\xpg@aux {\xpg@current@opts }{\languagename }}{}\ignorespaces Ảnh \code {coins} $246\times 300$, AES-128: ảnh hưởng của codec và kiểu nhúng (lượt D)}{table.caption.60}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {Hình~3.23:}{\ignorespaces \xpg@aux {}{vietnamese}\ignorespaces PSNR của ảnh stego \texttt  {\small  \let \_\textunderscore \allowbreak  coins} theo codec và kiểu nhúng (AES-128), kèm số bit nhúng $k$}}{52}{figure.caption.61}\protected@file@percent }
+\newlabel{fig:imp-coins}{{3.23}{52}{\texorpdfstring {\xpg@aux {\xpg@current@opts }{\languagename }}{}\ignorespaces PSNR của ảnh stego \code {coins} theo codec và kiểu nhúng (AES-128), kèm số bit nhúng $k$}{figure.caption.61}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.9.6}Giai đoạn 1: sàng lọc trên 1000 ảnh phân tầng}{52}{subsection.3.9.6}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {a.}So sánh bốn codec (lượt A)}{52}{subsubsection.3.9.6.1}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {Bảng~3.18:}{\ignorespaces \xpg@aux {}{vietnamese}\ignorespaces Sàng lọc bốn codec trên 1000 ảnh phân tầng, AES-128, nhúng thay thế (lượt A và đối chứng)}}{52}{table.caption.62}\protected@file@percent }
+\newlabel{tab:imp-screening}{{3.18}{52}{\texorpdfstring {\xpg@aux {\xpg@current@opts }{\languagename }}{}\ignorespaces Sàng lọc bốn codec trên 1000 ảnh phân tầng, AES-128, nhúng thay thế (lượt A và đối chứng)}{table.caption.62}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {Hình~3.24:}{\ignorespaces \xpg@aux {}{vietnamese}\ignorespaces Tải nhúng, PSNR và tỷ lệ bị PoV $\mitchi ^2$ phát hiện theo codec (lượt A, AES-128, 1000 ảnh; đường đứt: tỷ lệ báo nhầm trên ảnh phủ sạch)}}{53}{figure.caption.63}\protected@file@percent }
+\newlabel{fig:imp-screening}{{3.24}{53}{\texorpdfstring {\xpg@aux {\xpg@current@opts }{\languagename }}{}\ignorespaces Tải nhúng, PSNR và tỷ lệ bị PoV $\chi ^2$ phát hiện theo codec (lượt A, AES-128, 1000 ảnh; đường đứt: tỷ lệ báo nhầm trên ảnh phủ sạch)}{figure.caption.63}{}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {b.}Tỷ lệ nén trên ảnh bí mật tự nhiên (lượt C)}{53}{subsubsection.3.9.6.2}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {Hình~3.25:}{\ignorespaces \xpg@aux {}{vietnamese}\ignorespaces Phân bố tỷ lệ nén \texttt  {\small  \let \_\textunderscore \allowbreak  png} trên 1000 ảnh bí mật tự nhiên (trái; 9 ảnh có tỷ lệ $> 3$ không vẽ) và theo lớp của ảnh bí mật (phải; không vẽ điểm ngoại lai)}}{54}{figure.caption.64}\protected@file@percent }
+\newlabel{fig:imp-ratio}{{3.25}{54}{\texorpdfstring {\xpg@aux {\xpg@current@opts }{\languagename }}{}\ignorespaces Phân bố tỷ lệ nén \code {png} trên 1000 ảnh bí mật tự nhiên (trái; 9 ảnh có tỷ lệ $> 3$ không vẽ) và theo lớp của ảnh bí mật (phải; không vẽ điểm ngoại lai)}{figure.caption.64}{}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {c.}Tách thành phần C1 $\times $ C2 (lượt B)}{54}{subsubsection.3.9.6.3}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {Bảng~3.19:}{\ignorespaces \xpg@aux {}{vietnamese}\ignorespaces Bảng tách thành phần $2\times 2$ trên 1000 ảnh phân tầng, AES-128 (lượt B; ảnh phủ sạch bị gắn cờ $5.2\%$, trung vị $p = 3.8\times 10^{-24}$)}}{54}{table.caption.65}\protected@file@percent }
+\newlabel{tab:imp-2x2}{{3.19}{54}{\texorpdfstring {\xpg@aux {\xpg@current@opts }{\languagename }}{}\ignorespaces Bảng tách thành phần $2\times 2$ trên 1000 ảnh phân tầng, AES-128 (lượt B; ảnh phủ sạch bị gắn cờ $5.2\%$, trung vị $p = 3.8\times 10^{-24}$)}{table.caption.65}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {Hình~3.26:}{\ignorespaces \xpg@aux {}{vietnamese}\ignorespaces Phân bố giá trị $p$ của PoV $\mitchi ^2$ cho bốn ô của bảng $2\times 2$, so với ảnh phủ sạch (thang log; đường đứt: ngưỡng $p = 0.95$)}}{55}{figure.caption.66}\protected@file@percent }
+\newlabel{fig:imp-2x2}{{3.26}{55}{\texorpdfstring {\xpg@aux {\xpg@current@opts }{\languagename }}{}\ignorespaces Phân bố giá trị $p$ của PoV $\chi ^2$ cho bốn ô của bảng $2\times 2$, so với ảnh phủ sạch (thang log; đường đứt: ngưỡng $p = 0.95$)}{figure.caption.66}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.9.7}Giai đoạn 2: đối đầu toàn phần trên 8000 ảnh}{55}{subsection.3.9.7}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {Bảng~3.20:}{\ignorespaces \xpg@aux {}{vietnamese}\ignorespaces Đối đầu toàn phần trên 8000 ảnh: pipeline gốc (none + replacement) và pipeline cải tiến (png + matching)}}{56}{table.caption.67}\protected@file@percent }
+\newlabel{tab:imp-h2h}{{3.20}{56}{\texorpdfstring {\xpg@aux {\xpg@current@opts }{\languagename }}{}\ignorespaces Đối đầu toàn phần trên 8000 ảnh: pipeline gốc (none + replacement) và pipeline cải tiến (png + matching)}{table.caption.67}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {Hình~3.27:}{\ignorespaces \xpg@aux {}{vietnamese}\ignorespaces Đối đầu toàn phần trên 8000 ảnh: (a) phân bố SSIM của hai pipeline; (b) mức tăng PSNR theo từng cặp ảnh; (c) tỷ lệ bị PoV $\mitchi ^2$ gắn cờ}}{57}{figure.caption.68}\protected@file@percent }
+\newlabel{fig:imp-full}{{3.27}{57}{\texorpdfstring {\xpg@aux {\xpg@current@opts }{\languagename }}{}\ignorespaces Đối đầu toàn phần trên 8000 ảnh: (a) phân bố SSIM của hai pipeline; (b) mức tăng PSNR theo từng cặp ảnh; (c) tỷ lệ bị PoV $\chi ^2$ gắn cờ}{figure.caption.68}{}}
+\citation{kelsey2002}
+\citation{ker2005}
+\citation{fridrich2001}
+\citation{pevny2010spam,fridrich2012rich}
+\@writefile{lof}{\contentsline {figure}{\numberline {Hình~3.28:}{\ignorespaces \xpg@aux {}{vietnamese}\ignorespaces Thời gian trung bình mỗi ảnh trên 8000 ảnh: EncTime của pipeline gốc so với EncTime cộng thời gian nén \texttt  {\small  \let \_\textunderscore \allowbreak  png} của pipeline cải tiến}}{58}{figure.caption.69}\protected@file@percent }
+\newlabel{fig:imp-time}{{3.28}{58}{\texorpdfstring {\xpg@aux {\xpg@current@opts }{\languagename }}{}\ignorespaces Thời gian trung bình mỗi ảnh trên 8000 ảnh: EncTime của pipeline gốc so với EncTime cộng thời gian nén \code {png} của pipeline cải tiến}{figure.caption.69}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.9.8}Đánh đổi và giới hạn}{58}{subsection.3.9.8}\protected@file@percent }
+\newlabel{sec:caitien-danhdoi}{{3.9.8}{58}{Đánh đổi và giới hạn}{subsection.3.9.8}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {Bảng~3.21:}{\ignorespaces \xpg@aux {}{vietnamese}\ignorespaces Đánh đổi của hai cải tiến}}{58}{table.caption.70}\protected@file@percent }
+\newlabel{tab:imp-tradeoff}{{3.21}{58}{\texorpdfstring {\xpg@aux {\xpg@current@opts }{\languagename }}{}\ignorespaces Đánh đổi của hai cải tiến}{table.caption.70}{}}
 \citation{raut2026hybrid}
-\@writefile{toc}{\contentsline {chapter}{\texorpdfstring {\MakeUppercase {Chương\ 4:\ Kết luận}}{Chương\ 4: Kết luận}}{49}{chapter.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {chapter}{\texorpdfstring {\MakeUppercase {Chương\ 4:\ Kết luận}}{Chương\ 4: Kết luận}}{60}{chapter.4}\protected@file@percent }
 \@writefile{lof}{\addvspace {10\p@ }}
 \@writefile{lot}{\addvspace {10\p@ }}
-\newlabel{chap:ketluan}{{4}{49}{Kết luận}{chapter.4}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {4.1}Kết quả đạt được}{49}{section.4.1}\protected@file@percent }
+\newlabel{chap:ketluan}{{4}{60}{Kết luận}{chapter.4}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {4.1}Kết quả đạt được}{60}{section.4.1}\protected@file@percent }
 \citation{fridrich2001}
+\citation{pevny2010spam,fridrich2012rich}
+\@writefile{toc}{\contentsline {section}{\numberline {4.2}Hạn chế}{61}{section.4.2}\protected@file@percent }
 \citation{sp80038d}
 \citation{rfc9106}
 \citation{alvarez2006}
-\citation{mielikainen2006}
 \citation{holub2014}
+\citation{holub2012wow}
+\citation{fridrich2001}
+\citation{pevny2010spam}
+\citation{fridrich2012rich}
 \bibstyle{unsrtnat}
 \bibdata{references}
-\@writefile{toc}{\contentsline {section}{\numberline {4.2}Hạn chế}{50}{section.4.2}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {4.3}Hướng phát triển}{50}{section.4.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {4.3}Hướng phát triển}{62}{section.4.3}\protected@file@percent }
 \bibcite{raut2026hybrid}{{1}{2026}{{Raut et~al.}}{{Raut, Ugale, and Chandwadkar}}}
 \bibcite{stallings2020}{{2}{2020}{{Stallings}}{{}}}
 \bibcite{menezes1996}{{3}{1996}{{Menezes et~al.}}{{Menezes, van Oorschot, and Vanstone}}}
@@ -4511,7 +6233,7 @@ UACI    & Unified Average Changing Intensity & Cường độ thay đổi trung 
 \bibcite{westfeld2000}{{11}{2000}{{Westfeld and Pfitzmann}}{{}}}
 \bibcite{fridrich2001}{{12}{2001}{{Fridrich et~al.}}{{Fridrich, Goljan, and Du}}}
 \bibcite{chaladze2017}{{13}{2017}{{Chaladze and Kalatozishvili}}{{}}}
-\@writefile{toc}{\contentsline {chapter}{TÀI LIỆU THAM KHẢO}{51}{chapter*.59}\protected@file@percent }
+\@writefile{toc}{\contentsline {chapter}{TÀI LIỆU THAM KHẢO}{63}{chapter*.71}\protected@file@percent }
 \bibcite{sp80067}{{14}{2017}{{Barker and Mouha}}{{}}}
 \bibcite{bhargavan2016}{{15}{2016}{{Bhargavan and Leurent}}{{}}}
 \bibcite{sp800131a}{{16}{2019}{{Barker and Roginsky}}{{}}}
@@ -4533,23 +6255,29 @@ UACI    & Unified Average Changing Intensity & Cường độ thay đổi trung 
 \bibcite{sp80038d}{{32}{2007}{{Dworkin}}{{}}}
 \bibcite{rfc9106}{{33}{2021}{{Biryukov et~al.}}{{Biryukov, Dinu, Khovratovich, and Josefsson}}}
 \bibcite{mielikainen2006}{{34}{2006}{{Mielikainen}}{{}}}
-\@writefile{toc}{\contentsline {chapter}{\texorpdfstring {\MakeUppercase {Phụ lục\ A:\ Hướng dẫn cài đặt và sử dụng chương trình}}{Phụ lục\ A: Hướng dẫn cài đặt và sử dụng chương trình}}{54}{appendix.A}\protected@file@percent }
+\bibcite{chan2004opap}{{35}{2004}{{Chan and Cheng}}{{}}}
+\bibcite{kelsey2002}{{36}{2002}{{Kelsey}}{{}}}
+\bibcite{ker2005}{{37}{2005}{{Ker}}{{}}}
+\bibcite{pevny2010spam}{{38}{2010}{{Pevn{\'y} et~al.}}{{Pevn{\'y}, Bas, and Fridrich}}}
+\bibcite{fridrich2012rich}{{39}{2012}{{Fridrich and Kodovsk{\'y}}}{{}}}
+\bibcite{holub2012wow}{{40}{2012}{{Holub and Fridrich}}{{}}}
+\@writefile{toc}{\contentsline {chapter}{\texorpdfstring {\MakeUppercase {Phụ lục\ A:\ Hướng dẫn cài đặt và sử dụng chương trình}}{Phụ lục\ A: Hướng dẫn cài đặt và sử dụng chương trình}}{66}{appendix.A}\protected@file@percent }
 \@writefile{lof}{\addvspace {10\p@ }}
 \@writefile{lot}{\addvspace {10\p@ }}
-\newlabel{app:huongdan}{{A}{54}{Hướng dẫn cài đặt và sử dụng chương trình}{appendix.A}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {A.1}Cài đặt môi trường}{54}{appendix.A.1}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {A.2}Chạy kiểm thử và các kịch bản thực nghiệm}{54}{appendix.A.2}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {A.3}Ứng dụng desktop}{54}{appendix.A.3}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {A.4}Tái tạo hình ảnh và số liệu trong báo cáo}{55}{appendix.A.4}\protected@file@percent }
-\gdef \@abspage@last{66}
+\newlabel{app:huongdan}{{A}{66}{Hướng dẫn cài đặt và sử dụng chương trình}{appendix.A}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {A.1}Cài đặt môi trường}{66}{appendix.A.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {A.2}Chạy kiểm thử và các kịch bản thực nghiệm}{66}{appendix.A.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {A.3}Ứng dụng desktop}{66}{appendix.A.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {A.4}Tái tạo hình ảnh và số liệu trong báo cáo}{67}{appendix.A.4}\protected@file@percent }
+\gdef \@abspage@last{80}
 ```
 
 ### Reports/My_reports/Latex/main.bbl
 
-- **Vị trí:** `Reports/My_reports/Latex/main.bbl`  |  **Ngôn ngữ:** unknown  |  **Dòng:** 211  |  **File 24/88**
+- **Vị trí:** `Reports/My_reports/Latex/main.bbl`  |  **Ngôn ngữ:** unknown  |  **Dòng:** 246  |  **File 32/128**
 
 ```
-\begin{thebibliography}{34}
+\begin{thebibliography}{40}
 \providecommand{\natexlab}[1]{#1}
 \providecommand{\url}[1]{\texttt{#1}}
 \expandafter\ifx\csname urlstyle\endcsname\relax
@@ -4759,12 +6487,47 @@ Jarno Mielikainen.
 \newblock \emph{IEEE Signal Processing Letters}, 13\penalty0 (5):\penalty0
   285--287, 2006.
 
+\bibitem[Chan and Cheng(2004)]{chan2004opap}
+Chi-Kwong Chan and L.~M. Cheng.
+\newblock Hiding data in images by simple {LSB} substitution.
+\newblock \emph{Pattern Recognition}, 37\penalty0 (3):\penalty0 469--474, 2004.
+
+\bibitem[Kelsey(2002)]{kelsey2002}
+John Kelsey.
+\newblock Compression and information leakage of plaintext.
+\newblock In \emph{Fast Software Encryption (FSE 2002)}, volume 2365 of
+  \emph{Lecture Notes in Computer Science}, pages 263--276. Springer, 2002.
+
+\bibitem[Ker(2005)]{ker2005}
+Andrew~D. Ker.
+\newblock Steganalysis of {LSB} matching in grayscale images.
+\newblock \emph{IEEE Signal Processing Letters}, 12\penalty0 (6):\penalty0
+  441--444, 2005.
+
+\bibitem[Pevn{\'y} et~al.(2010)Pevn{\'y}, Bas, and Fridrich]{pevny2010spam}
+Tom{\'a}{\v{s}} Pevn{\'y}, Patrick Bas, and Jessica Fridrich.
+\newblock Steganalysis by subtractive pixel adjacency matrix.
+\newblock \emph{IEEE Transactions on Information Forensics and Security},
+  5\penalty0 (2):\penalty0 215--224, 2010.
+
+\bibitem[Fridrich and Kodovsk{\'y}(2012)]{fridrich2012rich}
+Jessica Fridrich and Jan Kodovsk{\'y}.
+\newblock Rich models for steganalysis of digital images.
+\newblock \emph{IEEE Transactions on Information Forensics and Security},
+  7\penalty0 (3):\penalty0 868--882, 2012.
+
+\bibitem[Holub and Fridrich(2012)]{holub2012wow}
+Vojt{\v{e}}ch Holub and Jessica Fridrich.
+\newblock Designing steganographic distortion using directional filters.
+\newblock In \emph{IEEE International Workshop on Information Forensics and
+  Security (WIFS)}, pages 234--239, 2012.
+
 \end{thebibliography}
 ```
 
 ### Reports/My_reports/Latex/main.blg
 
-- **Vị trí:** `Reports/My_reports/Latex/main.blg`  |  **Ngôn ngữ:** unknown  |  **Dòng:** 46  |  **File 25/88**
+- **Vị trí:** `Reports/My_reports/Latex/main.blg`  |  **Ngôn ngữ:** unknown  |  **Dòng:** 46  |  **File 33/128**
 
 ```
 This is BibTeX, Version 0.99e (TeX Live 2026)
@@ -4772,52 +6535,52 @@ Capacity: max_strings=200000, hash_size=200000, hash_prime=170003
 The top-level auxiliary file: main.aux
 The style file: unsrtnat.bst
 Database file #1: references.bib
-You've used 34 entries,
+You've used 40 entries,
             2481 wiz_defined-function locations,
-            747 strings with 9419 characters,
-and the built_in function-call counts, 12292 in all, are:
-= -- 1101
-> -- 494
-< -- 37
-+ -- 208
-- -- 140
-* -- 825
-:= -- 1905
-add.period$ -- 106
-call.type$ -- 34
-change.case$ -- 66
-chr.to.int$ -- 34
-cite$ -- 34
-duplicate$ -- 674
-empty$ -- 1187
-format.name$ -- 192
-if$ -- 2671
+            782 strings with 10245 characters,
+and the built_in function-call counts, 14846 in all, are:
+= -- 1346
+> -- 574
+< -- 45
++ -- 242
+- -- 162
+* -- 1009
+:= -- 2269
+add.period$ -- 125
+call.type$ -- 40
+change.case$ -- 78
+chr.to.int$ -- 40
+cite$ -- 40
+duplicate$ -- 813
+empty$ -- 1442
+format.name$ -- 226
+if$ -- 3241
 int.to.chr$ -- 1
-int.to.str$ -- 35
-missing$ -- 29
-newline$ -- 179
-num.names$ -- 102
-pop$ -- 299
+int.to.str$ -- 41
+missing$ -- 35
+newline$ -- 209
+num.names$ -- 120
+pop$ -- 349
 preamble$ -- 1
-purify$ -- 34
+purify$ -- 40
 quote$ -- 0
-skip$ -- 430
+skip$ -- 523
 stack$ -- 0
-substring$ -- 544
-swap$ -- 128
-text.length$ -- 14
+substring$ -- 720
+swap$ -- 162
+text.length$ -- 17
 text.prefix$ -- 0
 top$ -- 0
-type$ -- 226
+type$ -- 268
 warning$ -- 0
-while$ -- 113
+while$ -- 139
 width$ -- 0
-write$ -- 449
+write$ -- 529
 ```
 
 ### Reports/My_reports/Latex/main.lof
 
-- **Vị trí:** `Reports/My_reports/Latex/main.lof`  |  **Ngôn ngữ:** unknown  |  **Dòng:** 34  |  **File 26/88**
+- **Vị trí:** `Reports/My_reports/Latex/main.lof`  |  **Ngôn ngữ:** unknown  |  **Dòng:** 40  |  **File 34/128**
 
 ```
 \addvspace {10\p@ }
@@ -4852,16 +6615,22 @@ write$ -- 449
 \contentsline {figure}{\numberline {Hình~3.20:}{\ignorespaces \xpg@aux {}{vietnamese}\ignorespaces Ảnh khôi phục dưới các kịch bản tấn công (cột cuối: bị chặn ngay ở bước kiểm tra header)}}{45}{figure.caption.55}%
 \contentsline {figure}{\numberline {Hình~3.21:}{\ignorespaces \xpg@aux {}{vietnamese}\ignorespaces Mặt phẳng bit thấp nhất (kênh R) của ảnh phủ và ảnh stego}}{46}{figure.caption.56}%
 \contentsline {figure}{\numberline {Hình~3.22:}{\ignorespaces \xpg@aux {}{vietnamese}\ignorespaces Phân bố giá trị $p$ của kiểm định $\mitchi ^2$ cặp giá trị trên 8000 ảnh phủ và 8000 ảnh stego (đường đứt: ngưỡng $p = 0.95$)}}{47}{figure.caption.57}%
+\contentsline {figure}{\numberline {Hình~3.23:}{\ignorespaces \xpg@aux {}{vietnamese}\ignorespaces PSNR của ảnh stego \texttt {\small \let \_\textunderscore \allowbreak coins} theo codec và kiểu nhúng (AES-128), kèm số bit nhúng $k$}}{52}{figure.caption.61}%
+\contentsline {figure}{\numberline {Hình~3.24:}{\ignorespaces \xpg@aux {}{vietnamese}\ignorespaces Tải nhúng, PSNR và tỷ lệ bị PoV $\mitchi ^2$ phát hiện theo codec (lượt A, AES-128, 1000 ảnh; đường đứt: tỷ lệ báo nhầm trên ảnh phủ sạch)}}{53}{figure.caption.63}%
+\contentsline {figure}{\numberline {Hình~3.25:}{\ignorespaces \xpg@aux {}{vietnamese}\ignorespaces Phân bố tỷ lệ nén \texttt {\small \let \_\textunderscore \allowbreak png} trên 1000 ảnh bí mật tự nhiên (trái; 9 ảnh có tỷ lệ $> 3$ không vẽ) và theo lớp của ảnh bí mật (phải; không vẽ điểm ngoại lai)}}{54}{figure.caption.64}%
+\contentsline {figure}{\numberline {Hình~3.26:}{\ignorespaces \xpg@aux {}{vietnamese}\ignorespaces Phân bố giá trị $p$ của PoV $\mitchi ^2$ cho bốn ô của bảng $2\times 2$, so với ảnh phủ sạch (thang log; đường đứt: ngưỡng $p = 0.95$)}}{55}{figure.caption.66}%
+\contentsline {figure}{\numberline {Hình~3.27:}{\ignorespaces \xpg@aux {}{vietnamese}\ignorespaces Đối đầu toàn phần trên 8000 ảnh: (a) phân bố SSIM của hai pipeline; (b) mức tăng PSNR theo từng cặp ảnh; (c) tỷ lệ bị PoV $\mitchi ^2$ gắn cờ}}{57}{figure.caption.68}%
+\contentsline {figure}{\numberline {Hình~3.28:}{\ignorespaces \xpg@aux {}{vietnamese}\ignorespaces Thời gian trung bình mỗi ảnh trên 8000 ảnh: EncTime của pipeline gốc so với EncTime cộng thời gian nén \texttt {\small \let \_\textunderscore \allowbreak png} của pipeline cải tiến}}{58}{figure.caption.69}%
 \addvspace {10\p@ }
 \addvspace {10\p@ }
 ```
 
 ### Reports/My_reports/Latex/main.log
 
-- **Vị trí:** `Reports/My_reports/Latex/main.log`  |  **Ngôn ngữ:** unknown  |  **Dòng:** 2152  |  **File 27/88**
+- **Vị trí:** `Reports/My_reports/Latex/main.log`  |  **Ngôn ngữ:** unknown  |  **Dòng:** 2178  |  **File 35/128**
 
 ```
-This is XeTeX, Version 3.141592653-2.6-0.999998 (TeX Live 2026) (preloaded format=xelatex 2026.11.27)  28 NOV 2026 13:54
+This is XeTeX, Version 3.141592653-2.6-0.999998 (TeX Live 2026) (preloaded format=xelatex 2026.11.27)  3 DEC 2026 05:40
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -6767,7 +8536,14 @@ File: figures/common/logo_ctu.png Graphic file (type bmp)
 
 
 
-] [2])
+] [2]
+LaTeX Font Info:    Font shape `TU/Consolas(0)/m/n' will be
+(Font)              scaled to size 11.44006pt on input line 94.
+Package microtype Info: Loading generic protrusion settings for font family
+(microtype)             `Consolas' (encoding: TU).
+(microtype)             For optimal results, create family-specific settings.
+(microtype)             See the microtype manual for details.
+)
 \tf@toc=\write4
 \openout4 = `main.toc'.
 
@@ -6778,43 +8554,37 @@ File: figures/common/logo_ctu.png Graphic file (type bmp)
 
 ]
 LaTeX Font Info:    Font shape `TU/Consolas(0)/m/n' will be
-(Font)              scaled to size 11.44006pt on input line 24.
-Package microtype Info: Loading generic protrusion settings for font family
-(microtype)             `Consolas' (encoding: TU).
-(microtype)             For optimal results, create family-specific settings.
-(microtype)             See the microtype manual for details.
-LaTeX Font Info:    Font shape `TU/Consolas(0)/m/n' will be
 (Font)              scaled to size 10.43912pt on input line 24.
 )
 \tf@lof=\write5
 \openout5 = `main.lof'.
 
- [5] (./main.lot)
+ [5] (./main.lot [6
+
+
+
+])
 \tf@lot=\write6
 \openout6 = `main.lot'.
 
- (./frontmatter/viettat.tex [6
-
-
-
-]
-LaTeX Font Info:    Calculating math sizes for size <11.86258> on input line 39
+ (./frontmatter/viettat.tex [7]
+LaTeX Font Info:    Calculating math sizes for size <11.86258> on input line 42
 .
 LaTeX Font Info:    Font shape `TU/TeXGyreTermesMath(2)/m/n' will be
-(Font)              scaled to size 11.86385pt on input line 39.
+(Font)              scaled to size 11.86385pt on input line 42.
 LaTeX Font Info:    Font shape `TU/TeXGyreTermesMath(2)/m/n' will be
-(Font)              scaled to size 8.30464pt on input line 39.
+(Font)              scaled to size 8.30464pt on input line 42.
 LaTeX Font Info:    Font shape `TU/TeXGyreTermesMath(2)/m/n' will be
-(Font)              scaled to size 5.93192pt on input line 39.
+(Font)              scaled to size 5.93192pt on input line 42.
 LaTeX Font Info:    Font shape `TU/TeXGyreTermesMath(3)/m/n' will be
-(Font)              scaled to size 11.8613pt on input line 39.
+(Font)              scaled to size 11.8613pt on input line 42.
 LaTeX Font Info:    Font shape `TU/TeXGyreTermesMath(3)/m/n' will be
-(Font)              scaled to size 8.30286pt on input line 39.
+(Font)              scaled to size 8.30286pt on input line 42.
 LaTeX Font Info:    Font shape `TU/TeXGyreTermesMath(3)/m/n' will be
-(Font)              scaled to size 5.93065pt on input line 39.
-) [7
+(Font)              scaled to size 5.93065pt on input line 42.
+ [8
 
-]
+]) [9]
 (./chapters/chuong1.tex
 Chương 1.
 [1
@@ -6961,18 +8731,43 @@ File: figures/generated/lsb_plane.png Graphic file (type bmp)
 <figures/generated/lsb_plane.png>
 File: figures/generated/chi2_steganalysis.png Graphic file (type bmp)
 <figures/generated/chi2_steganalysis.png>
- [46])) (./chapters/chuong4.tex [47]
-[48]
+ [46] [47])
+(./chapters/chuong3_caitien.tex [48] [49]
+LaTeX Font Info:    Font shape `TU/Consolas(0)/b/n' will be
+(Font)              scaled to size 11.44006pt on input line 85.
+LaTeX Font Info:    Font shape `TU/Consolas(0)/b/n' will be
+(Font)              scaled to size 10.43912pt on input line 85.
+ [50]
+LaTeX Font Info:    Font shape `TU/Consolas(0)/b/it' will be
+(Font)              scaled to size 11.44006pt on input line 128.
+File: figures/generated/imp_coins_psnr.png Graphic file (type bmp)
+<figures/generated/imp_coins_psnr.png>
+ [51]
+File: figures/generated/imp_screening_codecs.png Graphic file (type bmp)
+<figures/generated/imp_screening_codecs.png>
+ [52]
+File: figures/generated/imp_ratio_natural.png Graphic file (type bmp)
+<figures/generated/imp_ratio_natural.png>
+ [53]
+File: figures/generated/imp_chi2_2x2.png Graphic file (type bmp)
+<figures/generated/imp_chi2_2x2.png>
+ [54] [55]
+[56]
+File: figures/generated/imp_full8000.png Graphic file (type bmp)
+<figures/generated/imp_full8000.png>
+File: figures/generated/imp_time.png Graphic file (type bmp)
+<figures/generated/imp_time.png>
+ [57])) (./chapters/chuong4.tex [58] [59]
 Chương 4.
-[49
+[60
 
-]) (./main.bbl [50]
+] [61]) (./main.bbl [62]
 Underfull \hbox (badness 1609) in paragraph at lines 61--66
 \TU/TimesNewRoman(0)/m/n/13 function for steganography in an arbitrary domain. 
  \TU/TimesNewRoman(0)/m/it/13 EURASIP Journal on
  []
 
-[51
+[63
 
 ]
 Underfull \hbox (badness 1142) in paragraph at lines 99--102
@@ -6980,13 +8775,13 @@ Underfull \hbox (badness 1142) in paragraph at lines 99--102
 the use of cryptographic
  []
 
-[52]
+[64]
 Underfull \hbox (badness 2626) in paragraph at lines 193--197
 []\TU/TimesNewRoman(0)/m/n/13 Morris Dworkin.  Recommendation for block cipher 
 modes of operation:
  []
 
-) (./chapters/phuluc.tex [53]
+) (./chapters/phuluc.tex [65]
 Phụ lục A.
 
 Underfull \hbox (badness 1168) in paragraph at lines 53--56
@@ -6995,29 +8790,29 @@ s(0)/m/n/11.86258 CT204_CryptoStego \TU/TimesNewRoman(0)/m/n/13 và chạy \TU/C
 solas(0)/m/n/11.86258 CT204_
  []
 
-[54
+[66
 
-]) [55] (./main.aux)
+]) [67] (./main.aux)
  ***********
 LaTeX2e <2026-11-01>
 L3 programming layer <2026-11-16>
  ***********
  ) 
 Here is how much of TeX's memory you used:
- 43369 strings out of 468782
- 901958 string characters out of 5441038
- 1829897 words of memory out of 5000000
- 71882 multiletter control sequences out of 15000+600000
- 642461 words of font info for 210 fonts, out of 8000000 for 9000
+ 43562 strings out of 468782
+ 907498 string characters out of 5441038
+ 1829896 words of memory out of 5000000
+ 72063 multiletter control sequences out of 15000+600000
+ 642533 words of font info for 219 fonts, out of 8000000 for 9000
  430 hyphenation exceptions out of 8191
  113i,16n,120p,1001b,2638s stack positions out of 10000i,1000n,20000p,200000b,200000s
 
-Output written on main.pdf (66 pages).
+Output written on main.pdf (80 pages).
 ```
 
 ### Reports/My_reports/Latex/main.lot
 
-- **Vị trí:** `Reports/My_reports/Latex/main.lot`  |  **Ngôn ngữ:** unknown  |  **Dòng:** 24  |  **File 28/88**
+- **Vị trí:** `Reports/My_reports/Latex/main.lot`  |  **Ngôn ngữ:** unknown  |  **Dòng:** 30  |  **File 36/128**
 
 ```
 \addvspace {10\p@ }
@@ -7042,13 +8837,19 @@ Output written on main.pdf (66 pages).
 \contentsline {table}{\numberline {Bảng~3.13:}{\ignorespaces \xpg@aux {}{vietnamese}\ignorespaces Độ nhạy bản rõ: NPCR/UACI (\%) giữa hai bản mã khi ảnh bí mật đổi đúng một điểm ảnh}}{42}{table.caption.52}%
 \contentsline {table}{\numberline {Bảng~3.14:}{\ignorespaces \xpg@aux {}{vietnamese}\ignorespaces Phản ứng của hệ thống trước các kịch bản tấn công/chỉnh sửa ảnh stego}}{44}{table.caption.54}%
 \contentsline {table}{\numberline {Bảng~3.15:}{\ignorespaces \xpg@aux {}{vietnamese}\ignorespaces Các hạn chế đã kiểm chứng và đề xuất cải tiến}}{48}{table.caption.58}%
+\contentsline {table}{\numberline {Bảng~3.16:}{\ignorespaces \xpg@aux {}{vietnamese}\ignorespaces Các lượt chạy của khảo sát cải tiến (ảnh bí mật $156\times 156$ trừ lượt D; cùng commit \texttt {\small \let \_\textunderscore \allowbreak f2ab82e}, mã nguồn sạch)}}{50}{table.caption.59}%
+\contentsline {table}{\numberline {Bảng~3.17:}{\ignorespaces \xpg@aux {}{vietnamese}\ignorespaces Ảnh \texttt {\small \let \_\textunderscore \allowbreak coins} $246\times 300$, AES-128: ảnh hưởng của codec và kiểu nhúng (lượt D)}}{51}{table.caption.60}%
+\contentsline {table}{\numberline {Bảng~3.18:}{\ignorespaces \xpg@aux {}{vietnamese}\ignorespaces Sàng lọc bốn codec trên 1000 ảnh phân tầng, AES-128, nhúng thay thế (lượt A và đối chứng)}}{52}{table.caption.62}%
+\contentsline {table}{\numberline {Bảng~3.19:}{\ignorespaces \xpg@aux {}{vietnamese}\ignorespaces Bảng tách thành phần $2\times 2$ trên 1000 ảnh phân tầng, AES-128 (lượt B; ảnh phủ sạch bị gắn cờ $5.2\%$, trung vị $p = 3.8\times 10^{-24}$)}}{54}{table.caption.65}%
+\contentsline {table}{\numberline {Bảng~3.20:}{\ignorespaces \xpg@aux {}{vietnamese}\ignorespaces Đối đầu toàn phần trên 8000 ảnh: pipeline gốc (none + replacement) và pipeline cải tiến (png + matching)}}{56}{table.caption.67}%
+\contentsline {table}{\numberline {Bảng~3.21:}{\ignorespaces \xpg@aux {}{vietnamese}\ignorespaces Đánh đổi của hai cải tiến}}{58}{table.caption.70}%
 \addvspace {10\p@ }
 \addvspace {10\p@ }
 ```
 
 ### Reports/My_reports/Latex/main.tex
 
-- **Vị trí:** `Reports/My_reports/Latex/main.tex`  |  **Ngôn ngữ:** unknown  |  **Dòng:** 64  |  **File 29/88**
+- **Vị trí:** `Reports/My_reports/Latex/main.tex`  |  **Ngôn ngữ:** unknown  |  **Dòng:** 64  |  **File 37/128**
 
 ```
 % !TeX program = xelatex
@@ -7119,13 +8920,13 @@ Output written on main.pdf (66 pages).
 
 ### Reports/My_reports/Latex/main.toc
 
-- **Vị trí:** `Reports/My_reports/Latex/main.toc`  |  **Ngôn ngữ:** unknown  |  **Dòng:** 98  |  **File 30/88**
+- **Vị trí:** `Reports/My_reports/Latex/main.toc`  |  **Ngôn ngữ:** unknown  |  **Dòng:** 110  |  **File 38/128**
 
 ```
 \xpg@aux {}{vietnamese}
 \contentsline {chapter}{DANH MỤC HÌNH}{iv}{section*.4}%
 \contentsline {chapter}{DANH MỤC BẢNG}{vi}{section*.6}%
-\contentsline {chapter}{DANH MỤC TỪ VIẾT TẮT}{vii}{chapter*.8}%
+\contentsline {chapter}{DANH MỤC TỪ VIẾT TẮT}{viii}{chapter*.8}%
 \contentsline {chapter}{\texorpdfstring {\MakeUppercase {Chương\ 1:\ Tổng quan về an toàn và bảo mật thông tin}}{Chương\ 1: Tổng quan về an toàn và bảo mật thông tin}}{1}{chapter.1}%
 \contentsline {section}{\numberline {1.1}Các khái niệm cơ bản}{1}{section.1.1}%
 \contentsline {subsection}{\numberline {1.1.1}Mã hóa và giải mã}{1}{subsection.1.1.1}%
@@ -7210,21 +9011,33 @@ Output written on main.pdf (66 pages).
 \contentsline {subsection}{\numberline {3.8.4}Khả năng chống chỉnh sửa}{44}{subsection.3.8.4}%
 \contentsline {subsection}{\numberline {3.8.5}Khả năng bị phát hiện bởi phân tích giấu tin}{46}{subsection.3.8.5}%
 \contentsline {subsection}{\numberline {3.8.6}Tổng hợp đánh giá và đề xuất cải tiến}{47}{subsection.3.8.6}%
-\contentsline {chapter}{\texorpdfstring {\MakeUppercase {Chương\ 4:\ Kết luận}}{Chương\ 4: Kết luận}}{49}{chapter.4}%
-\contentsline {section}{\numberline {4.1}Kết quả đạt được}{49}{section.4.1}%
-\contentsline {section}{\numberline {4.2}Hạn chế}{50}{section.4.2}%
-\contentsline {section}{\numberline {4.3}Hướng phát triển}{50}{section.4.3}%
-\contentsline {chapter}{TÀI LIỆU THAM KHẢO}{51}{chapter*.59}%
-\contentsline {chapter}{\texorpdfstring {\MakeUppercase {Phụ lục\ A:\ Hướng dẫn cài đặt và sử dụng chương trình}}{Phụ lục\ A: Hướng dẫn cài đặt và sử dụng chương trình}}{54}{appendix.A}%
-\contentsline {section}{\numberline {A.1}Cài đặt môi trường}{54}{appendix.A.1}%
-\contentsline {section}{\numberline {A.2}Chạy kiểm thử và các kịch bản thực nghiệm}{54}{appendix.A.2}%
-\contentsline {section}{\numberline {A.3}Ứng dụng desktop}{54}{appendix.A.3}%
-\contentsline {section}{\numberline {A.4}Tái tạo hình ảnh và số liệu trong báo cáo}{55}{appendix.A.4}%
+\contentsline {section}{\numberline {3.9}Cải tiến đề xuất và đánh giá thực nghiệm}{48}{section.3.9}%
+\contentsline {subsection}{\numberline {3.9.1}Động cơ: hai hạn chế đo được của pipeline gốc}{48}{subsection.3.9.1}%
+\contentsline {subsection}{\numberline {3.9.2}C1 -- Nén không mất dữ liệu, tự nhận biết, không đổi header}{49}{subsection.3.9.2}%
+\contentsline {subsection}{\numberline {3.9.3}C2 -- LSB matching $\pm 1$ và OPAP}{49}{subsection.3.9.3}%
+\contentsline {subsection}{\numberline {3.9.4}Thiết kế thực nghiệm hai giai đoạn}{50}{subsection.3.9.4}%
+\contentsline {subsection}{\numberline {3.9.5}Giai đoạn 0: minh họa trên ảnh \texttt {coins}}{51}{subsection.3.9.5}%
+\contentsline {subsection}{\numberline {3.9.6}Giai đoạn 1: sàng lọc trên 1000 ảnh phân tầng}{52}{subsection.3.9.6}%
+\contentsline {subsubsection}{\numberline {a.}So sánh bốn codec (lượt A)}{52}{subsubsection.3.9.6.1}%
+\contentsline {subsubsection}{\numberline {b.}Tỷ lệ nén trên ảnh bí mật tự nhiên (lượt C)}{53}{subsubsection.3.9.6.2}%
+\contentsline {subsubsection}{\numberline {c.}Tách thành phần C1 $\times $ C2 (lượt B)}{54}{subsubsection.3.9.6.3}%
+\contentsline {subsection}{\numberline {3.9.7}Giai đoạn 2: đối đầu toàn phần trên 8000 ảnh}{55}{subsection.3.9.7}%
+\contentsline {subsection}{\numberline {3.9.8}Đánh đổi và giới hạn}{58}{subsection.3.9.8}%
+\contentsline {chapter}{\texorpdfstring {\MakeUppercase {Chương\ 4:\ Kết luận}}{Chương\ 4: Kết luận}}{60}{chapter.4}%
+\contentsline {section}{\numberline {4.1}Kết quả đạt được}{60}{section.4.1}%
+\contentsline {section}{\numberline {4.2}Hạn chế}{61}{section.4.2}%
+\contentsline {section}{\numberline {4.3}Hướng phát triển}{62}{section.4.3}%
+\contentsline {chapter}{TÀI LIỆU THAM KHẢO}{63}{chapter*.71}%
+\contentsline {chapter}{\texorpdfstring {\MakeUppercase {Phụ lục\ A:\ Hướng dẫn cài đặt và sử dụng chương trình}}{Phụ lục\ A: Hướng dẫn cài đặt và sử dụng chương trình}}{66}{appendix.A}%
+\contentsline {section}{\numberline {A.1}Cài đặt môi trường}{66}{appendix.A.1}%
+\contentsline {section}{\numberline {A.2}Chạy kiểm thử và các kịch bản thực nghiệm}{66}{appendix.A.2}%
+\contentsline {section}{\numberline {A.3}Ứng dụng desktop}{66}{appendix.A.3}%
+\contentsline {section}{\numberline {A.4}Tái tạo hình ảnh và số liệu trong báo cáo}{67}{appendix.A.4}%
 ```
 
 ### Reports/My_reports/Latex/preamble.tex
 
-- **Vị trí:** `Reports/My_reports/Latex/preamble.tex`  |  **Ngôn ngữ:** unknown  |  **Dòng:** 229  |  **File 31/88**
+- **Vị trí:** `Reports/My_reports/Latex/preamble.tex`  |  **Ngôn ngữ:** unknown  |  **Dòng:** 229  |  **File 39/128**
 
 ```
 % =====================================================================
@@ -7460,7 +9273,7 @@ Output written on main.pdf (66 pages).
 
 ### Reports/My_reports/Latex/README.md
 
-- **Vị trí:** `Reports/My_reports/Latex/README.md`  |  **Ngôn ngữ:** markdown  |  **Dòng:** 49  |  **File 32/88**
+- **Vị trí:** `Reports/My_reports/Latex/README.md`  |  **Ngôn ngữ:** markdown  |  **Dòng:** 53  |  **File 40/128**
 
 ````markdown
 # Báo cáo CT204 — LaTeX
@@ -7508,7 +9321,11 @@ Chạy từ thư mục `SOURCES` (không sửa mã nguồn lõi):
 .\.venv\Scripts\python.exe ..\Reports\My_reports\Latex\tools\make_figures.py
 .\.venv\Scripts\python.exe ..\Reports\My_reports\Latex\tools\make_theory_figures.py
 .\.venv\Scripts\python.exe ..\Reports\My_reports\Latex\tools\run_experiments.py
+.\.venv\Scripts\python.exe ..\Reports\My_reports\Latex\tools\make_improvement_figures.py
 ```
+`make_improvement_figures.py` (Phase 7) đọc `SOURCES/results/{benchmark_*, baseline_rerun/, improvements/}`
+và `tools/out/experiments.json`, rồi sinh `figures/generated/imp_*.png` cùng `tools/out/improvements.json`
+cho mục "Cải tiến đề xuất và đánh giá thực nghiệm" (`chapters/chuong3_caitien.tex`).
 `run_experiments.py` ghi toàn bộ số liệu bổ sung (độ nhạy khóa, phân tích vi sai, tấn công biết bản rõ,
 tamper lab, kiểm định χ²) vào `tools/out/experiments.json`; các bảng ở mục 3.7–3.8 lấy số từ đây.
 Ảnh giao diện được chụp bằng `tools/shoot_ui.py`.
@@ -7516,7 +9333,7 @@ tamper lab, kiểm định χ²) vào `tools/out/experiments.json`; các bảng 
 
 ### Reports/My_reports/Latex/references.bib
 
-- **Vị trí:** `Reports/My_reports/Latex/references.bib`  |  **Ngôn ngữ:** unknown  |  **Dòng:** 301  |  **File 33/88**
+- **Vị trí:** `Reports/My_reports/Latex/references.bib`  |  **Ngôn ngữ:** unknown  |  **Dòng:** 360  |  **File 41/128**
 
 ```
 % =====================================================================
@@ -7820,11 +9637,70 @@ tamper lab, kiểm định χ²) vào `tools/out/experiments.json`; các bảng 
   howpublished = {\url{https://www.pycryptodome.org}},
   year         = {2024}
 }
+
+@article{chan2004opap,
+  author  = {Chan, Chi-Kwong and Cheng, L. M.},
+  title   = {Hiding Data in Images by Simple {LSB} Substitution},
+  journal = {Pattern Recognition},
+  volume  = {37},
+  number  = {3},
+  pages   = {469--474},
+  year    = {2004}
+}
+
+@article{ker2005,
+  author  = {Ker, Andrew D.},
+  title   = {Steganalysis of {LSB} Matching in Grayscale Images},
+  journal = {IEEE Signal Processing Letters},
+  volume  = {12},
+  number  = {6},
+  pages   = {441--444},
+  year    = {2005}
+}
+
+@article{pevny2010spam,
+  author  = {Pevn{\'y}, Tom{\'a}{\v{s}} and Bas, Patrick and Fridrich, Jessica},
+  title   = {Steganalysis by Subtractive Pixel Adjacency Matrix},
+  journal = {IEEE Transactions on Information Forensics and Security},
+  volume  = {5},
+  number  = {2},
+  pages   = {215--224},
+  year    = {2010}
+}
+
+@article{fridrich2012rich,
+  author  = {Fridrich, Jessica and Kodovsk{\'y}, Jan},
+  title   = {Rich Models for Steganalysis of Digital Images},
+  journal = {IEEE Transactions on Information Forensics and Security},
+  volume  = {7},
+  number  = {3},
+  pages   = {868--882},
+  year    = {2012}
+}
+
+@inproceedings{holub2012wow,
+  author    = {Holub, Vojt{\v{e}}ch and Fridrich, Jessica},
+  title     = {Designing Steganographic Distortion Using Directional Filters},
+  booktitle = {IEEE International Workshop on Information Forensics and Security (WIFS)},
+  pages     = {234--239},
+  year      = {2012}
+}
+
+@inproceedings{kelsey2002,
+  author    = {Kelsey, John},
+  title     = {Compression and Information Leakage of Plaintext},
+  booktitle = {Fast Software Encryption (FSE 2002)},
+  series    = {Lecture Notes in Computer Science},
+  volume    = {2365},
+  pages     = {263--276},
+  publisher = {Springer},
+  year      = {2002}
+}
 ```
 
 ### Reports/My_reports/Latex/thongtin.tex
 
-- **Vị trí:** `Reports/My_reports/Latex/thongtin.tex`  |  **Ngôn ngữ:** unknown  |  **Dòng:** 25  |  **File 34/88**
+- **Vị trí:** `Reports/My_reports/Latex/thongtin.tex`  |  **Ngôn ngữ:** unknown  |  **Dòng:** 25  |  **File 42/128**
 
 ```
 % =====================================================================
@@ -7856,7 +9732,7 @@ tamper lab, kiểm định χ²) vào `tools/out/experiments.json`; các bảng 
 
 ### Reports/My_reports/Latex/tools/make_figures.py
 
-- **Vị trí:** `Reports/My_reports/Latex/tools/make_figures.py`  |  **Ngôn ngữ:** python  |  **Dòng:** 245  |  **File 35/88**
+- **Vị trí:** `Reports/My_reports/Latex/tools/make_figures.py`  |  **Ngôn ngữ:** python  |  **Dòng:** 245  |  **File 43/128**
 
 ```python
 r"""Sinh biểu đồ cho báo cáo từ các file CSV benchmark và sao chép ảnh kết quả của dự án.
@@ -8106,9 +9982,295 @@ if __name__ == "__main__":
     main()
 ```
 
+### Reports/My_reports/Latex/tools/make_improvement_figures.py
+
+- **Vị trí:** `Reports/My_reports/Latex/tools/make_improvement_figures.py`  |  **Ngôn ngữ:** python  |  **Dòng:** 279  |  **File 44/128**
+
+```python
+r"""Sinh biểu đồ và số liệu cho mục "Cải tiến C1 + C2" của báo cáo (Phase 7 – I5).
+
+Chạy từ thư mục SOURCES:
+
+    .\.venv\Scripts\python.exe ..\Reports\My_reports\Latex\tools\make_improvement_figures.py
+
+Đầu vào : SOURCES/results/benchmark_{results,summary_table2}.csv (8.000 ảnh, pipeline gốc),
+          SOURCES/results/baseline_rerun/*, SOURCES/results/improvements/* (lượt A–D + toàn phần),
+          tools/out/experiments.json (tỷ lệ PoV χ² của pipeline gốc trên 8.000 ảnh)
+Đầu ra  : figures/generated/imp_*.png, tools/out/improvements.json
+
+Script chỉ đọc CSV/manifest, không ghi vào SOURCES/results.
+"""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+import matplotlib
+
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt  # noqa: E402
+import numpy as np  # noqa: E402
+import pandas as pd  # noqa: E402
+
+LATEX_DIR = Path(__file__).resolve().parents[1]
+SOURCES = LATEX_DIR.parents[2] / "SOURCES"
+RES = SOURCES / "results"
+IMP = RES / "improvements"
+OUT_GEN = LATEX_DIR / "figures" / "generated"
+OUT_JSON = LATEX_DIR / "tools" / "out"
+OUT_GEN.mkdir(parents=True, exist_ok=True)
+OUT_JSON.mkdir(parents=True, exist_ok=True)
+
+CIPHERS = ["3des", "aes", "chaotic"]
+LABELS = {"3des": "3DES", "aes": "AES-128", "chaotic": "Chaotic"}
+CODECS = ["none", "zlib", "lzma", "png"]
+# Màu cố định theo thực thể (bảng màu đã kiểm tra CVD); giá trị luôn có nhãn số đi kèm.
+C_BASE, C_IMP, C_COVER, C_CMP = "#9ca3af", "#257de0", "#666666", "#f47230"
+COL_CODEC = {"none": C_BASE, "zlib": "#257de0", "lzma": "#f47230", "png": "#00b894"}
+COL_MODE = {"replacement": "#f47230", "matching": "#257de0"}
+COL_CIPHER = {"3des": "#257de0", "aes": "#f47230", "chaotic": "#00b894"}
+
+plt.rcParams.update({
+    "font.family": "Times New Roman",
+    "mathtext.fontset": "stix",
+    "font.size": 10,
+    "axes.titlesize": 10.5,
+    "axes.spines.top": False,
+    "axes.spines.right": False,
+    "axes.grid": True,
+    "grid.color": "#e5e5e5",
+    "grid.linewidth": 0.6,
+    "axes.axisbelow": True,
+    "savefig.dpi": 220,
+    "savefig.bbox": "tight",
+})
+
+
+def bar_labels(ax, bars, values, fmt, size=8.0):
+    for b, v in zip(bars, values):
+        ax.annotate(fmt(v), (b.get_x() + b.get_width() / 2, b.get_height()), xytext=(0, 2),
+                    textcoords="offset points", ha="center", va="bottom", fontsize=size)
+
+
+def load():
+    d = {
+        "official": pd.read_csv(RES / "benchmark_results.csv"),
+        "official_sum": pd.read_csv(RES / "benchmark_summary_table2.csv").set_index("cipher"),
+        "base_sum": pd.read_csv(RES / "baseline_rerun" / "benchmark_summary_table2.csv").set_index("cipher"),
+        "A": pd.read_csv(IMP / "improvements_results.csv"),
+        "A_sum": pd.read_csv(IMP / "improvements_summary_table2.csv"),
+        "B": pd.read_csv(IMP / "runB_matching_2x2_results.csv"),
+        "C": pd.read_csv(IMP / "runC_dataset_secret_results.csv"),
+        "D": pd.read_csv(IMP / "single" / "improvements_single.csv"),
+        "F": pd.read_csv(IMP / "full8000_png_matching_results.csv"),
+        "F_sum": pd.read_csv(IMP / "full8000_png_matching_summary_table2.csv").set_index("cipher"),
+    }
+    exp = LATEX_DIR / "tools" / "out" / "experiments.json"
+    d["steg"] = json.loads(exp.read_text(encoding="utf-8"))["steganalysis"]
+    return d
+
+
+def fig_coins(D):
+    sub = D[D.cipher == "aes"].set_index(["codec", "stego_mode"])
+    fig, ax = plt.subplots(figsize=(6.4, 2.6))
+    x = np.arange(len(CODECS))
+    w = 0.38
+    for j, mode in enumerate(["replacement", "matching"]):
+        vals = [sub.loc[(c, mode), "psnr"] for c in CODECS]
+        ks = [int(sub.loc[(c, mode), "num_lsb"]) for c in CODECS]
+        bars = ax.bar(x + (j - 0.5) * w, vals, w - 0.03, color=COL_MODE[mode], label=mode)
+        for b, v, k in zip(bars, vals, ks):
+            ax.annotate(f"{v:.2f}\n$k={k}$", (b.get_x() + b.get_width() / 2, v), xytext=(0, 2),
+                        textcoords="offset points", ha="center", va="bottom", fontsize=7.5)
+    ax.set_xticks(x, CODECS)
+    ax.set_ylim(30, 51)
+    ax.set_ylabel("PSNR (dB)")
+    ax.legend(frameon=False, ncol=2, loc="upper left")
+    fig.savefig(OUT_GEN / "imp_coins_psnr.png")
+    plt.close(fig)
+
+
+def fig_screening(A_sum):
+    sa = A_sum[A_sum.cipher == "aes"].set_index("codec").loc[CODECS]
+    fig, axes = plt.subplots(1, 3, figsize=(7.6, 2.5))
+    panels = [("avg_bpp", "Tải nhúng (bpp)", "{:.3f}", None),
+              ("avg_psnr", "PSNR (dB)", "{:.2f}", (50, 53.6)),
+              ("chi2_flagged_rate", "Bị PoV $\\chi^2$ phát hiện (%)", "{:.1f}", (0, 110))]
+    for ax, (col, title, fmt, ylim) in zip(axes, panels):
+        vals = sa[col] * (100 if col == "chi2_flagged_rate" else 1)
+        bars = ax.bar(CODECS, vals, color=[COL_CODEC[c] for c in CODECS], width=0.62)
+        bar_labels(ax, bars, vals, fmt.format, size=7.5)
+        ax.set_title(title)
+        if ylim:
+            ax.set_ylim(*ylim)
+        if col == "chi2_flagged_rate":
+            cov = 100 * sa.chi2_flagged_rate_cover.iloc[0]
+            ax.axhline(cov, color=C_COVER, ls="--", lw=0.9, label=f"ảnh phủ sạch ({cov:.1f}%)")
+            ax.legend(frameon=False, fontsize=7.5, loc="upper right")
+        ax.tick_params(axis="x", labelsize=8.5)
+    fig.tight_layout()
+    fig.savefig(OUT_GEN / "imp_screening_codecs.png")
+    plt.close(fig)
+
+
+def fig_ratio_natural(C):
+    cp = C[C.codec == "png"]
+    fig, axes = plt.subplots(1, 2, figsize=(7.6, 2.6), gridspec_kw={"width_ratios": [1.15, 1]})
+    ax = axes[0]
+    ax.hist(cp.compress_ratio, bins=np.arange(1.0, 3.01, 0.05), color=COL_CODEC["png"], edgecolor="white",
+            linewidth=0.5)
+    med = cp.compress_ratio.median()
+    ax.axvline(med, color="#191919", lw=0.9, ls="--")
+    ax.annotate(f"trung vị {med:.2f}", (med, ax.get_ylim()[1] * 0.9), xytext=(4, 0), textcoords="offset points",
+                fontsize=8)
+    ax.set_xlabel("compress_ratio $= HW/\\mathrm{len(blob)}$")
+    ax.set_ylabel("Số ảnh")
+    ax = axes[1]
+    classes = sorted(cp.class_name.unique())
+    ax.boxplot([cp[cp.class_name == k].compress_ratio for k in classes], tick_labels=classes, showfliers=False,
+               patch_artist=True, medianprops={"color": "#191919"},
+               boxprops={"facecolor": "#d1f2ea", "edgecolor": "#5b6b7b"})
+    ax.set_ylabel("compress_ratio")
+    ax.tick_params(axis="x", labelsize=8.5)
+    fig.tight_layout()
+    fig.savefig(OUT_GEN / "imp_ratio_natural.png")
+    plt.close(fig)
+
+
+def fig_chi2_2x2(B):
+    bins = np.linspace(0, 1, 41)
+    cover_p = B.drop_duplicates("image_index").chi2_p_cover
+    fig, axes = plt.subplots(1, 4, figsize=(8.6, 2.4), sharey=True)
+    for ax, (codec, mode) in zip(axes, [("none", "replacement"), ("none", "matching"),
+                                        ("png", "replacement"), ("png", "matching")]):
+        p = B[(B.codec == codec) & (B.stego_mode == mode)].chi2_p
+        ax.hist(cover_p, bins=bins, color=C_BASE, alpha=0.9, label="ảnh phủ sạch")
+        ax.hist(p, bins=bins, color=COL_MODE[mode], alpha=0.75, label="ảnh stego")
+        ax.axvline(0.95, color="#191919", ls="--", lw=0.8)
+        ax.set_yscale("log")
+        ax.set_title(f"{codec} + {mode}\nphát hiện {100 * (p > 0.95).mean():.1f}%", fontsize=9.5)
+        ax.set_xlabel("$p$ của PoV $\\chi^2$", fontsize=9)
+    axes[0].set_ylabel("Số ảnh (thang log)")
+    axes[0].legend(frameon=False, fontsize=7.5, loc="upper center")
+    fig.tight_layout()
+    fig.savefig(OUT_GEN / "imp_chi2_2x2.png")
+    plt.close(fig)
+
+
+def fig_full8000(official, F, F_sum, steg):
+    pm = F.merge(official, on=["image_index", "cipher"], suffixes=("_imp", "_base"), validate="one_to_one")
+    fig, axes = plt.subplots(1, 3, figsize=(8.8, 2.6), gridspec_kw={"width_ratios": [1.15, 1.15, 1]})
+    ax = axes[0]
+    bins = np.linspace(0.975, 1.0, 51)
+    ax.hist(official.ssim, bins=bins, color=C_BASE, alpha=0.9, label="gốc")
+    ax.hist(F.ssim, bins=bins, color=C_IMP, alpha=0.7, label="png + matching")
+    ax.set_xlabel("SSIM")
+    ax.set_ylabel("Số lượt")
+    ax.legend(frameon=False, fontsize=8, loc="upper left")
+    ax.set_title("(a) Phân bố SSIM", fontsize=9.5)
+    ax = axes[1]
+    dp = pm.psnr_imp - pm.psnr_base
+    ax.hist(dp, bins=40, color=C_IMP, edgecolor="white", linewidth=0.4)
+    ax.set_xlabel("$\\Delta$PSNR theo cặp ảnh (dB)")
+    ax.set_title(f"(b) $\\Delta$PSNR: trung bình +{dp.mean():.2f} dB", fontsize=9.5)
+    ax = axes[2]
+    labels = ["phủ\nsạch", "gốc\nAES"] + [f"cải tiến\n{LABELS[c]}" for c in CIPHERS]
+    vals = [100 * F_sum.chi2_flagged_rate_cover.iloc[0], 100 * steg["stego_flagged_rate"]] + \
+           [100 * F_sum.loc[c, "chi2_flagged_rate"] for c in CIPHERS]
+    bars = ax.bar(labels, vals, color=[C_COVER, C_BASE] + [COL_CIPHER[c] for c in CIPHERS], width=0.62)
+    bar_labels(ax, bars, vals, "{:.1f}".format, size=7.5)
+    ax.set_ylim(0, 112)
+    ax.set_ylabel("% ảnh bị gắn cờ")
+    ax.set_title("(c) PoV $\\chi^2$", fontsize=9.5)
+    ax.tick_params(axis="x", labelsize=7.2)
+    fig.tight_layout()
+    fig.savefig(OUT_GEN / "imp_full8000.png")
+    plt.close(fig)
+    return pm
+
+
+def fig_time(official_sum, F_sum):
+    fig, ax = plt.subplots(figsize=(6.8, 2.3))
+    y = np.arange(len(CIPHERS))
+    h = 0.36
+    base_enc = [1e6 * official_sum.loc[c, "avg_enc_time_s"] for c in CIPHERS]
+    imp_enc = [1e6 * F_sum.loc[c, "avg_enc_time_s"] for c in CIPHERS]
+    imp_cmp = [1e6 * F_sum.loc[c, "avg_compress_time_s"] for c in CIPHERS]
+    ax.barh(y - h / 2, base_enc, h - 0.04, color=C_BASE, label="gốc: EncTime")
+    ax.barh(y + h / 2, imp_enc, h - 0.04, color=C_IMP, label="cải tiến: EncTime")
+    ax.barh(y + h / 2, imp_cmp, h - 0.04, left=imp_enc, color=C_CMP, label="cải tiến: thời gian nén png")
+    for i in range(len(CIPHERS)):
+        ax.annotate(f"{base_enc[i]:.0f} µs", (base_enc[i], y[i] - h / 2), xytext=(3, 0),
+                    textcoords="offset points", va="center", fontsize=8)
+        ax.annotate(f"{imp_enc[i] + imp_cmp[i]:.0f} µs", (imp_enc[i] + imp_cmp[i], y[i] + h / 2), xytext=(3, 0),
+                    textcoords="offset points", va="center", fontsize=8)
+    ax.set_yticks(y, [LABELS[c] for c in CIPHERS])
+    ax.invert_yaxis()
+    ax.set_xlim(0, 4400)
+    ax.set_xlabel("Thời gian trung bình mỗi ảnh (µs), 8000 ảnh")
+    ax.legend(frameon=False, fontsize=8, loc="lower right")
+    fig.savefig(OUT_GEN / "imp_time.png")
+    plt.close(fig)
+
+
+def summary_json(d, pm):
+    A_sum, F_sum, osum, B, C, D = d["A_sum"], d["F_sum"], d["official_sum"], d["B"], d["C"], d["D"]
+    cp = C[C.codec == "png"]
+    out = {
+        "source_commit": "f2ab82e",
+        "coins_runD": D[["cipher", "codec", "stego_mode", "num_lsb", "cover_used_h", "cover_used_w", "ct_len",
+                         "compress_ratio", "bpp", "mse", "psnr", "ssim", "chi2_p"]].to_dict(orient="records"),
+        "screening_runA": A_sum[["cipher", "codec", "avg_ct_len", "avg_compress_ratio", "avg_bpp", "avg_mse",
+                                 "avg_psnr", "avg_ssim", "chi2_flagged_rate", "chi2_flagged_rate_cover",
+                                 "avg_enc_time_s", "avg_compress_time_s"]].to_dict(orient="records"),
+        "baseline_rerun": d["base_sum"][["avg_mse", "avg_psnr", "avg_ssim", "avg_enc_time_s"]].to_dict(orient="index"),
+        "runB_2x2": B.groupby(["codec", "stego_mode"]).agg(
+            flagged=("chi2_flagged", "mean"), p_median=("chi2_p", "median"), psnr=("psnr", "mean"),
+            ssim=("ssim", "mean")).reset_index().to_dict(orient="records"),
+        "runB_cover_flagged": float((B.drop_duplicates("image_index").chi2_p_cover > 0.95).mean()),
+        "runC_png_ratio": cp.compress_ratio.describe(percentiles=[0.25, 0.5, 0.75]).to_dict(),
+        "runC_png_by_class_median": cp.groupby("class_name").compress_ratio.median().to_dict(),
+        "full8000": {
+            c: {
+                "official": osum.loc[c, ["avg_mse", "avg_psnr", "avg_ssim", "avg_enc_time_s", "avg_npcr_enc",
+                                         "avg_uaci_enc", "avg_entropy_enc", "avg_entropy_stego"]].to_dict(),
+                "baseline_from_runA_none": A_sum[(A_sum.cipher == c) & (A_sum.codec == "none")][
+                    ["avg_ct_len", "avg_bpp", "avg_npcr_ps", "avg_uaci_ps", "chi2_flagged_rate"]].iloc[0].to_dict(),
+                "png_matching": F_sum.loc[c].drop(["codec", "stego_mode"]).to_dict(),
+            } for c in CIPHERS
+        },
+        "full8000_paired": {
+            k: {"mean": float((pm[k + "_imp"] - pm[k + "_base"]).mean()),
+                "min": float((pm[k + "_imp"] - pm[k + "_base"]).min()),
+                "max": float((pm[k + "_imp"] - pm[k + "_base"]).max())} for k in ["mse", "psnr", "ssim"]
+        },
+        "full8000_ssim_improved_rate": float((pm.ssim_imp > pm.ssim_base).mean()),
+        "steganalysis_official_aes": d["steg"],
+    }
+    (OUT_JSON / "improvements.json").write_text(json.dumps(out, ensure_ascii=False, indent=2, default=float),
+                                                encoding="utf-8")
+
+
+def main() -> None:
+    d = load()
+    fig_coins(d["D"])
+    fig_screening(d["A_sum"])
+    fig_ratio_natural(d["C"])
+    fig_chi2_2x2(d["B"])
+    pm = fig_full8000(d["official"], d["F"], d["F_sum"], d["steg"])
+    fig_time(d["official_sum"], d["F_sum"])
+    summary_json(d, pm)
+    print("Đã ghi:", sorted(p.name for p in OUT_GEN.glob("imp_*.png")), "và tools/out/improvements.json")
+
+
+if __name__ == "__main__":
+    main()
+```
+
 ### Reports/My_reports/Latex/tools/make_theory_figures.py
 
-- **Vị trí:** `Reports/My_reports/Latex/tools/make_theory_figures.py`  |  **Ngôn ngữ:** python  |  **Dòng:** 52  |  **File 36/88**
+- **Vị trí:** `Reports/My_reports/Latex/tools/make_theory_figures.py`  |  **Ngôn ngữ:** python  |  **Dòng:** 52  |  **File 45/128**
 
 ```python
 r"""Hình minh họa lý thuyết: giản đồ rẽ nhánh của ánh xạ Logistic và độ nhạy điều kiện đầu.
@@ -8167,7 +10329,7 @@ print("diverge (>0.1) at n =", first)
 
 ### Reports/My_reports/Latex/tools/run_experiments.py
 
-- **Vị trí:** `Reports/My_reports/Latex/tools/run_experiments.py`  |  **Ngôn ngữ:** python  |  **Dòng:** 364  |  **File 37/88**
+- **Vị trí:** `Reports/My_reports/Latex/tools/run_experiments.py`  |  **Ngôn ngữ:** python  |  **Dòng:** 356  |  **File 46/128**
 
 ```python
 r"""Thực nghiệm bổ sung cho báo cáo CT204 (chạy lại được, không sửa code lõi trong SOURCES).
@@ -8205,6 +10367,9 @@ from skimage import data as skdata  # noqa: E402
 from src.config import load_config  # noqa: E402
 from src.crypto import AESCipher, ChaoticCipher, DES3Cipher, create_cipher  # noqa: E402
 from src.crypto.base import ciphertext_to_image_view  # noqa: E402
+
+# PoV χ² (Westfeld–Pfitzmann): shared definition with the benchmark and the UI (Phase 7, I2).
+from src.improvements.steganalysis import pov_chi_square_pvalue  # noqa: E402
 from src.metrics.security import (  # noqa: E402
     adjacent_pixel_correlation,
     npcr,
@@ -8262,17 +10427,6 @@ def chi_square_uniform(img: np.ndarray) -> float:
     counts = np.bincount(img.reshape(-1), minlength=256).astype(np.float64)
     expected = img.size / 256.0
     return float(np.sum((counts - expected) ** 2 / expected))
-
-
-def pov_chi_square_pvalue(img: np.ndarray) -> float:
-    """Westfeld–Pfitzmann pairs-of-values test: p ≈ 1 ⇒ LSB plane looks fully embedded."""
-    h = np.bincount(img.reshape(-1), minlength=256).astype(np.float64)
-    even, odd = h[0::2], h[1::2]
-    expected = (even + odd) / 2.0
-    keep = expected > 0
-    stat = float(np.sum((even[keep] - expected[keep]) ** 2 / expected[keep]))
-    dof = int(keep.sum()) - 1
-    return float(chi2_dist.sf(stat, dof)) if dof > 0 else 0.0
 
 
 def main() -> None:
@@ -8538,7 +10692,7 @@ if __name__ == "__main__":
 
 ### Reports/My_reports/Latex/tools/shoot_ui.py
 
-- **Vị trí:** `Reports/My_reports/Latex/tools/shoot_ui.py`  |  **Ngôn ngữ:** python  |  **Dòng:** 66  |  **File 38/88**
+- **Vị trí:** `Reports/My_reports/Latex/tools/shoot_ui.py`  |  **Ngôn ngữ:** python  |  **Dòng:** 66  |  **File 47/128**
 
 ```python
 r"""Chụp màn hình 4 tab của ứng dụng cho báo cáo.
@@ -8611,7 +10765,7 @@ app.close()
 
 ### Reports/My_reports/Slide/02_DAN_Y/dan_y_slide.md
 
-- **Vị trí:** `Reports/My_reports/Slide/02_DAN_Y/dan_y_slide.md`  |  **Ngôn ngữ:** markdown  |  **Dòng:** 149  |  **File 39/88**
+- **Vị trí:** `Reports/My_reports/Slide/02_DAN_Y/dan_y_slide.md`  |  **Ngôn ngữ:** markdown  |  **Dòng:** 149  |  **File 48/128**
 
 ```markdown
 # Dàn ý slide báo cáo đồ án CT204 – An toàn và Bảo mật thông tin
@@ -8765,9 +10919,202 @@ Quy ước nguồn: 'tr.' là số trang in trong báo cáo; Bảng/Hình đánh
 Dừng ở bước duyệt dàn ý. Chưa dựng slide. Khi bạn nói **'tiến hành'** (kèm chỉnh sửa nếu có), tôi dựng `.pptx` bằng python-pptx trên template, kiểm tra (validate, render từng slide, đối chiếu số liệu với bảng gốc) rồi lưu vào `04_SLIDE_HOAN_CHINH`.
 ```
 
+### Reports/My_reports/Slide/02_DAN_Y/dan_y_slide_v2.md
+
+- **Vị trí:** `Reports/My_reports/Slide/02_DAN_Y/dan_y_slide_v2.md`  |  **Ngôn ngữ:** markdown  |  **Dòng:** 186  |  **File 49/128**
+
+```markdown
+# Dàn ý slide báo cáo CT204 — bản 2 (sau cải tiến C1 + C2)
+
+**Đề tài:** Khung lai mật mã – giấu tin cho truyền ảnh an toàn (3DES, AES, Chaotic kết hợp giấu tin đa bit LSB) + hai cải tiến của bản thân  
+**Người báo cáo:** Nguyễn Minh Trí – MSSV B2308398 · **GVHD:** ThS. Phan Bích Chung · **Người nghe:** giảng viên chấm · **Demo trực tiếp:** có  
+**Quy mô:** 32 slide, khoảng 15'00" (đã gồm demo 1'45"). Phần cải tiến chiếm khoảng 5'40" (≈ 38 %), gồm 12 slide và nửa phần demo.  
+**Thay cho:** `dan_y_slide.md` (bản 1, 35 slide) và `04_SLIDE_HOAN_CHINH/CT204_Slide_BaoCao.pptx` (36 slide). Hai file cũ giữ nguyên, không sửa.
+
+**Khác bản 1 ở đâu**
+- **Bỏ hết slide giải thích code:** bỏ slide "Sinh khóa", "Nhúng LSB" và mọi đoạn ghi tên file, số dòng. Chỉ nói ý tưởng, cấu trúc, quá trình triển khai, khảo sát số liệu và lý do ra quyết định.
+- **Gộp phần tái hiện:** từ 22 slide (lý thuyết, thiết kế, thử nghiệm) còn 16 slide. Mỗi kết quả tái hiện kết thúc bằng câu "điều này dẫn tới cải tiến nào".
+- **Thêm Phần 5 "Cải tiến của em" (12 slide):** đi theo mạch: động cơ → ý tưởng → thiết kế khảo sát → số liệu từng giai đoạn → quyết định chọn cấu hình → cái giá phải trả → tích hợp.
+- **Cập nhật số đã lỗi thời trong deck cũ:**
+  - 347 test → **712 test**.
+  - "cải tiến mới ở mức phân tích, chưa cài đặt" → **đã cài đặt và khảo sát trên 8000 ảnh**.
+  - Ảnh chụp UI cũ không có điều khiển cải tiến.
+
+**Nguồn số liệu:**
+- Báo cáo LaTeX `Reports/My_reports/Latex/main.pdf`, 80 trang. Mục 3.9 "Cải tiến đề xuất và đánh giá thực nghiệm" ở tr.48–59; chương 4 ở tr.60.
+- Các CSV trong `SOURCES/results/`.
+
+Mọi số trong file này đã đối chiếu với notebook `improvements_analysis.ipynb` và báo cáo. **Không làm tròn lại, không thêm số mới.**
+
+Quy ước: "tr." là số trang in trong báo cáo; BB = bài báo, TH = tái hiện, CT = cải tiến; "8000 ảnh" = toàn bộ Linnaeus 5; "1000 ảnh" = mẫu phân tầng (stride 8).
+
+---
+
+## 0. Giả định cần bạn xác nhận
+
+1. **Thời lượng 15 phút:** lấy theo kịch bản cũ ("khoảng 15 phút, chưa tính hỏi đáp"). Nếu được 20 phút, nên giữ nguyên số slide và nói chậm hơn ở Phần 5, rồi tăng demo lên 2'30". Đừng thêm slide tái hiện.
+2. **Demo:** chạy file `.exe` đã build lại ở I6. Bước kiểm tra tay R-INT-4 (chạy đủ luồng demo trên UI) **chưa được diễn tập**, nên bạn cần chạy thử trọn kịch bản ở slide 29 ít nhất một lần trước buổi báo cáo.
+3. **Ảnh chụp UI:** 5 ảnh trong `Latex/figures/ui/` được chụp **trước I4**:
+   - Ảnh không có ô chọn codec và chế độ giấu tin.
+   - Riêng `tab4_benchmark` bị cắt.
+   - Muốn ảnh dự phòng cho slide 28–29 thì cần chụp lại. Lệnh chạy từ `SOURCES`: `.venv\Scripts\python.exe ..\Reports\My_reports\Latex\tools\shoot_ui.py . <thư mục ra>`. Script hiện chỉ bấm các nút cũ, nên phải chọn `png + matching` bằng tay rồi chụp, hoặc nhờ Claude Code sửa script trong phiên khác.
+4. **Kịch bản nói** `CT204_KichBan_BaoCao.docx` đã lỗi thời (347 test, "chưa cài đặt", 36 slide). Cột "Nói" dưới đây thay cho nó. Có thể nhờ cập nhật docx sau khi deck mới xong.
+5. **Tài liệu tham khảo:** không có slide riêng; ghi nguồn nhỏ ở chân slide. Các tài liệu dùng: bài báo gốc, Westfeld–Pfitzmann (χ²), Chan–Cheng 2004 (OPAP), Ker 2005 (LSB matching), Kelsey 2002 (rò rỉ độ dài khi nén).
+
+---
+
+## 1. Cần kiểm tra / cách diễn đạt an toàn
+
+| # | Vấn đề | Cách nói trên slide |
+|---|---|---|
+| K1 | Entropy 7.05 của BB gần entropy ảnh stego (7.47) hơn bản mã (7.99) | "**gợi ý** bài báo đo trên ảnh stego", không khẳng định |
+| K2 | Chaotic 31 µs chỉ đạt khi **cache mặt nạ**; không cache thì ảnh 246×300 mất 834.5 µs, chậm hơn AES | Luôn ghi kèm "có cache mặt nạ" |
+| K3 | Độ nhạy khóa, vi sai, KPA chạy trên **một ảnh mẫu 156×156** | Ghi "trên 1 ảnh mẫu" ở chân slide |
+| K4 | χ² 99.84 % của bản tái hiện chỉ chạy với **AES**. Ở đối đầu 8000 ảnh, χ² có cho cả 3 thuật toán | Ghi rõ thuật toán dưới mỗi số |
+| K5 | **Ma trận đầy đủ** (4 codec × 2 chế độ) mới khảo sát trên **1000 ảnh phân tầng**; chỉ cấu hình được chọn `png + matching` chạy đủ 8000 ảnh | Nói thẳng ở slide 20 và 31 (giảng viên dễ hỏi) |
+| K6 | Chaotic: `npcr_ps` tăng từ 0.004 % lên 50.4 % khi nén. Đây là **tác dụng phụ của nén** (một điểm ảnh đổi làm cả dòng nén đổi), **không phải** khuếch tán mật mã | Nếu đưa số này thì phải kèm câu này; tốt nhất chỉ để ở ghi chú người nói |
+| K7 | χ² giảm còn ≈ 15 % **không có nghĩa là an toàn**: các bộ phân tích mạnh hơn (RS, SPAM, SRM) chưa được thử | Nói ở slide 27 |
+| K8 | Kết quả trên ảnh coins là **một ảnh minh họa**, không phải trung bình | Ghi "1 ảnh, AES" |
+
+---
+
+## 2. Quy ước trình bày (cho người dựng slide)
+
+- **Template:** `03_TEMPLATE/CTU_PowerPoint_Template.pptx`, khổ 13.33 × 7.5 in. Font tiêu đề K2D, font nội dung Readex Pro.
+- **Thanh mục lục mỗi slide**, đổi thành 7 mục: `1 Mở đầu · 2 Ý tưởng · 3 Triển khai · 4 Tái hiện · 5 Cải tiến · 6 Demo · 7 Kết luận`.
+  - Phần 5 dùng màu nhấn riêng, ví dụ khung viền hoặc nhãn "Đóng góp của em", để giảng viên nhận ra ngay phần tự làm.
+- **Không có code, không ghi tên file .py, không ghi số dòng.** Chân slide chỉ ghi nguồn là bảng, hình, trang trong báo cáo.
+- **Chữ:** nội dung ≥ 18 pt, bảng 16–18 pt, chân trang ≥ 11 pt. Tối đa khoảng 6 dòng mỗi slide và một thông điệp mỗi slide.
+  - Thuật ngữ tiếng Anh giữ nguyên: header, payload, codec, steganalysis, matching…
+  - Chỉ số dùng ký hiệu thật: x₀, k = 1, χ².
+- **Biểu đồ:** ưu tiên chart gốc PowerPoint (chỉnh được) dựng từ số trong file này. Ảnh PNG từ `figures/generated/` chỉ dùng khi biểu đồ khó dựng lại (2×2 χ², phân phối tỷ lệ nén).
+- **Ô "Quyết định":** mọi slide khảo sát ở Phần 5 có một ô nhỏ ở góc dưới phải, dạng "→ Quyết định: …". Đây là mạch chính của phần cải tiến.
+- **Ghi chú người nói:** mọi slide có 2–4 câu văn nói (cột "Nói"), đọc số đúng như bảng.
+
+---
+
+## 3. Dàn ý từng slide
+
+### Phần 1 — Mở đầu (1'35")
+
+| # | Tiêu đề slide | Nội dung chính | Nguồn | Layout / đối tượng | Nói |
+|---|---|---|---|---|---|
+| 1 | Bìa | Tên đề tài; Nguyễn Minh Trí – B2308398; GVHD ThS. Phan Bích Chung; CT204, HK1 2026–2027 | — | Layout bìa của template | (0:10) Chào thầy cô, giới thiệu tên đề tài. |
+| 2 | Bài toán và ý tưởng khung lai | **Bài toán:** ảnh truyền qua kênh công khai có thể bị nghe lén hoặc chặn bắt. **Chỉ mã hóa:** bản mã trông như nhiễu nên gây chú ý. **Chỉ giấu tin:** ảnh trông bình thường, nhưng ai trích được LSB là đọc được. **Khung lai:** mã hóa trước rồi giấu bản mã vào LSB ảnh phủ, vừa kín nội dung vừa che sự tồn tại | Báo cáo mục 2.1 (tr.6), mục 1.5 (tr.5) | 3 cột: "Chỉ mã hóa" / "Chỉ giấu tin" / "Khung lai", cột thứ ba tô nhấn | (0:40) Nêu vấn đề, rồi chốt ý tưởng: kết hợp hai lớp để bù điểm yếu của nhau. |
+| 3 | Bài báo gốc, mục tiêu và đóng góp của em | **Bài báo:** Raut, Ugale, Chandwadkar – ICITSC 2025; MATLAB R2024a; Linnaeus 5 (8000 ảnh 256×256, 5 lớp); không công bố mã nguồn. **Mục tiêu 1:** tái hiện bằng Python và đối chiếu Bảng 2. **Mục tiêu 2:** đánh giá an toàn sâu hơn bài báo. **Mục tiêu 3 (đóng góp của em):** 2 cải tiến **C1 nén không mất dữ liệu trước khi mã hóa** và **C2 LSB matching**, khảo sát trên 8000 ảnh | Bảng 2.1 (tr.6), mục 3.1 (tr.17), mục 3.9 (tr.48) | 2 khối trái (bài báo, mục tiêu 1–2) + 1 khối phải tô nhấn "Đóng góp của em: C1 + C2" | (0:35) Nói rõ ngay từ đầu: phần em tự làm là hai cải tiến, và chúng chiếm khoảng một phần ba bài trình bày. |
+| 4 | Lộ trình | 7 mục; mục 5 "Cải tiến của em" tô nhấn, ghi kèm "≈ 6 phút" | — | Thanh mục lục ngang hoặc danh sách đánh số | (0:10) Đọc nhanh lộ trình. |
+
+### Phần 2 — Ý tưởng và nền tảng (1'45")
+
+| # | Tiêu đề slide | Nội dung chính | Nguồn | Layout / đối tượng | Nói |
+|---|---|---|---|---|---|
+| 5 | Kiến trúc khung lai | **Bên gửi:** ảnh bí mật (xám) → mã hóa (1 trong 3 thuật toán) → bản mã → nhúng k-LSB vào ảnh phủ RGB → ảnh stego PNG. **Bên nhận:** trích LSB → giải mã → ảnh khôi phục. Khóa không nằm trong ảnh. Vẽ thêm 1 ô gạch nét đứt "Nén (C1)" trước "Mã hóa" và 1 ô "Matching (C2)" ở bước nhúng, ghi "cải tiến, tùy chọn" | Hình 3.2 (tr.19), vẽ lại | Sơ đồ khối 2 hàng gửi/nhận; 2 ô cải tiến nét đứt màu nhấn | (0:30) Giải thích luồng; chỉ vào hai ô nét đứt: "đây là chỗ em cắm hai cải tiến, phần 5 sẽ nói kỹ". |
+| 6 | Ba lớp mã hóa được so sánh | **3DES-192 CBC:** khóa 24 B, khối 8 B. **AES-128 CBC:** khóa 16 B, khối 16 B. **Chaotic + PRNG masking:** ánh xạ Logistic xₙ₊₁ = r·xₙ(1 − xₙ), x₀ = 0.785398, r = 3.999; bản mã = S ⊕ mặt nạ chaos ⊕ mặt nạ PRNG (mã dòng, không đệm) | Mục 2.2.1 (tr.7–9) | Bảng 3 hàng × 3 cột (loại, khóa/khối, đặc điểm) | (0:30) Hai mã khối chuẩn và một mã dòng hỗn loạn; nhấn ý Chaotic là phép XOR, một điểm yếu sẽ quay lại ở phần tái hiện. |
+| 7 | Giấu tin k-LSB và độ méo | Ví dụ điểm ảnh c = 154 (10011010₂), thay bit thấp nhất bằng bit bí mật. **Độ méo kỳ vọng:** 1-LSB có MSE ≈ 0.5 (PSNR ≈ 51 dB); 3-LSB có MSE ≈ 10.5 (≈ 38 dB). **Số k nhỏ nhất đủ chứa bản mã;** nếu 3 bit vẫn không đủ thì phóng ảnh phủ | Mục 2.2.1.f, Hình 2.4 (tr.10) | Hình ô bit (8 ô) + bảng nhỏ k → MSE → PSNR | (0:25) Kết luận: **payload càng lớn thì k càng lớn và ảnh càng méo**. Đây là gốc của cải tiến C1. |
+| 8 | Đo bằng gì | **Chất lượng:** MSE, PSNR, SSIM (ảnh phủ so với stego). **An toàn bản mã:** NPCR, UACI, entropy, tương quan, EncTime. **Thêm cho cải tiến:** bpp (bit giấu trên mỗi điểm ảnh), change rate (tỷ lệ điểm ảnh bị đổi), χ² PoV (tỷ lệ ảnh bị phát hiện, ngưỡng p > 0.95), thời gian nén | Mục 2.3 (tr.11–15), mục 3.9.4 (tr.50) | 3 nhóm thẻ; nhóm "Thêm cho cải tiến" tô nhấn | (0:20) Ba nhóm của bài báo, cộng bốn độ đo em bổ sung để đánh giá cải tiến. |
+
+### Phần 3 — Quá trình triển khai và các quyết định thiết kế (1'40")
+
+| # | Tiêu đề slide | Nội dung chính | Nguồn | Layout / đối tượng | Nói |
+|---|---|---|---|---|---|
+| 9 | Quá trình triển khai | **Dòng thời gian 7 giai đoạn:**<br>① Khung dự án + cấu hình một nguồn<br>② Ba thuật toán mã hóa (giao diện chung)<br>③ Giấu tin LSB + đường ống gửi–nhận<br>④ Bộ độ đo<br>⑤ Benchmark 8000 ảnh × 3 thuật toán = 24 000 lượt<br>⑥ Ứng dụng desktop 4 tab + file .exe<br>⑦ **Cải tiến I0–I6:** manifest tái lập → nén → matching → script khảo sát → UI → phân tích → đóng gói và nghiệm thu<br>**Nguyên tắc:** mỗi giai đoạn có kiểm thử; tổng **712 test**; bản tái hiện được đóng băng (tag `v1.0-baseline`) và cải tiến **không sửa** phần lõi | CLAUDE.md, mục 3.2–3.6 (tr.18–29), mục 3.9 (tr.48) | Timeline ngang 7 mốc; mốc 7 tô nhấn và tách thành 7 chấm nhỏ I0–I6 | (0:35) Kể quá trình, không đi vào code. Nhấn nguyên tắc: tái hiện xong thì đóng băng, rồi mới cải tiến trên nhánh riêng, để so sánh công bằng. |
+| 10 | Bài báo bỏ ngỏ 10 chi tiết → em phải quyết định | **10 "điểm mù" BM-01..BM-10;** nêu 3 điểm chính:<br>**BM-01 kích thước ảnh bí mật:** Hình 5 dùng 3-LSB nhưng MSE ≈ 0.5 ở Bảng 2 lại là của 1-LSB, nên em chạy **2 kịch bản**: A là ảnh 246×300, 3-LSB, ảnh phủ phóng lên 257×257 (tái hiện Hình 4–5); B là ảnh 156×156, 1-LSB, 24 000 lượt (tái hiện Bảng 2).<br>**BM-06:** bên nhận biết k và kích thước bằng cách nào?<br>**BM-08:** độ đo tính trên bản mã hay ảnh stego?<br>7 điểm còn lại ghi một dòng nhỏ | Bảng 3.2 (tr.20), Bảng 3.5 (tr.31) | Trái: lưới 3 thẻ BM; phải: bảng nhỏ "Kịch bản A / B" (ảnh bí mật, k, số lượt) | (0:40) Đây là quyết định lớn nhất của phần tái hiện. Bản mã AES của ảnh 246×300 dài 73 808 B, vượt dung lượng 3-LSB 73 680 B, nên bắt buộc phải phóng ảnh phủ. Đây cũng chính là vấn đề C1 giải quyết. |
+| 11 | Header 16 byte: bên nhận tự đọc được mọi tham số | **Quyết định cho BM-06:** nhúng header cố định **16 B** ở **1-LSB đầu ảnh**, gồm magic, phiên bản, k, kích thước ảnh, độ dài bản mã và CRC-16. Bên nhận **chỉ cần ảnh stego + khóa**. **Hệ quả về sau:** vì header đã chứa độ dài bản mã, C1 có thể **tự nhận biết có nén hay không mà không cần đổi header** | Hình 3.3 (tr.24), mục 3.4.4 (tr.23) | Thanh 16 ô byte chia trường (không hiện struct hay code) + mũi tên "→ C1 (slide 18)" | (0:25) Nói ý tưởng trích xuất mù. Chốt: một quyết định thiết kế sớm giúp cải tiến sau không phá định dạng cũ. |
+
+### Phần 4 — Kết quả tái hiện và các hạn chế phát hiện được (2'15")
+
+| # | Tiêu đề slide | Nội dung chính | Nguồn | Layout / đối tượng | Nói |
+|---|---|---|---|---|---|
+| 12 | Thiết lập thực nghiệm | Linnaeus 5: 8000 ảnh, 5 lớp (berry, bird, dog, flower, other), 256×256. 24 000 lượt = 8000 × 3 thuật toán. Intel Core i3-1005G1 (AES-NI), 20 GB RAM, Windows 11 | Mục 3.7.1, Bảng 3.4, Hình 3.8 (tr.30) | Ảnh `linnaeus5_samples.png` + 3 dòng chữ | (0:10) Đọc nhanh. |
+| 13 | Đối chiếu với Bảng 2 của bài báo | **Bảng TB 8000 ảnh, BB → TH:**<br>• MSE 0.5000 → 0.4956 / 0.4958 / 0.4954<br>• PSNR 51.154 → **51.18 dB**<br>• SSIM 0.9985 → 0.99686<br>• NPCR 99.62 → 99.65 / 99.58 / 99.56 %<br>• UACI 30.82 → 30.33 / 30.35 / 30.51 %<br>• EncTime (µs): 3DES **1 303**, AES **111**, Chaotic **31** (có cache mặt nạ); thứ tự Chaotic < AES < 3DES khớp BB<br>• Entropy 7.05 → stego 7.47 / bản mã 7.99 (**gợi ý** BB đo trên stego)<br>Cột "Mức khớp": Rất sát / Sát / Khác điều kiện đo | Bảng 3.7, 3.8, 3.10, 3.11 (tr.35–41) | Bảng 7 hàng × 3 cột (Độ đo, BB → TH, Mức khớp); ô "Mức khớp" tô màu trạng thái kèm chữ | (0:35) Bản tái hiện khớp bài báo về chất lượng ảnh và thứ tự tốc độ. Chỗ lệch thì giải thích được bằng điều kiện đo. Nhắc K2 về cache. |
+| 14 | Lớp mật mã: Chaotic yếu thật sự | **Tấn công biết bản rõ (KPA):** C_A ⊕ C_B = A ⊕ B lộ đường nét; khóa dòng = A ⊕ C_A giải mã ảnh B **chính xác 100 %** mà không cần x₀, r, seed. AES-CBC cùng phép thử chỉ ra nhiễu (PSNR 7.84 dB). **Vi sai:** đổi 1 điểm ảnh → Chaotic chỉ đổi 1 byte bản mã (NPCR **0.0041 %**); CBC chỉ khuếch tán về phía sau. Nên NPCR ≈ 99.6 % của bài báo **không** chứng minh chống vi sai | Mục 3.8.3, Hình 3.19, Bảng 3.13 (tr.42–43); 1 ảnh mẫu | Trái: ảnh `kpa_attack.png`; phải: 2 dòng số lớn | (0:35) Đây là phát hiện quan trọng về an toàn. Nhưng nó thuộc **lớp mật mã**; sửa nó cần đổi thuật toán, nằm ngoài phạm vi cải tiến lần này. |
+| 15 | Lớp giấu tin: bị phát hiện và dễ vỡ | **χ² PoV (Westfeld–Pfitzmann) trên 8000 ảnh, AES:** **99.84 %** ảnh stego bị gắn cờ (ảnh phủ sạch báo nhầm 4.575 %), nên PSNR 51 dB **không** có nghĩa là vô hình. **Chỉnh sửa:** JPEG Q95, nhiễu Gauss hay đảo 1 bit header đều bị phát hiện ở header (magic, CRC-16); nhưng CRC không xác thực payload | Mục 3.8.5, Hình 3.22 (tr.46–47); Bảng 3.14 (tr.44) | Cột lớn: số "99.84 %" + biểu đồ cột 2 thanh (stego / phủ sạch); dưới: 1 dòng tóm tắt tamper | (0:30) LSB thay thế để lại dấu vết thống kê rất rõ: cặp giá trị 2i, 2i+1 bị cân bằng. Đây là hạn chế **ở lớp giấu tin**, em sửa được mà không đụng mật mã. |
+| 16 | Từ hạn chế đến hướng cải tiến | **Bảng 2 cột "Hạn chế → Hướng xử lý":**<br>① Payload lớn buộc k = 3 hoặc phải phóng ảnh phủ, PSNR tụt còn ≈ 38 dB → **C1: nén trước khi mã hóa**<br>② LSB thay thế bị χ² phát hiện 99.84 % → **C2: LSB matching**<br>③ Chaotic: KPA, không khuếch tán → hướng phát triển (đổi thuật toán)<br>④ CRC không xác thực payload → hướng phát triển (AES-GCM)<br>**Tiêu chí chọn:** cải tiến phải nằm ở lớp giấu tin, **không đổi thuật toán mã hóa** (để còn so sánh với bài báo), và **tùy chọn, tắt mặc định** | Mục 3.9.1 (tr.48), chương 4 (tr.60) | Bảng 4 hàng; hàng ①② tô nhấn "→ em làm", hàng ③④ màu xám "→ hướng phát triển" | (0:25) **Slide bản lề:** giải thích vì sao chọn đúng hai cải tiến này mà không làm cái khác. |
+
+### Phần 5 — Cải tiến của em: C1 + C2 (4'40" + 1'00" demo)
+
+| # | Tiêu đề slide | Nội dung chính | Nguồn | Layout / đối tượng | Nói |
+|---|---|---|---|---|---|
+| 17 | Hai cải tiến và bốn nguyên tắc | **C1 – nén không mất dữ liệu trước khi mã hóa:** giảm payload, nên giảm k, giảm méo, không cần phóng ảnh phủ. **C2 – LSB matching:** thay vì ghi đè bit, cộng hoặc trừ 1, xóa dấu vết cặp giá trị mà χ² dựa vào. **Nguyên tắc:** ① tùy chọn, **tắt mặc định**; ② khi tắt thì ra **bit-for-bit giống** bản tái hiện; ③ **không sửa** phần lõi đã đóng băng; ④ bên nhận **không cần biết** trước có nén hay matching | Mục 3.9.1 (tr.48) | 2 thẻ lớn C1 / C2 (mỗi thẻ 1 câu "giải quyết hạn chế nào") + hàng 4 biểu tượng nguyên tắc | (0:25) Chốt mục tiêu từng cải tiến, rồi nhấn nguyên tắc ②: nhờ vậy mọi so sánh trước/sau là công bằng. |
+| 18 | C1: nén trước, mã hóa sau | **Thứ tự bắt buộc:** nén **trước** khi mã hóa, vì bản mã trông như nhiễu nên không nén được. **3 codec:** zlib, lzma, png (bộ lọc dự đoán của PNG hợp với ảnh). **Khối dữ liệu:** 1 byte mã codec + dữ liệu nén. **Không lợi thì không nén:** nếu không nhỏ hơn ảnh gốc thì gửi ảnh thô. **Bên nhận tự nhận biết** qua độ dài bản rõ sau giải mã: = H·W là ảnh thô, < H·W là đã nén, > H·W là lỗi. Vì header đã có kích thước ảnh, **không phải đổi header**. Có chặn "bom giải nén" | Mục 3.9.2 (tr.49) | Sơ đồ luồng: Ảnh → [Nén] → [Mã hóa] → [Nhúng]; phía nhận có hộp quyết định 3 nhánh theo độ dài | (0:30) Nhấn hai quyết định: vì sao nén trước mã hóa, và vì sao không cần thêm cờ vào header (nhắc lại slide 11). |
+| 19 | C2: LSB matching thay cho LSB thay thế | **Ví dụ c = 154, cần giấu bit 1.** Thay thế: luôn ra 155, nên cặp (154, 155) bị cân bằng và χ² bắt được. Matching: chọn **ngẫu nhiên 153 hoặc 155**, LSB vẫn đúng nhưng không còn cân bằng cặp. **k = 1:** ±1 matching, MSE và tỷ lệ đổi **bằng hệt** thay thế. **k = 2, 3:** OPAP (Chan–Cheng 2004) giảm sai số. **Bộ trích xuất giữ nguyên:** bên nhận vẫn chỉ đọc LSB. Số ngẫu nhiên có seed cố định nên chạy lại ra đúng kết quả | Mục 3.9.3 (tr.49–50) | Hai hàng ô bit song song "Thay thế" và "Matching" cho c = 154; ghi chú k = 1 / k = 2,3 | (0:25) Ý chính: matching không tốn thêm méo ở k = 1 mà phá được dấu hiệu thống kê. |
+| 20 | Thiết kế khảo sát hai giai đoạn | **Vì sao không chạy hết:** ma trận đầy đủ là 3 thuật toán × 4 codec × 2 chế độ trên 8000 ảnh, quá tốn. **Giai đoạn 0:** ảnh coins (minh họa). **Giai đoạn 1 – sàng lọc:** 1000 ảnh **phân tầng** (lấy mỗi ảnh thứ 8 → 5 lớp × (150 train + 50 test)); **không** lấy 1000 ảnh đầu vì sẽ lệch về một lớp. Có **chạy đối chứng** pipeline gốc trên cùng 1000 ảnh, khớp CSV chính thức **chênh lệch 0**. **Giai đoạn 2 – xác nhận:** cấu hình thắng chạy **đủ 8000 ảnh × 3 thuật toán**, so với CSV chính thức. **Tổng 45 024 lượt, 100 % khôi phục chính xác.** Mỗi lần chạy có manifest (commit, cấu hình, SHA-256, phiên bản thư viện) | Mục 3.9.4, Bảng 3.16 (tr.50) | Sơ đồ phễu 3 tầng (coins → 1000 ảnh, 4 codec × 2 chế độ → 8000 ảnh, 1 cấu hình) + ô "45 024 lượt · khôi phục 100 %" | (0:30) **Slide thể hiện phương pháp:** sàng lọc rẻ trước, xác nhận đắt sau, luôn có đối chứng. Nói thẳng K5: ma trận đầy đủ chỉ có trên 1000 ảnh. |
+| 21 | Giai đoạn 0: ảnh coins (nơi C1 tạo khác biệt lớn nhất) | **Ảnh coins, AES:**<br>• Gốc (không nén, thay thế): bản mã 73 808 B, **k = 3**, ảnh phủ **phóng lên 257×257**, PSNR **37.95 dB**<br>• png + matching: 47 712 B, **k = 2**, ảnh phủ **giữ 256×256**, PSNR **46.48 dB**<br>• Tăng **+8.53 dB** (cả 3 thuật toán +8.52 đến 8.53)<br>Tỷ lệ nén: zlib 1.226 / lzma 1.460 / png 1.547. zlib và lzma vẫn cần k = 3 nhưng hết phải phóng ảnh phủ | Bảng 3.17, Hình 3.23 (tr.51–52); 1 ảnh | Chart cột PSNR 4 codec (gốc tô xám, png tô nhấn) + 2 ảnh stego nhỏ trước/sau (`fig_none_grid` và `fig_png_grid`) | (0:20) Nối lại nghịch lý BM-01 ở slide 10: nén giúp bỏ được việc phóng ảnh phủ và hạ từ 3 bit xuống 2 bit. |
+| 22 | Giai đoạn 1: sàng lọc 4 codec → chọn png | **1000 ảnh, AES, thay thế, k = 1:**<br>• none: ct 24 352 B, tỷ lệ 1.000, bpp 0.991, PSNR 51.18, χ² 99.7 %<br>• zlib: 20 640 B, 1.180, 0.840, 51.90, 69.8 %<br>• lzma: 17 520 B, 1.390, 0.713, 52.61, 52.4 %<br>• **png: 16 224 B, 1.500, 0.660, 52.94, 47.2 %**<br>Thời gian nén: zlib ≈ 1.2 ms, png ≈ 2.2 ms, lzma ≈ 27 ms. Ảnh phủ sạch bị báo nhầm 5.2 % | Bảng 3.18, Hình 3.24 (tr.52–53) | Bảng 4 hàng (hàng png tô nhấn) + ô "→ Quyết định: **png**: nén tốt nhất, PSNR cao nhất, χ² thấp nhất, chỉ tốn ≈ 2 ms (lzma chậm gấp ≈ 12 lần mà vẫn kém hơn)" | (0:25) Đọc theo cột, chốt quyết định. Lưu ý: nén một mình cũng làm χ² giảm vì phần ảnh phủ không bị ghi đè lớn lên, nhưng vẫn còn gần một nửa số ảnh bị phát hiện. |
+| 23 | Nén có hiệu quả với ảnh bí mật khác không? | **Thử 1000 ảnh tự nhiên làm ảnh bí mật** (ảnh Linnaeus khác, codec png): tỷ lệ nén trung vị **1.53**, trung bình 1.60, khoảng 1.15–5.42; **100 %** ảnh thực sự được nén; PSNR 53.14 dB; χ² 46.2 %. **Lưu ý an toàn:** độ dài bản mã giờ **phụ thuộc nội dung ảnh**, nên kẻ nghe lén có thể suy ra thông tin về ảnh từ độ dài (rò rỉ độ dài kiểu CRIME/BREACH, Kelsey 2002) | Hình 3.25 (tr.54), mục 3.9.6 | Histogram tỷ lệ nén (ảnh `imp_ratio_natural.png`) + ô cảnh báo màu vàng có biểu tượng | (0:15) Kết quả không chỉ đúng với một ảnh mẫu. Nhưng em chủ động nêu luôn cái giá: rò rỉ độ dài. |
+| 24 | Bảng 2×2: tách tác dụng của C1 và C2 | **Tỷ lệ ảnh bị χ² phát hiện, 1000 ảnh, AES:**<br>• none + thay thế: **99.7 %**<br>• none + matching: **16.3 %**<br>• png + thay thế: 47.2 %<br>• png + matching: **16.8 %**<br>Ở k = 1, ΔPSNR giữa thay thế và matching = **0**. **Đọc bảng:** C2 là thứ hạ χ²; C1 là thứ tăng PSNR và giảm bpp. Hai cải tiến **bổ sung cho nhau**, không chồng chéo | Bảng 3.19, Hình 3.26 (tr.54–55) | Ma trận 2×2 kiểu heatmap (ô có số to, tô màu theo mức) + ô "→ Quyết định: **png + matching**: lấy χ² thấp của C2 và PSNR, bpp tốt của C1" | (0:25) **Slide ra quyết định chính.** Thừa nhận: thêm nén không làm χ² giảm thêm (16.3 so với 16.8 %), lý do giữ C1 là chất lượng ảnh và dung lượng, không phải χ². |
+| 25 | Giai đoạn 2: đối đầu trên đủ 8000 ảnh | **Gốc → png + matching (TB 8000 ảnh × 3 thuật toán):**<br>• bpp **0.99 → 0.66**; MSE và tỷ lệ điểm ảnh bị đổi **−33.3 %**<br>• PSNR **51.18 → 52.94 dB**; từng ảnh tăng **+1.70 đến +1.82 dB**, **100 %** cặp ảnh đều tăng<br>• SSIM 0.99686 → 0.99785 (tăng ở 99.8 % cặp)<br>• χ² phát hiện **99.84 % → ≈ 15 %** (3DES 14.95 / AES 15.41 / Chaotic 14.65 %) | Bảng 3.20, Hình 3.27 (tr.56–57) | 3 thẻ số lớn (PSNR, bpp, χ²) dạng "trước → sau" + chart cột χ² trước/sau theo 3 thuật toán | (0:30) **Kết quả chính của phần cải tiến.** Nhấn "100 % cặp ảnh đều tăng PSNR": cải thiện có hệ thống, không phải trung bình may mắn. |
+| 26 | Chi tiết đối đầu theo thuật toán | Bảng 3 thuật toán × (PSNR, SSIM, bpp, χ² %, thời gian mã hóa, thời gian nén, tổng):<br>• 3DES: enc 1 259 µs + nén 2 476 µs = **3 734 µs**<br>• AES: 112 + 2 128 = **2 240 µs**<br>• Chaotic: 35 + 2 128 = **2 162 µs**<br>Mọi lượt khôi phục chính xác | Bảng 3.20 (tr.56) | Bảng gọn; cột thời gian tô nhạt để dẫn sang slide 27 | (0:15) Lướt nhanh: ba thuật toán cho cùng xu hướng. Nhìn cột thời gian để thấy cái giá. |
+| 27 | Cái giá phải trả và giới hạn | **Thời gian:** nén ≈ 2.1–2.5 ms, **lớn hơn cả thời gian mã hóa** của AES và Chaotic (AES từ 112 µs lên tổng 2 240 µs). **Đánh đổi:**<br>① Rò rỉ độ dài theo nội dung<br>② Mất khả năng khôi phục một phần: hỏng 1 bit là hỏng cả dòng nén<br>③ CRC vẫn không phải xác thực<br>④ Chaotic vẫn dùng lại khóa dòng (KPA còn nguyên)<br>⑤ Qua được χ² **≠ an toàn** trước RS, SPAM, SRM<br>⑥ Ma trận đầy đủ mới có trên 1000 ảnh | Bảng 3.21, Hình 3.28 (tr.58), mục 3.9.8 | Trái: chart cột chồng (mã hóa + nén) cho 3 thuật toán, thang thường; phải: danh sách 6 đánh đổi có biểu tượng | (0:25) Em tự nêu giới hạn trước khi bị hỏi. Đây là đánh đổi có ý thức: tăng 2 ms để đổi lấy +1.76 dB và χ² giảm từ 99.84 xuống ≈ 15 %. |
+| 28 | Tích hợp vào ứng dụng và nghiệm thu | **UI:**<br>• Tab 1: chọn codec và chế độ giấu tin<br>• Tab 2: tự báo "Phát hiện nén: Có (png)"<br>• Tab 4: nạp CSV cải tiến, lọc theo cấu hình<br>**Đóng gói:** .exe build lại, chạy smoke test thành công. **Kiểm thử:** 712 test (710 nhanh + 2 chậm) đều qua. **Nghiệm thu:** biên bản ngày 03/12/2026 **ĐẠT** (còn 1 mục kiểm tra tay R-INT-4) | Mục 3.9 (tr.48–59), biên bản nghiệm thu | 3 cột biểu tượng (UI / Đóng gói / Kiểm thử) + ảnh chụp Tab 1 mới (nếu đã chụp lại) | (0:15) Cải tiến không chỉ nằm trong script mà đã vào sản phẩm dùng được. Chuyển sang demo. |
+
+### Phần 6 — Demo trực tiếp (1'45")
+
+| # | Tiêu đề slide | Nội dung chính | Nguồn | Layout / đối tượng | Nói |
+|---|---|---|---|---|---|
+| 29 | Demo: trước và sau cải tiến | **4 bước** (chạy file .exe):<br>① **Tab 1, cấu hình gốc:** cover + coins, AES, không nén, thay thế → hệ thống tự chọn 3-LSB, phóng ảnh phủ 257×257, PSNR ≈ 38 dB (30 s)<br>② **Tab 1, png + matching:** cùng cặp ảnh → k = 2, giữ 256×256, PSNR ≈ 46.5 dB (30 s)<br>③ **Tab 2:** mở ảnh stego vừa tạo → "Phát hiện nén: Có (png)", khôi phục đúng; thử sai khóa hoặc đảo 1 bit header → bị chặn (30 s)<br>④ **Tab 4:** nạp CSV cải tiến, lọc `png + matching`, so với Bảng 2 (15 s) | Biên bản nghiệm thu (R-INT-4) | 4 ô đánh số (giống deck cũ) + ảnh dự phòng cho từng ô | (1:45) Demo theo đúng thứ tự. Nếu ứng dụng lỗi thì chuyển ngay sang ảnh dự phòng. **Phải diễn tập trước** (giả định 2). |
+
+### Phần 7 — Kết luận (1'20")
+
+| # | Tiêu đề slide | Nội dung chính | Nguồn | Layout / đối tượng | Nói |
+|---|---|---|---|---|---|
+| 30 | Kết luận | **Tái hiện:** ① khớp Bảng 2 về MSE, PSNR, NPCR và thứ tự tốc độ trên 24 000 lượt; ② làm rõ 10 điểm mù, giải nghịch lý BM-01 bằng 2 kịch bản; ③ chỉ ra Chaotic không chịu được KPA và vi sai, còn LSB thay thế bị χ² phát hiện 99.84 %. **Cải tiến của em:** ④ C1 nén png: bpp 0.99 → 0.66, ảnh coins +8.53 dB; ⑤ C2 matching: χ² 99.84 % → ≈ 15 % mà không tăng méo; ⑥ khảo sát hai giai đoạn có đối chứng, 45 024 lượt khôi phục 100 %, tắt mặc định thì bit-identical | Chương 4 (tr.60) | 2 cột "Tái hiện" / "Cải tiến của em" (cột phải tô nhấn), mỗi cột 3 ý | (0:40) Đọc 6 ý, nhấn 3 ý bên phải. |
+| 31 | Hạn chế và hướng phát triển | **Hạn chế:**<br>• Ma trận cải tiến mới đủ trên 1000 ảnh phân tầng<br>• Chưa thử RS, SPAM, SRM<br>• Rò rỉ độ dài<br>• Chaotic vẫn yếu KPA<br>**Hướng phát triển:**<br>• Giấu tin thích nghi (S-UNIWARD, WOW)<br>• Đánh giá bằng SPAM, SRM<br>• AES-GCM (xác thực) + nonce mỗi lần gửi<br>• Đệm độ dài để che rò rỉ<br>• Mở rộng ma trận lên 8000 ảnh | Chương 4 (từ tr.60) | 2 cột | (0:30) Trung thực về phạm vi; mỗi hạn chế đi kèm hướng xử lý cụ thể. |
+| 32 | Cảm ơn và hỏi đáp | "Cảm ơn thầy cô đã lắng nghe" | — | Layout kết của template | (0:10) |
+
+---
+
+## 4. Gợi ý rút gọn nếu bị cắt giờ
+
+- **Còn 12 phút:**
+  - Bỏ slide 12 (nói miệng), slide 26 (gộp 3 tổng thời gian vào slide 27) và slide 8 (gộp vào slide 7).
+  - Demo còn bước ①②③.
+  - **Không cắt** slide 16, 20, 24, 25 vì đây là xương sống của phần cải tiến.
+- **Còn 10 phút:**
+  - Bỏ thêm slide 6, 11, 23.
+  - Gộp slide 14 với 15 thành "Hai lớp, hai loại hạn chế".
+  - Demo chỉ còn ① so với ②.
+
+## 5. Câu hỏi giảng viên dễ hỏi (chuẩn bị sẵn)
+
+1. *"Sao không nén sau khi mã hóa?"* Bản mã trông như nhiễu ngẫu nhiên nên không nén được (slide 18).
+2. *"χ² giảm còn 15 % thì đã an toàn chưa?"* Chưa: χ² là bộ phân tích yếu; RS, SPAM, SRM chưa thử (K7).
+3. *"Sao chỉ khảo sát 1000 ảnh?"* Vì chi phí; nhưng 1000 ảnh được lấy phân tầng, có đối chứng chênh lệch 0, và cấu hình được chọn đã xác nhận trên đủ 8000 ảnh (K5).
+4. *"Nén có hại gì?"* Rò rỉ độ dài, mất khôi phục một phần, tốn ≈ 2 ms (slide 27).
+5. *"Matching có làm méo hơn không?"* Ở k = 1 thì không (ΔPSNR = 0); ở k = 2, 3 thì OPAP còn giảm sai số.
+6. *"Sao không sửa Chaotic?"* Vì nằm ở lớp mật mã; đổi thuật toán thì mất khả năng so sánh với bài báo; đã đưa vào hướng phát triển.
+7. *"NPCR của Chaotic tăng khi nén, vậy Chaotic tốt hơn à?"* Không: đó là tác dụng phụ của nén, không phải khuếch tán (K6).
+
+## 6. File cần đính kèm khi nhờ Claude (Cowork) dựng slide
+
+Claude chat **không đọc được repo**, nên phải đính kèm. Đường dẫn tính từ `Project/`:
+
+| Mục đích | File |
+|---|---|
+| Dàn ý (bắt buộc) | `Reports/My_reports/Slide/02_DAN_Y/dan_y_slide_v2.md` (file này) |
+| Template (bắt buộc) | `Reports/My_reports/Slide/03_TEMPLATE/CTU_PowerPoint_Template.pptx` |
+| Số liệu cải tiến dạng máy đọc | `Reports/My_reports/Latex/tools/out/improvements.json` |
+| Hình cải tiến (slide 21–27) | `Reports/My_reports/Latex/figures/generated/imp_coins_psnr.png`, `imp_screening_codecs.png`, `imp_ratio_natural.png`, `imp_chi2_2x2.png`, `imp_full8000.png`, `imp_time.png` |
+| Ảnh trước/sau ảnh coins (slide 21) | `SOURCES/results/improvements/single/fig_none_grid.png`, `fig_png_grid.png` |
+| Hình tái hiện (slide 12, 14, 15) | `Reports/My_reports/Latex/figures/generated/linnaeus5_samples.png`, `kpa_attack.png`, `chi2_steganalysis.png` |
+| Ảnh dự phòng demo (slide 28–29) | `Reports/My_reports/Latex/figures/ui/*.png` (**bản cũ trước I4**; nên chụp lại, xem giả định 3) |
+| Tham chiếu (không bắt buộc) | `Reports/My_reports/Latex/main.pdf` (để Cowork tra Bảng/Hình); deck cũ `CT204_Slide_BaoCao.pptx` (để giữ phong cách) |
+
+**Lời nhắn gợi ý gửi kèm cho Cowork:**
+> Dựng slide .pptx theo đúng dàn ý `dan_y_slide_v2.md` trên template CTU đính kèm. Giữ nguyên mọi con số, không làm tròn lại, không thêm số không có trong dàn ý. Không đưa code. Chữ ≥ 18 pt, tối đa 6 dòng mỗi slide. Biểu đồ dựng bằng chart gốc PowerPoint từ số trong dàn ý (hoặc từ improvements.json); hình PNG chỉ dùng ở các slide ghi rõ tên file. Cột "Nói" đưa vào speaker notes. Phần 5 dùng màu nhấn riêng và có ô "→ Quyết định" ở các slide 22, 24.
+
+**Sau khi Cowork trả file, kiểm tra lại các số sau** (dễ bị sai khi chép):
+- 99.84 %, 4.575 %
+- 51.18 → 52.94 dB, +8.53 dB, +1.70 đến 1.82 dB
+- 0.99 → 0.66 bpp
+- 14.95 / 15.41 / 14.65 %
+- 16.3 / 16.8 / 47.2 / 99.7 %
+- 45 024 lượt, 712 test
+```
+
 ### Reports/My_reports/Slide/QUY_TRINH.txt
 
-- **Vị trí:** `Reports/My_reports/Slide/QUY_TRINH.txt`  |  **Ngôn ngữ:** text  |  **Dòng:** 28  |  **File 40/88**
+- **Vị trí:** `Reports/My_reports/Slide/QUY_TRINH.txt`  |  **Ngôn ngữ:** text  |  **Dòng:** 28  |  **File 50/128**
 
 ```text
 QUY TRINH LAM SLIDE BAO CAO DO AN CT204 - AN TOAN VA BAO MAT THONG TIN
@@ -8802,7 +11149,7 @@ QUY UOC
 
 ### SOURCES/.gitignore
 
-- **Vị trí:** `SOURCES/.gitignore`  |  **Ngôn ngữ:** gitignore  |  **Dòng:** 24  |  **File 41/88**
+- **Vị trí:** `SOURCES/.gitignore`  |  **Ngôn ngữ:** gitignore  |  **Dòng:** 24  |  **File 51/128**
 
 ```gitignore
 # Python
@@ -8833,7 +11180,7 @@ dist/
 
 ### SOURCES/.python-version
 
-- **Vị trí:** `SOURCES/.python-version`  |  **Ngôn ngữ:** unknown  |  **Dòng:** 1  |  **File 42/88**
+- **Vị trí:** `SOURCES/.python-version`  |  **Ngôn ngữ:** unknown  |  **Dòng:** 1  |  **File 52/128**
 
 ```
 3.12.8
@@ -8841,7 +11188,7 @@ dist/
 
 ### SOURCES/app.py
 
-- **Vị trí:** `SOURCES/app.py`  |  **Ngôn ngữ:** python  |  **Dòng:** 34  |  **File 43/88**
+- **Vị trí:** `SOURCES/app.py`  |  **Ngôn ngữ:** python  |  **Dòng:** 34  |  **File 53/128**
 
 ```python
 """CT204 Hybrid Crypto-Steganography — offline Tkinter desktop app (Phase 6A).
@@ -8882,7 +11229,7 @@ if __name__ == "__main__":
 
 ### SOURCES/configs/default.yaml
 
-- **Vị trí:** `SOURCES/configs/default.yaml`  |  **Ngôn ngữ:** yaml  |  **Dòng:** 35  |  **File 44/88**
+- **Vị trí:** `SOURCES/configs/default.yaml`  |  **Ngôn ngữ:** yaml  |  **Dòng:** 35  |  **File 54/128**
 
 ```yaml
 # Default configuration — single source of truth for all algorithm parameters.
@@ -8922,9 +11269,37 @@ benchmark:
   csv_name: benchmark_results.csv
 ```
 
+### SOURCES/configs/improvements.yaml
+
+- **Vị trí:** `SOURCES/configs/improvements.yaml`  |  **Ngôn ngữ:** yaml  |  **Dòng:** 21  |  **File 55/128**
+
+```yaml
+# Phase 7 improvements (Plans/05_IMPROVEMENTS) — optional, every feature OFF by default.
+# configs/default.yaml stays the single source of the Phase 1–4 reproduction parameters;
+# this file only adds parameters for C1 (lossless compression) and C2 (LSB matching).
+# Load with src.improvements.config_ext.load_improvements_config().
+
+compression:                  # C1 — 01_SPEC_COMPRESSION.md
+  enabled: false              # default OFF (R1.5): ciphertext/stego identical to baseline
+  codec: zlib                 # zlib | lzma | png
+  zlib_level: 9               # zlib.compress level 0..9
+  lzma_preset: 9              # lzma.compress preset 0..9 (.xz container, CRC check)
+  png_level: 9                # cv2.IMWRITE_PNG_COMPRESSION 0..9
+
+stego_ext:                    # C2 — 02_SPEC_LSB_MATCHING.md
+  mode: replacement           # replacement | matching
+  matching_seed: 7            # rng seed for ±1 / OPAP tie-breaking
+
+benchmark_ext:                # I3 — scripts/run_improvements_benchmark.py
+  codecs: [none, zlib, lzma, png]
+  modes: [replacement, matching]
+  secret_mode: fixed          # fixed | dataset
+  csv_name: improvements_results.csv
+```
+
 ### SOURCES/data/linnaeus5/.gitkeep
 
-- **Vị trí:** `SOURCES/data/linnaeus5/.gitkeep`  |  **Ngôn ngữ:** unknown  |  **Dòng:** 0  |  **File 45/88**
+- **Vị trí:** `SOURCES/data/linnaeus5/.gitkeep`  |  **Ngôn ngữ:** unknown  |  **Dòng:** 0  |  **File 56/128**
 
 ```
 
@@ -8932,7 +11307,7 @@ benchmark:
 
 ### SOURCES/data/sample/.gitkeep
 
-- **Vị trí:** `SOURCES/data/sample/.gitkeep`  |  **Ngôn ngữ:** unknown  |  **Dòng:** 0  |  **File 46/88**
+- **Vị trí:** `SOURCES/data/sample/.gitkeep`  |  **Ngôn ngữ:** unknown  |  **Dòng:** 0  |  **File 57/128**
 
 ```
 
@@ -8940,7 +11315,7 @@ benchmark:
 
 ### SOURCES/packaging/ct204_app.spec
 
-- **Vị trí:** `SOURCES/packaging/ct204_app.spec`  |  **Ngôn ngữ:** unknown  |  **Dòng:** 76  |  **File 47/88**
+- **Vị trí:** `SOURCES/packaging/ct204_app.spec`  |  **Ngôn ngữ:** unknown  |  **Dòng:** 84  |  **File 58/128**
 
 ```
 # -*- mode: python ; coding: utf-8 -*-
@@ -8953,6 +11328,9 @@ ROOT = Path(SPECPATH).resolve().parent
 # 1. Chọn đúng tài nguyên cần nhúng (không nhúng 8.000 ảnh gốc Linnaeus 5)
 datas = [
     (str(ROOT / "configs" / "default.yaml"), "configs"),
+    # Phase 7: codec levels, matching seed and UI defaults (src/improvements/config_ext.py
+    # reads it from _MEIPASS/configs when frozen)
+    (str(ROOT / "configs" / "improvements.yaml"), "configs"),
     (str(ROOT / "data" / "sample" / "cover.jpg"), "data/sample"),
 ]
 
@@ -8960,6 +11338,11 @@ optional_files = [
     (ROOT / "data" / "sample" / "secret.png", "data/sample"),
     (ROOT / "results" / "benchmark_summary_table2.csv", "results"),
     (ROOT / "results" / "benchmark_results.csv", "results"),
+    # Phase 7 benchmark (Tab 4 "Nạp CSV cải tiến"), only when the full run has produced them
+    (ROOT / "results" / "improvements" / "improvements_summary_table2.csv", "results/improvements"),
+    (ROOT / "results" / "improvements" / "improvements_results.csv", "results/improvements"),
+    # Phase 7 I5: summary of the full 8,000-image png + matching run (24,000 runs)
+    (ROOT / "results" / "improvements" / "full8000_png_matching_summary_table2.csv", "results/improvements"),
 ]
 for src_path, dest_dir in optional_files:
     if src_path.is_file():
@@ -9023,18 +11406,20 @@ coll = COLLECT(
 
 ### SOURCES/pytest.ini
 
-- **Vị trí:** `SOURCES/pytest.ini`  |  **Ngôn ngữ:** ini  |  **Dòng:** 4  |  **File 48/88**
+- **Vị trí:** `SOURCES/pytest.ini`  |  **Ngôn ngữ:** ini  |  **Dòng:** 6  |  **File 59/128**
 
 ```ini
 [pytest]
 pythonpath = .
 testpaths = tests
 addopts = -ra
+markers =
+    slow: long-running tests (dataset / many images); deselect with -m "not slow"
 ```
 
 ### SOURCES/README.md
 
-- **Vị trí:** `SOURCES/README.md`  |  **Ngôn ngữ:** markdown  |  **Dòng:** 152  |  **File 49/88**
+- **Vị trí:** `SOURCES/README.md`  |  **Ngôn ngữ:** markdown  |  **Dòng:** 291  |  **File 60/128**
 
 ````markdown
 # SOURCES – Mã nguồn Python
@@ -9079,8 +11464,15 @@ metrics: visual (cover ↔ stego) · security (secret ↔ encrypted, và trên s
 | `src/metrics/visual.py` | MSE, PSNR, SSIM (Gaussian σ = 1,5 kiểu MATLAB) |
 | `src/metrics/security.py` | `measure_enc_time`, NPCR, UACI, entropy, hệ số tương quan, tương quan điểm ảnh kề nhau, `compute_dual_security_metrics` |
 | `src/ui/` | Ứng dụng Tkinter: `controller.py` không phụ thuộc Tk nên kiểm thử được; còn có `app_window.py`, `tabs/`, `widgets.py`, `worker.py` (luồng nền), `plots.py`, `theme.py` |
+| `configs/improvements.yaml` | Tham số Phase 7 (mặc định **tắt hết**): `compression` (codec, mức nén), `stego_ext` (`mode`, `matching_seed`), `benchmark_ext` (ma trận chạy). Đọc qua `src.improvements.config_ext.load_improvements_config()` |
+| `src/improvements/compression.py` | C1 – nén không mất dữ liệu trước khi mã hóa: blob = `codec_id` (1 byte) + dữ liệu nén (`zlib`, `lzma`, `png`); nén không lợi thì giữ bản thô. `encode_payload` / `decode_payload` (tự nhận biết theo độ dài bản rõ: `== H·W` là thô, `< H·W` là blob nén) |
+| `src/improvements/lsb_matching.py` | C2 – LSB matching ±1 (k = 1) và OPAP (k = 2, 3), là bước hậu xử lý trên `EmbedResult`; trích xuất không đổi |
+| `src/improvements/steganalysis.py` | Kiểm định χ² cặp giá trị (PoV): `pov_chi_square_pvalue`, `chi2_flagged` (p > 0,95) |
+| `src/improvements/pipeline_ext.py` | `run_pipeline_ext`, `hide_ext`, `reveal_ext`: nén → mã hóa → nhúng (replacement/matching) → trích → giải mã → giải nén, kèm chỉ số mới (`compress_ratio`, `bpp`, `change_rate`, `chi2_p`, `npcr_ps`/`uaci_ps`…) |
 | `scripts/run_single.py` | Chạy một cặp ảnh qua 3 thuật toán, xuất ảnh và histogram (Hình 4–5 của bài báo) |
 | `scripts/run_benchmark.py` | Chạy hàng loạt trên Linnaeus 5, xuất CSV (Bảng 2 của bài báo) |
+| `scripts/run_improvements_single.py`, `scripts/run_improvements_benchmark.py` | Phase 7: ma trận thuật toán × codec × kiểu nhúng trên một cặp ảnh / trên Linnaeus 5 |
+| `scripts/make_manifest.py` | Ghi manifest JSON tái lập (commit git, lệnh, cấu hình + SHA-256, phiên bản thư viện, CPU/OS) |
 | `notebooks/visualize_results.ipynb` | Phân tích và vẽ biểu đồ từ CSV benchmark |
 | `packaging/ct204_app.spec` | Cấu hình PyInstaller (chế độ onedir) |
 
@@ -9142,6 +11534,121 @@ Ví dụ chạy thử 50 ảnh:
 .\.venv\Scripts\python.exe -m scripts.run_benchmark --limit 50 --secret-size 156 156
 ```
 
+### Cải tiến Phase 7 (nén C1 + LSB matching C2)
+
+Chi tiết thiết kế ở [`Plans/05_IMPROVEMENTS/`](../Plans/05_IMPROVEMENTS/README.md). Các tính năng mới đều **tắt mặc định**: không bật gì thì bản mã và ảnh stego trùng từng bit với bản phục dựng. Ảnh stego cũ vẫn giải được, vì header 16 byte không đổi và việc giải nén được tự nhận biết theo độ dài bản rõ.
+
+**Một cặp ảnh** (ghi vào `results/improvements/single/`: ảnh, lưới histogram theo codec, `improvements_single.csv` và manifest):
+
+```powershell
+.\.venv\Scripts\python.exe -m scripts.run_improvements_single
+```
+
+**Benchmark Linnaeus 5** (ghi vào `results/improvements/`):
+
+```powershell
+.\.venv\Scripts\python.exe -m scripts.run_improvements_benchmark --secret-size 156 156 --cache-chaotic-mask
+```
+
+| Tùy chọn | Ý nghĩa |
+|---|---|
+| `--ciphers ...` | Thuật toán (mặc định `benchmark.ciphers` trong `default.yaml`) |
+| `--codecs none zlib lzma png` | Codec nén; `none` là không nén (mặc định `benchmark_ext.codecs`) |
+| `--modes replacement matching` | Kiểu nhúng (mặc định `benchmark_ext.modes`) |
+| `--stride K` | Chỉ lấy mỗi ảnh thứ K (`all_entries[::K]`, trước `--limit`); `--stride 8` cho đúng 1.000 ảnh phân tầng (5 lớp × (150 `train` + 50 `test`)). `image_index` giữ chỉ số gốc trong 8.000 ảnh |
+| `--secret-mode fixed\|dataset` | `fixed`: một ảnh bí mật cho mọi ảnh phủ; `dataset`: ảnh bí mật của ảnh phủ *i* là ảnh Linnaeus thứ `(i + 1) mod N` (cần `--secret-size`) |
+| `--improvements-config PATH` | Tệp YAML khác thay cho `configs/improvements.yaml` |
+| `--data-dir`, `--secret`, `--secret-size`, `--limit`, `--vary-key-per-image`, `--cache-chaotic-mask`, `--out-dir`, `--csv-name`, `--config`, `--quiet` | Như `run_benchmark` |
+
+Chương trình xuất ba tệp:
+- `improvements_results.csv`: các cột của `benchmark_results.csv` cộng thêm `codec, compressed, stego_mode, raw_len, blob_len, ct_len, compress_ratio, bpp, change_rate, compress_time_s, total_time_s, enc_overlap_n, npcr_ps, uaci_ps, chi2_p, chi2_flagged, chi2_p_cover, secret_name`;
+- `improvements_summary_table2.csv`: trung bình theo `(cipher, codec, stego_mode)`;
+- `improvements_manifest.json`: manifest tái lập của lượt chạy.
+
+**Đối chứng pipeline gốc trên cùng tập con** (gọi `src.pipeline.run_pipeline` lõi, cùng cột với `benchmark_results.csv`, ghi vào `results/baseline_subset/` kèm `benchmark_manifest.json`):
+
+```powershell
+.\.venv\Scripts\python.exe -m scripts.run_baseline_subset --stride 8 --secret-size 156 156 --cache-chaotic-mask
+```
+
+**Manifest cho một lượt chạy bất kỳ** (mọi thứ sau `--` là tham số của lệnh được ghi lại):
+
+```powershell
+.\.venv\Scripts\python.exe -m scripts.make_manifest --out results/baseline_rerun/benchmark_manifest.json -- --secret-size 156 156 --cache-chaotic-mask
+```
+
+### Khảo sát cải tiến (I5)
+
+Các lệnh dưới đây là đúng các lệnh đã chạy, được ghi lại trong manifest của từng lượt (commit `f2ab82e`). Chạy chúng trong `SOURCES/`.
+
+| Lượt | Lệnh | Đầu ra |
+|---|---|---|
+| Đối chứng (1.000 ảnh) | `.\.venv\Scripts\python.exe -m scripts.run_baseline_subset --stride 8 --secret-size 156 156 --cache-chaotic-mask --out-dir results/baseline_rerun` | `results/baseline_rerun/` |
+| A – 4 codec (1.000 ảnh) | `... -m scripts.run_improvements_benchmark --stride 8 --secret-size 156 156 --modes replacement --cache-chaotic-mask --out-dir results/improvements` | `improvements_*` |
+| B – 2×2 (1.000 ảnh) | `... -m scripts.run_improvements_benchmark --stride 8 --ciphers aes --codecs none png --modes replacement matching --secret-size 156 156 --out-dir results/improvements --csv-name runB_matching_2x2_results.csv` | `runB_matching_2x2_*` |
+| C – bí mật tự nhiên (1.000 ảnh) | `... -m scripts.run_improvements_benchmark --stride 8 --ciphers aes --codecs none png --modes replacement --secret-mode dataset --secret-size 156 156 --out-dir results/improvements --csv-name runC_dataset_secret_results.csv` | `runC_dataset_secret_*` |
+| D – `coins` 246×300 | `... -m scripts.run_improvements_single` | `single/` |
+| Toàn phần (8.000 ảnh) | `... -m scripts.run_improvements_benchmark --ciphers 3des aes chaotic --codecs png --modes matching --secret-size 156 156 --cache-chaotic-mask --out-dir results/improvements --csv-name full8000_png_matching_results.csv` | `full8000_png_matching_*` |
+
+Notebook [`notebooks/improvements_analysis.ipynb`](notebooks/improvements_analysis.ipynb) đã được thực thi sẵn. Nó chỉ đọc các CSV và manifest trên, và gồm:
+
+- nghiệm thu R-REG-2 và R-ACC-1..5;
+- cách chọn mẫu phân tầng;
+- bảng trước/sau trên `coins`;
+- so sánh 4 codec, phân bố tỷ lệ nén trên ảnh tự nhiên và bảng 2×2 χ²;
+- đối đầu 8.000 ảnh;
+- tách `compress_time_s` khỏi `enc_time_s`.
+
+Khảo sát gồm hai giai đoạn, cùng commit sạch `f2ab82e`, có manifest SHA-256 cho mọi CSV:
+
+1. **Sàng lọc trên N = 1.000 ảnh phân tầng `--stride 8`** (5 lớp × (150 `train` + 50 `test`), ảnh bí mật 156×156). Đối chứng là pipeline gốc chạy lại trên đúng 1.000 ảnh đó (`results/baseline_rerun/`); 3.000 dòng của nó trùng tuyệt đối các dòng `image_index % 8 == 0` của CSV chính thức 8.000 ảnh.
+2. **Đối đầu toàn phần trên đủ 8.000 ảnh** (24.000 lượt mỗi bên): cấu hình được chọn `png + matching` so với pipeline bài báo `none + replacement`.
+
+Toàn bộ 45.024 lượt chạy đều khôi phục chính xác 100%.
+
+**Sàng lọc 4 codec trên 1.000 ảnh phân tầng** (AES-128, nhúng replacement, k = 1):
+
+| Cấu hình | ct_len (B) | Tỷ lệ nén | bpp | PSNR (dB) | Bị PoV χ² phát hiện |
+|---|---|---|---|---|---|
+| Pipeline gốc / `none` | 24.352 | 1,000 | 0,991 | 51,18 | 99,7% |
+| `zlib` | 20.640 | 1,180 | 0,840 | 51,90 | 69,8% |
+| `lzma` | 17.520 | 1,390 | 0,713 | 52,61 | 52,4% |
+| `png` | 16.224 | 1,500 | 0,660 | 52,94 | 47,2% |
+
+Bảng 2×2 trên cùng 1.000 ảnh (AES):
+
+| | `replacement` | `matching` |
+|---|---|---|
+| `none` | 99,7% | 16,3% |
+| `png` | 47,2% | 16,8% |
+
+Ô là tỷ lệ bị PoV χ² phát hiện; ảnh phủ sạch là 5,2%. Ở k = 1, `matching` giữ nguyên MSE và PSNR (ΔPSNR = 0).
+
+Trên 1.000 ảnh bí mật tự nhiên (`--secret-mode dataset`), tỷ lệ nén `png` có trung vị 1,53 và dao động 1,15–5,42.
+
+**Đối đầu toàn phần trên 8.000 ảnh** (gốc `none + replacement` → cải tiến `png + matching`):
+
+| Chỉ số | 3DES | AES-128 | Chaotic |
+|---|---|---|---|
+| Tải nhúng (bpp) | 0,991 → 0,660 | 0,991 → 0,660 | 0,990 → 0,660 |
+| MSE | 0,4956 → 0,3304 | 0,4958 → 0,3304 | 0,4954 → 0,3303 |
+| PSNR (dB) | 51,18 → 52,94 | 51,18 → 52,94 | 51,18 → 52,94 |
+| SSIM | 0,99686 → 0,99785 | 0,99686 → 0,99785 | 0,99686 → 0,99785 |
+| Bị PoV χ² phát hiện | 99,7%¹ → 14,95% | 99,84% → 15,41% | 99,7%¹ → 14,65% |
+| EncTime + nén png (µs) | 1.303 → 1.259 + 2.476 | 111 → 112 + 2.128 | 31 → 35 + 2.128 |
+
+¹ Lấy từ lượt sàng lọc 1.000 ảnh. Tỷ lệ 99,84% của AES đo trên 8.000 ảnh. Ảnh phủ sạch bị báo nhầm 4,58%.
+
+- **PSNR:** 100% cặp ảnh đều cải thiện, mức tăng +1,70 đến +1,82 dB.
+- **Ảnh `coins` 246×300:** cải tiến giảm từ 3-LSB và phóng ảnh phủ 257×257 xuống 2-LSB, giữ nguyên 256×256, PSNR tăng +8,53 dB (37,95 → 46,48 dB với AES).
+- **Đánh đổi:**
+  - độ dài bản mã rò rỉ độ phức tạp của ảnh;
+  - một lỗi bit làm hỏng toàn bộ phần giải nén;
+  - checksum của codec không phải xác thực;
+  - nén tốn ≈ 2,1–2,5 ms mỗi ảnh;
+  - vượt qua χ² không có nghĩa là an toàn trước RS hay SPAM/SRM.
+- **Phạm vi:** ma trận codec × kiểu nhúng chỉ khảo sát trên 1.000 ảnh. Riêng `png + matching` được chạy đủ 8.000 ảnh.
+
 ### Ứng dụng desktop
 
 ```powershell
@@ -9153,6 +11660,12 @@ Ví dụ chạy thử 50 ảnh:
 
 `--smoke` dựng đủ 4 tab rồi tự thoát, dùng để kiểm tra khởi động.
 
+Các tùy chọn Phase 7 trong giao diện (mặc định lấy từ `configs/improvements.yaml`, tức đúng như bài báo):
+- **Tab 1**: mục "4. Cải tiến" có ô *Nén lossless trước mã hóa* kèm codec (`zlib`, `lzma`, `png`) và kiểu nhúng (*LSB replacement* / *LSB matching ±1*). Sau khi chạy, tab hiện `raw_len → ct_len (×tỷ lệ)`, số LSB, có phóng ảnh phủ hay không, change rate và χ² p. Histogram bản mã vẽ trên đúng `ct_len` byte.
+- **Tab 2**: không có ô chọn nào. Dòng *Phát hiện nén: Có (codec) / Không* cho biết kết quả tự nhận biết. Nếu giải nén lỗi (thường do sai khóa với Chaotic hoặc payload bị sửa), kết quả báo ở giai đoạn `decompress`.
+- **Tab 3**: chọn codec và kiểu nhúng áp dụng cho cả 3 thuật toán; bảng có thêm cột *Nén*, *Kiểu nhúng*, `ct_len`, change rate, χ² p.
+- **Tab 4**: nút *Nạp CSV cải tiến* đọc `results/improvements/`. Bộ lọc *Codec* / *Kiểu nhúng* chọn đúng một cấu hình để tính bảng và biểu đồ; với CSV gốc, hai bộ lọc này bị tắt.
+
 ### Đóng gói `.exe`
 
 ```powershell
@@ -9162,7 +11675,7 @@ Ví dụ chạy thử 50 ảnh:
 .\.venv\Scripts\pyinstaller.exe packaging\ct204_app.spec
 ```
 
-Kết quả nằm ở `dist/CT204_CryptoStego/CT204_CryptoStego.exe`. Bản đóng gói có kèm cấu hình, ảnh mẫu và CSV kết quả, nhưng không kèm 8.000 ảnh Linnaeus 5. Cache Numba được đặt trong thư mục tạm của hệ điều hành.
+Kết quả nằm ở `dist/CT204_CryptoStego/CT204_CryptoStego.exe`. Bản đóng gói có kèm cấu hình (`default.yaml`, `improvements.yaml`), ảnh mẫu và CSV kết quả (gồm cả `improvements_{summary_table2,results}.csv` và `full8000_png_matching_summary_table2.csv` trong `results/improvements/` nếu đã chạy benchmark), nhưng không kèm 8.000 ảnh Linnaeus 5. Cache Numba được đặt trong thư mục tạm của hệ điều hành.
 
 ## Kiểm thử
 
@@ -9179,13 +11692,24 @@ Kết quả nằm ở `dist/CT204_CryptoStego/CT204_CryptoStego.exe`. Bản đó
 | `tests/test_lsb.py` | Nhúng/trích xuất, header và CRC, chọn `num_lsb`, phóng to ảnh phủ |
 | `tests/test_metrics.py` | Các công thức MSE/PSNR/SSIM/NPCR/UACI/entropy/tương quan |
 | `tests/test_pipeline.py` | Đầu cuối: ảnh khôi phục trùng khớp, MSE = 0 |
-| `tests/test_ui_controller.py` | Controller của UI: chế độ khóa, Tamper Lab, so sánh, dashboard |
+| `tests/test_ui_controller.py` | Controller của UI: chế độ khóa, Tamper Lab, so sánh, dashboard; Phase 7 R-UI-1…7 và luồng widget Tab 1 → PNG → Tab 2 |
+| `tests/test_compression.py`, `tests/test_pipeline_ext.py` | Phase 7 – nén C1 và pipeline mở rộng (R-COMP, R-REG) |
+| `tests/test_lsb_matching.py`, `tests/test_steganalysis.py` | Phase 7 – LSB matching / OPAP (R-LSBM) và χ² (R-STEG) |
+| `tests/test_improvements_scripts.py`, `tests/test_make_manifest.py` | Phase 7 – script benchmark cải tiến (bộ dữ liệu giả lập nhỏ) và manifest |
 
-Tổng cộng có 347 bài kiểm thử, chạy mất khoảng 40 giây.
+Tổng cộng có 712 bài kiểm thử. Bộ nhanh (`-m "not slow"`, 710 bài) chạy mất khoảng 1,5 phút; 2 bài `slow` cần bộ Linnaeus 5:
+
+```powershell
+.\.venv\Scripts\pytest.exe -q -m "not slow"
+```
+```powershell
+.\.venv\Scripts\pytest.exe -q -m slow
+```
 
 ## Lưu ý
 
-- **Không hard-code tham số.** Mọi giá trị đều lấy từ `configs/default.yaml`.
+- **Không hard-code tham số.** Mọi giá trị đều lấy từ `configs/default.yaml`; tham số cải tiến Phase 7 lấy từ `configs/improvements.yaml`.
+- **Phase 7 không sửa mã lõi Phase 1–4** (`src/crypto/`, `src/stego/lsb.py`, `src/pipeline.py`, `src/metrics/`, `scripts/run_single.py`, `scripts/run_benchmark.py`, `configs/default.yaml`). Kiểm tra bằng `git diff --stat v1.0-baseline -- <các tệp lõi>`, kết quả phải rỗng.
 - **Khóa sinh tất định từ `crypto.key_seed`** nên các lần chạy cho kết quả lặp lại được. Khóa không bao giờ được lưu trong ảnh stego.
 - **Đo EncTime chỉ tính `cipher.encrypt`**, dùng `time.perf_counter()`. Thuật toán Chaotic được chạy khởi động một lần trước để loại thời gian biên dịch JIT.
 - **Bỏ qua khi commit:** `data/linnaeus5/` và các kết quả chạy tùy ý được bỏ qua qua `SOURCES/.gitignore`. Chỉ hai CSV chính thức và `results/single/` được commit.
@@ -9193,7 +11717,7 @@ Tổng cộng có 347 bài kiểm thử, chạy mất khoảng 40 giây.
 
 ### SOURCES/requirements.txt
 
-- **Vị trí:** `SOURCES/requirements.txt`  |  **Ngôn ngữ:** text  |  **Dòng:** 23  |  **File 50/88**
+- **Vị trí:** `SOURCES/requirements.txt`  |  **Ngôn ngữ:** text  |  **Dòng:** 23  |  **File 61/128**
 
 ```text
 # Cryptography
@@ -9223,15 +11747,280 @@ pytest>=8.2.0,<9.0.0
 
 ### SOURCES/results/.gitkeep
 
-- **Vị trí:** `SOURCES/results/.gitkeep`  |  **Ngôn ngữ:** unknown  |  **Dòng:** 0  |  **File 51/88**
+- **Vị trí:** `SOURCES/results/.gitkeep`  |  **Ngôn ngữ:** unknown  |  **Dòng:** 0  |  **File 62/128**
 
 ```
 
+```
+
+### SOURCES/results/baseline_rerun/benchmark_manifest.json
+
+- **Vị trí:** `SOURCES/results/baseline_rerun/benchmark_manifest.json`  |  **Ngôn ngữ:** json  |  **Dòng:** 174  |  **File 63/128**
+
+```json
+{
+  "manifest_version": 1,
+  "created_utc": "2026-12-02T20:59:13+00:00",
+  "created_local": "2026-12-03T03:59:13+07:00",
+  "git": {
+    "commit": "f2ab82e634a73f324829cdcbd813026cd758e67d",
+    "short": "f2ab82e",
+    "branch": "main",
+    "tags": [],
+    "dirty": false
+  },
+  "command": {
+    "script": "scripts.run_baseline_subset",
+    "args": [
+      "--stride",
+      "8",
+      "--secret-size",
+      "156",
+      "156",
+      "--cache-chaotic-mask",
+      "--out-dir",
+      "results/baseline_rerun"
+    ],
+    "cmdline": ".\\.venv\\Scripts\\python.exe -m scripts.run_baseline_subset --stride 8 --secret-size 156 156 --cache-chaotic-mask --out-dir results/baseline_rerun",
+    "cwd": "SOURCES"
+  },
+  "configs": {
+    "default.yaml": {
+      "sha256": "15c9ff40cbbd6f7ad6b483f2eb79490b5b216bd248bca0924390b4701848a774",
+      "content": {
+        "paths": {
+          "data_dir": "data/linnaeus5",
+          "sample_dir": "data/sample",
+          "results_dir": "results"
+        },
+        "crypto": {
+          "key_seed": 2025,
+          "des3": {
+            "key_bytes": 24,
+            "iv_bytes": 8
+          },
+          "aes": {
+            "key_bytes": 16,
+            "iv_bytes": 16
+          },
+          "chaotic": {
+            "x0": 0.785398,
+            "r": 3.999,
+            "ecc_seed": 42
+          }
+        },
+        "stego": {
+          "cover_size": [
+            256,
+            256
+          ],
+          "max_lsb": 3,
+          "header_lsb": 1,
+          "scale_up_interpolation": "cubic"
+        },
+        "secret": {
+          "path": "data/sample/secret.png",
+          "resize": null
+        },
+        "benchmark": {
+          "ciphers": [
+            "3des",
+            "aes",
+            "chaotic"
+          ],
+          "splits": [
+            "train",
+            "test"
+          ],
+          "csv_name": "benchmark_results.csv"
+        }
+      }
+    },
+    "improvements.yaml": {
+      "sha256": "fb2609f953d270171943730a49802d8824fa2838b6078df756dde19c8d47576a",
+      "content": {
+        "compression": {
+          "enabled": false,
+          "codec": "zlib",
+          "zlib_level": 9,
+          "lzma_preset": 9,
+          "png_level": 9
+        },
+        "stego_ext": {
+          "mode": "replacement",
+          "matching_seed": 7
+        },
+        "benchmark_ext": {
+          "codecs": [
+            "none",
+            "zlib",
+            "lzma",
+            "png"
+          ],
+          "modes": [
+            "replacement",
+            "matching"
+          ],
+          "secret_mode": "fixed",
+          "csv_name": "improvements_results.csv"
+        }
+      }
+    }
+  },
+  "libraries": {
+    "python": "3.12.8",
+    "numpy": "2.2.6",
+    "numba": "0.68.1",
+    "opencv": "4.14.0.94",
+    "scikit-image": "0.26.0",
+    "pycryptodome": "3.24.1",
+    "scipy": "1.18.1",
+    "pandas": "2.3.3",
+    "pyyaml": "6.0.4"
+  },
+  "machine": {
+    "cpu": "Intel(R) Core(TM) i3-1005G1 CPU @ 1.20GHz",
+    "logical_cores": 4,
+    "machine": "AMD64",
+    "os": "Windows-11-10.0.26100-SP0",
+    "python_executable": "E:\\COMPUTER SCIENCE\\NAM4_HK1_(2026-2027)\\CT204_Information Security\\Project\\SOURCES\\.venv\\Scripts\\python.exe",
+    "python_implementation": "CPython"
+  },
+  "files": {
+    "results/baseline_rerun/benchmark_results.csv": {
+      "sha256": "5580001a002dae27d7dae8e2abe92d213b3ca5ca3664b2d539b61b0bce8aa2ac",
+      "bytes": 879407
+    },
+    "results/baseline_rerun/benchmark_summary_table2.csv": {
+      "sha256": "f62751f7654b05ba786405683ddccee3afefcd01907f2c88b52c8de57097bf4f",
+      "bytes": 1223
+    }
+  },
+  "extra": {
+    "pipeline": "src.pipeline.run_pipeline (Phase 1-4, unchanged)",
+    "stride": 8,
+    "limit": null,
+    "n_cover_images": 1000,
+    "n_rows": 3000,
+    "image_index_first_last": [
+      0,
+      7992
+    ],
+    "images_per_split_class": {
+      "test/berry": 50,
+      "test/bird": 50,
+      "test/dog": 50,
+      "test/flower": 50,
+      "test/other": 50,
+      "train/berry": 150,
+      "train/bird": 150,
+      "train/dog": 150,
+      "train/flower": 150,
+      "train/other": 150
+    },
+    "secret": "E:\\COMPUTER SCIENCE\\NAM4_HK1_(2026-2027)\\CT204_Information Security\\Project\\SOURCES\\data\\sample\\secret.png",
+    "secret_shape": [
+      156,
+      156
+    ],
+    "ciphers": [
+      "3des",
+      "aes",
+      "chaotic"
+    ],
+    "elapsed_s": 172.23096230000374,
+    "seconds_per_cover": 0.17223096230000373
+  }
+}
+```
+
+### SOURCES/results/baseline_rerun/benchmark_summary_table2.csv
+
+- **Vị trí:** `SOURCES/results/baseline_rerun/benchmark_summary_table2.csv`  |  **Ngôn ngữ:** unknown  |  **Dòng:** 4  |  **File 64/128**
+
+```
+cipher,n_images,exact_recovery_rate,avg_mse,avg_psnr,avg_ssim,avg_enc_time_s,avg_npcr_enc,avg_uaci_enc,avg_corr_enc,avg_entropy_stego,avg_entropy_enc,avg_npcr_stego,avg_uaci_stego,avg_corr_stego,std_mse,std_psnr,std_ssim,std_enc_time_s
+3des,1000,1.0,0.4956162109375,51.179359820142984,0.9969068409645045,0.0016100817001133692,99.65483234714003,30.32533098709569,0.006174365725314,7.456896063019699,7.992845396210414,49.56162109375,0.19435929840686275,0.999895177595714,0.0011277559101573935,0.009881815583334888,0.0020422558583866233,0.001444252632980755
+aes,1000,1.0,0.49579037475585935,51.17783383875182,0.9969056874532268,0.00014629940005397656,99.5767587113741,30.348277706874978,-0.0014482026898414294,7.45689396915753,7.991892331246761,49.579037475585935,0.19442759794347428,0.9998951501577233,0.0011231122560404752,0.009837059421765769,0.002054986357137807,0.0001352729418832688
+chaotic,1000,1.0,0.4954623616536459,51.18070781169791,0.996905460024912,4.3470500022522176e-05,99.5562130177515,30.512417656082807,-0.013358962569231934,7.456896652879504,7.993182393818888,49.546236165364576,0.1942989653543709,0.9998952271729225,0.0011094953799266635,0.009724050659819843,0.0020517266695471814,6.647846581643108e-05
+```
+
+### SOURCES/results/baseline_rerun/compare_vs_official.md
+
+- **Vị trí:** `SOURCES/results/baseline_rerun/compare_vs_official.md`  |  **Ngôn ngữ:** markdown  |  **Dòng:** 66  |  **File 65/128**
+
+```markdown
+# So sánh baseline chạy lại với CSV chính thức (R-REG-2) – 2026-12-03
+
+Lệnh: `run_benchmark --limit 200 --secret-size 156 156 --cache-chaotic-mask --out-dir results/baseline_rerun`.
+Bỏ qua các cột EncTime (được phép lệch). Dung sai tuyệt đối: 1e-12 (chi tiết), 1e-9 (tóm tắt).
+
+Bản rút gọn `--limit 200`: so 600 dòng chạy lại với 600 dòng đầu của CSV chính thức; bảng tóm tắt chính thức được tính lại trên đúng các dòng đó. Lần chạy đầy đủ 8.000 ảnh để ngay trước I3.
+
+## Chi tiết (`benchmark_results.csv`)
+
+| Cột | Kết quả | max |Δ| |
+|---|---|---|
+| `image_index` | OK | — |
+| `split` | OK | — |
+| `class_name` | OK | — |
+| `image_name` | OK | — |
+| `cipher` | OK | — |
+| `secret_h` | OK | — |
+| `secret_w` | OK | — |
+| `cover_used_h` | OK | — |
+| `cover_used_w` | OK | — |
+| `num_lsb` | OK | — |
+| `was_scaled_up` | OK | — |
+| `exact_recovery` | OK | — |
+| `mse` | OK | 0 |
+| `psnr` | OK | 0 |
+| `ssim` | OK | 0 |
+| `npcr_enc` | OK | 0 |
+| `uaci_enc` | OK | 0 |
+| `corr_enc` | OK | 0 |
+| `entropy_enc` | OK | 0 |
+| `npcr_stego` | OK | 0 |
+| `uaci_stego` | OK | 0 |
+| `corr_stego` | OK | 0 |
+| `entropy_stego` | OK | 0 |
+
+## Tóm tắt (`benchmark_summary_table2.csv`)
+
+| Cột | Kết quả | max |Δ| |
+|---|---|---|
+| `cipher` | OK | — |
+| `n_images` | OK | — |
+| `exact_recovery_rate` | OK | 0 |
+| `avg_mse` | OK | 5.55e-17 |
+| `avg_psnr` | OK | 2.13e-14 |
+| `avg_ssim` | OK | 1.11e-16 |
+| `avg_npcr_enc` | OK | 2.84e-14 |
+| `avg_uaci_enc` | OK | 0 |
+| `avg_corr_enc` | OK | 2.17e-19 |
+| `avg_entropy_stego` | OK | 1.78e-15 |
+| `avg_entropy_enc` | OK | 0 |
+| `avg_npcr_stego` | OK | 0 |
+| `avg_uaci_stego` | OK | 5.55e-17 |
+| `avg_corr_stego` | OK | 1.11e-16 |
+| `std_mse` | OK | 7.24e-17 |
+| `std_psnr` | OK | 4.35e-16 |
+| `std_ssim` | OK | 9.04e-17 |
+
+## EncTime trung bình (s)
+
+| Cipher | Chính thức (600 dòng đầu) | Chạy lại |
+|---|---|---|
+| 3des | 1.321e-03 | 2.639e-03 |
+| aes | 1.201e-04 | 2.154e-04 |
+| chaotic | 3.786e-05 | 7.813e-05 |
+
+**Kết luận R-REG-2: ĐẠT** (cột lệch: chi tiết 0, tóm tắt 0)
 ```
 
 ### SOURCES/results/benchmark_summary_table2.csv
 
-- **Vị trí:** `SOURCES/results/benchmark_summary_table2.csv`  |  **Ngôn ngữ:** unknown  |  **Dòng:** 4  |  **File 52/88**
+- **Vị trí:** `SOURCES/results/benchmark_summary_table2.csv`  |  **Ngôn ngữ:** unknown  |  **Dòng:** 4  |  **File 66/128**
 
 ```
 cipher,n_images,exact_recovery_rate,avg_mse,avg_psnr,avg_ssim,avg_enc_time_s,avg_npcr_enc,avg_uaci_enc,avg_corr_enc,avg_entropy_stego,avg_entropy_enc,avg_npcr_stego,avg_uaci_stego,avg_corr_stego,std_mse,std_psnr,std_ssim,std_enc_time_s
@@ -9240,9 +12029,1023 @@ aes,8000,1.0,0.4957732404073079,51.177983925268784,0.9968600947869393,0.00011105
 chaotic,8000,1.0,0.4954386266072591,51.18091587778133,0.9968596310719224,3.130217578291195e-05,99.5562130177515,30.512417656082807,-0.013358962569231934,7.46633539141385,7.993182393818888,49.54386266072591,0.1942896574930428,0.9998945303440196,0.0011100317852992911,0.00973018163351573,0.0019003567078307105,1.1531216157690885e-05
 ```
 
+### SOURCES/results/improvements/full8000_png_matching_manifest.json
+
+- **Vị trí:** `SOURCES/results/improvements/full8000_png_matching_manifest.json`  |  **Ngôn ngữ:** json  |  **Dòng:** 181  |  **File 67/128**
+
+```json
+{
+  "manifest_version": 1,
+  "created_utc": "2026-12-02T22:00:55+00:00",
+  "created_local": "2026-12-03T05:00:55+07:00",
+  "git": {
+    "commit": "f2ab82e634a73f324829cdcbd813026cd758e67d",
+    "short": "f2ab82e",
+    "branch": "main",
+    "tags": [],
+    "dirty": false
+  },
+  "command": {
+    "script": "scripts.run_improvements_benchmark",
+    "args": [
+      "--ciphers",
+      "3des",
+      "aes",
+      "chaotic",
+      "--codecs",
+      "png",
+      "--modes",
+      "matching",
+      "--secret-size",
+      "156",
+      "156",
+      "--cache-chaotic-mask",
+      "--out-dir",
+      "results/improvements",
+      "--csv-name",
+      "full8000_png_matching_results.csv"
+    ],
+    "cmdline": ".\\.venv\\Scripts\\python.exe -m scripts.run_improvements_benchmark --ciphers 3des aes chaotic --codecs png --modes matching --secret-size 156 156 --cache-chaotic-mask --out-dir results/improvements --csv-name full8000_png_matching_results.csv",
+    "cwd": "SOURCES"
+  },
+  "configs": {
+    "default.yaml": {
+      "sha256": "15c9ff40cbbd6f7ad6b483f2eb79490b5b216bd248bca0924390b4701848a774",
+      "content": {
+        "paths": {
+          "data_dir": "data/linnaeus5",
+          "sample_dir": "data/sample",
+          "results_dir": "results"
+        },
+        "crypto": {
+          "key_seed": 2025,
+          "des3": {
+            "key_bytes": 24,
+            "iv_bytes": 8
+          },
+          "aes": {
+            "key_bytes": 16,
+            "iv_bytes": 16
+          },
+          "chaotic": {
+            "x0": 0.785398,
+            "r": 3.999,
+            "ecc_seed": 42
+          }
+        },
+        "stego": {
+          "cover_size": [
+            256,
+            256
+          ],
+          "max_lsb": 3,
+          "header_lsb": 1,
+          "scale_up_interpolation": "cubic"
+        },
+        "secret": {
+          "path": "data/sample/secret.png",
+          "resize": null
+        },
+        "benchmark": {
+          "ciphers": [
+            "3des",
+            "aes",
+            "chaotic"
+          ],
+          "splits": [
+            "train",
+            "test"
+          ],
+          "csv_name": "benchmark_results.csv"
+        }
+      }
+    },
+    "improvements.yaml": {
+      "sha256": "fb2609f953d270171943730a49802d8824fa2838b6078df756dde19c8d47576a",
+      "content": {
+        "compression": {
+          "enabled": false,
+          "codec": "zlib",
+          "zlib_level": 9,
+          "lzma_preset": 9,
+          "png_level": 9
+        },
+        "stego_ext": {
+          "mode": "replacement",
+          "matching_seed": 7
+        },
+        "benchmark_ext": {
+          "codecs": [
+            "none",
+            "zlib",
+            "lzma",
+            "png"
+          ],
+          "modes": [
+            "replacement",
+            "matching"
+          ],
+          "secret_mode": "fixed",
+          "csv_name": "improvements_results.csv"
+        }
+      }
+    }
+  },
+  "libraries": {
+    "python": "3.12.8",
+    "numpy": "2.2.6",
+    "numba": "0.68.1",
+    "opencv": "4.14.0.94",
+    "scikit-image": "0.26.0",
+    "pycryptodome": "3.24.1",
+    "scipy": "1.18.1",
+    "pandas": "2.3.3",
+    "pyyaml": "6.0.4"
+  },
+  "machine": {
+    "cpu": "Intel(R) Core(TM) i3-1005G1 CPU @ 1.20GHz",
+    "logical_cores": 4,
+    "machine": "AMD64",
+    "os": "Windows-11-10.0.26100-SP0",
+    "python_executable": "E:\\COMPUTER SCIENCE\\NAM4_HK1_(2026-2027)\\CT204_Information Security\\Project\\SOURCES\\.venv\\Scripts\\python.exe",
+    "python_implementation": "CPython"
+  },
+  "files": {
+    "results/improvements/full8000_png_matching_results.csv": {
+      "sha256": "1d25c6c12e723f780f24a115f7f3588c8af03a04d37ebd634754c801831c72ba",
+      "bytes": 12516612
+    },
+    "results/improvements/full8000_png_matching_summary_table2.csv": {
+      "sha256": "6625b9435b93b8204580b46738cf1a76d5e84c55a490e66204a013a6bd7224d6",
+      "bytes": 2236
+    }
+  },
+  "extra": {
+    "n_cover_images": 8000,
+    "stride": 1,
+    "limit": null,
+    "image_index_first_last": [
+      0,
+      7999
+    ],
+    "n_rows": 24000,
+    "elapsed_s": 1480.7889358999964,
+    "seconds_per_cover": 0.18509861698749955,
+    "seconds_per_run": 0.061699538995833185,
+    "ciphers": [
+      "3des",
+      "aes",
+      "chaotic"
+    ],
+    "codecs": [
+      "png"
+    ],
+    "codec_levels": {
+      "png": 9
+    },
+    "modes": [
+      "matching"
+    ],
+    "secret_mode": "fixed",
+    "secret_size": [
+      156,
+      156
+    ],
+    "matching_seed": 7,
+    "plaintext_sensitivity_cached": true
+  }
+}
+```
+
+### SOURCES/results/improvements/full8000_png_matching_summary_table2.csv
+
+- **Vị trí:** `SOURCES/results/improvements/full8000_png_matching_summary_table2.csv`  |  **Ngôn ngữ:** unknown  |  **Dòng:** 4  |  **File 68/128**
+
+```
+cipher,codec,stego_mode,n_images,exact_recovery_rate,compressed_rate,scaled_up_rate,chi2_flagged_rate,chi2_flagged_rate_cover,avg_mse,avg_psnr,avg_ssim,avg_enc_time_s,avg_compress_time_s,avg_total_time_s,avg_npcr_enc,avg_uaci_enc,avg_corr_enc,avg_entropy_enc,avg_entropy_stego,avg_npcr_stego,avg_uaci_stego,avg_corr_stego,avg_npcr_ps,avg_uaci_ps,avg_ct_len,avg_compress_ratio,avg_bpp,avg_change_rate,avg_num_lsb,avg_chi2_p,avg_chi2_p_cover,std_mse,std_psnr,std_ssim,std_enc_time_s,std_compress_ratio,std_bpp
+3des,png,matching,8000,1.0,1.0,0.0,0.1495,0.04575,0.33041442743937177,52.94023012966343,0.9978530756508545,0.0012585356124945974,0.002475740362488068,0.0037342759749826654,99.56237672583828,29.502649185907103,0.0024389067662985786,7.988123012919631,7.4662573882036725,33.04144274393718,0.12957428527034187,0.9999296136413002,50.95537475345167,16.91580133039409,16224.0,1.500277418161642,0.66015625,0.33041442743937177,1.0,0.2771031594903862,0.11403648800985383,0.0009120429619170822,0.011987779876500699,0.0013346208970623854,0.0011340643144571686,2.220446049250313e-16,0.0
+aes,png,matching,8000,1.0,1.0,0.0,0.154125,0.04575,0.3303591079711914,52.940957421888015,0.9978533129300767,0.00011198580003201642,0.0021280810250418653,0.002240066825073882,99.65483234714003,29.476254012453122,0.00645358253683782,7.989272013958341,7.466254719061355,33.03591079711914,0.12955259136125155,0.9999296315988424,50.967702169625234,17.258600185636386,16224.0,1.500277418161642,0.66015625,0.3303591079711914,1.0,0.2828208722139489,0.11403648800985383,0.0009150851306028992,0.01202971432280449,0.0013356971611864397,0.00012856872167219316,2.220446049250313e-16,0.0
+chaotic,png,matching,8000,1.0,1.0,0.0,0.1465,0.04575,0.3303429559071859,52.94116978676373,0.9978523670614027,3.478812503180961e-05,0.0021276059125793834,0.002162394037611193,99.64860366191972,29.551597964874876,0.008563308761823265,7.988534135123499,7.466258201137829,33.03429559071859,0.12954625721850424,0.9999296309467472,50.3699136868064,16.997678972945526,16221.0,1.500277418161642,0.6600341796875,0.3303429559071859,1.0,0.2766458392659166,0.11403648800985383,0.0009156420461784371,0.0120379405502237,0.0013379156239086947,7.141718147218683e-05,2.220446049250313e-16,0.0
+```
+
+### SOURCES/results/improvements/improvements_manifest.json
+
+- **Vị trí:** `SOURCES/results/improvements/improvements_manifest.json`  |  **Ngôn ngữ:** json  |  **Dòng:** 181  |  **File 69/128**
+
+```json
+{
+  "manifest_version": 1,
+  "created_utc": "2026-12-02T21:13:15+00:00",
+  "created_local": "2026-12-03T04:13:15+07:00",
+  "git": {
+    "commit": "f2ab82e634a73f324829cdcbd813026cd758e67d",
+    "short": "f2ab82e",
+    "branch": "main",
+    "tags": [],
+    "dirty": false
+  },
+  "command": {
+    "script": "scripts.run_improvements_benchmark",
+    "args": [
+      "--stride",
+      "8",
+      "--secret-size",
+      "156",
+      "156",
+      "--modes",
+      "replacement",
+      "--cache-chaotic-mask",
+      "--out-dir",
+      "results/improvements"
+    ],
+    "cmdline": ".\\.venv\\Scripts\\python.exe -m scripts.run_improvements_benchmark --stride 8 --secret-size 156 156 --modes replacement --cache-chaotic-mask --out-dir results/improvements",
+    "cwd": "SOURCES"
+  },
+  "configs": {
+    "default.yaml": {
+      "sha256": "15c9ff40cbbd6f7ad6b483f2eb79490b5b216bd248bca0924390b4701848a774",
+      "content": {
+        "paths": {
+          "data_dir": "data/linnaeus5",
+          "sample_dir": "data/sample",
+          "results_dir": "results"
+        },
+        "crypto": {
+          "key_seed": 2025,
+          "des3": {
+            "key_bytes": 24,
+            "iv_bytes": 8
+          },
+          "aes": {
+            "key_bytes": 16,
+            "iv_bytes": 16
+          },
+          "chaotic": {
+            "x0": 0.785398,
+            "r": 3.999,
+            "ecc_seed": 42
+          }
+        },
+        "stego": {
+          "cover_size": [
+            256,
+            256
+          ],
+          "max_lsb": 3,
+          "header_lsb": 1,
+          "scale_up_interpolation": "cubic"
+        },
+        "secret": {
+          "path": "data/sample/secret.png",
+          "resize": null
+        },
+        "benchmark": {
+          "ciphers": [
+            "3des",
+            "aes",
+            "chaotic"
+          ],
+          "splits": [
+            "train",
+            "test"
+          ],
+          "csv_name": "benchmark_results.csv"
+        }
+      }
+    },
+    "improvements.yaml": {
+      "sha256": "fb2609f953d270171943730a49802d8824fa2838b6078df756dde19c8d47576a",
+      "content": {
+        "compression": {
+          "enabled": false,
+          "codec": "zlib",
+          "zlib_level": 9,
+          "lzma_preset": 9,
+          "png_level": 9
+        },
+        "stego_ext": {
+          "mode": "replacement",
+          "matching_seed": 7
+        },
+        "benchmark_ext": {
+          "codecs": [
+            "none",
+            "zlib",
+            "lzma",
+            "png"
+          ],
+          "modes": [
+            "replacement",
+            "matching"
+          ],
+          "secret_mode": "fixed",
+          "csv_name": "improvements_results.csv"
+        }
+      }
+    }
+  },
+  "libraries": {
+    "python": "3.12.8",
+    "numpy": "2.2.6",
+    "numba": "0.68.1",
+    "opencv": "4.14.0.94",
+    "scikit-image": "0.26.0",
+    "pycryptodome": "3.24.1",
+    "scipy": "1.18.1",
+    "pandas": "2.3.3",
+    "pyyaml": "6.0.4"
+  },
+  "machine": {
+    "cpu": "Intel(R) Core(TM) i3-1005G1 CPU @ 1.20GHz",
+    "logical_cores": 4,
+    "machine": "AMD64",
+    "os": "Windows-11-10.0.26100-SP0",
+    "python_executable": "E:\\COMPUTER SCIENCE\\NAM4_HK1_(2026-2027)\\CT204_Information Security\\Project\\SOURCES\\.venv\\Scripts\\python.exe",
+    "python_implementation": "CPython"
+  },
+  "files": {
+    "results/improvements/improvements_results.csv": {
+      "sha256": "3de1c72e7f26f1ef477443e0ec08c2915640352ae8056ccfae2130f3b063ee33",
+      "bytes": 6269783
+    },
+    "results/improvements/improvements_summary_table2.csv": {
+      "sha256": "7a1498513bb94d8681b276698c570921e17a1694fe38fc86add8d7fbb76c746d",
+      "bytes": 7368
+    }
+  },
+  "extra": {
+    "n_cover_images": 1000,
+    "stride": 8,
+    "limit": null,
+    "image_index_first_last": [
+      0,
+      7992
+    ],
+    "n_rows": 12000,
+    "elapsed_s": 773.8759523000044,
+    "seconds_per_cover": 0.7738759523000044,
+    "seconds_per_run": 0.06448966269166703,
+    "ciphers": [
+      "3des",
+      "aes",
+      "chaotic"
+    ],
+    "codecs": [
+      "none",
+      "zlib",
+      "lzma",
+      "png"
+    ],
+    "codec_levels": {
+      "none": null,
+      "zlib": 9,
+      "lzma": 9,
+      "png": 9
+    },
+    "modes": [
+      "replacement"
+    ],
+    "secret_mode": "fixed",
+    "secret_size": [
+      156,
+      156
+    ],
+    "matching_seed": 7,
+    "plaintext_sensitivity_cached": true
+  }
+}
+```
+
+### SOURCES/results/improvements/improvements_summary_table2.csv
+
+- **Vị trí:** `SOURCES/results/improvements/improvements_summary_table2.csv`  |  **Ngôn ngữ:** unknown  |  **Dòng:** 13  |  **File 70/128**
+
+```
+cipher,codec,stego_mode,n_images,exact_recovery_rate,compressed_rate,scaled_up_rate,chi2_flagged_rate,chi2_flagged_rate_cover,avg_mse,avg_psnr,avg_ssim,avg_enc_time_s,avg_compress_time_s,avg_total_time_s,avg_npcr_enc,avg_uaci_enc,avg_corr_enc,avg_entropy_enc,avg_entropy_stego,avg_npcr_stego,avg_uaci_stego,avg_corr_stego,avg_npcr_ps,avg_uaci_ps,avg_ct_len,avg_compress_ratio,avg_bpp,avg_change_rate,avg_num_lsb,avg_chi2_p,avg_chi2_p_cover,std_mse,std_psnr,std_ssim,std_enc_time_s,std_compress_ratio,std_bpp
+3des,none,replacement,1000,1.0,0.0,0.0,0.997,0.052,0.4956162109375,51.179359820142984,0.9969068409645045,0.0015526823000618607,9.217199869453907e-06,0.0015618994999313145,99.65483234714003,30.32533098709569,0.006174365725314,7.992845396210414,7.456896063019699,49.56162109375,0.19435929840686275,0.999895177595714,49.52760433782451,16.599524463087903,24344.0,1.0,0.9905598958333336,0.4956162109375,1.0,0.9985538550358287,0.11486798690842824,0.0011277559101573935,0.009881815583334888,0.0020422558583866233,0.0006290877801115282,0.0,2.220446049250313e-16
+3des,zlib,replacement,1000,1.0,1.0,0.0,0.712,0.052,0.4200799153645834,51.89749755328399,0.997370612850828,0.0013591385997642647,0.0012376279001109652,0.0025967664998752297,99.60740597130666,30.38962890313162,1.579554398570886e-05,7.992744650215243,7.456163267272783,42.00799153645833,0.1647372217116013,0.9999110802630914,49.73342380767739,16.82775281496856,20632.0,1.1798700669058466,0.8395182291666665,0.4200799153645834,1.0,0.7928543168862819,0.11486798690842824,0.0010327152848399342,0.010675903470274549,0.0017542327266860782,0.0005632938840832643,4.440892098500626e-16,1.1102230246251565e-16
+3des,lzma,replacement,1000,1.0,1.0,0.0,0.516,0.052,0.3567367350260417,52.607340429930744,0.9977514858795857,0.0015637547000005726,0.027608387599873822,0.029172142299874394,99.53196347031964,29.795706867221774,-0.008108445699411241,7.988844765646063,7.455357596316981,35.673673502604174,0.1398967588337418,0.9999244749376851,99.53196347031964,33.36576685468709,17520.0,1.3895962998915092,0.712890625,0.3567367350260417,1.0,0.6207060319613635,0.11486798690842824,0.0009424324712149084,0.011472151802267684,0.0015478957665450435,0.0024715028624461115,0.0,0.0
+3des,png,replacement,1000,1.0,1.0,0.0,0.468,0.052,0.3304411112467448,52.93987887471571,0.997900903613482,0.0011105785998952343,0.002154690000024857,0.003265268599920091,99.56237672583828,29.502649185907103,0.0024389067662985786,7.988123012919631,7.455057013619646,33.04411112467448,0.12958474950852739,0.9999300358450478,50.95537475345167,16.91580133039409,16224.0,1.500277418161642,0.66015625,0.3304411112467448,1.0,0.5756352030183078,0.11486798690842824,0.0008971695090106112,0.011790699431549744,0.001476319079712938,0.0005849712920658399,2.220446049250313e-16,0.0
+aes,none,replacement,1000,1.0,0.0,0.0,0.997,0.052,0.49579037475585935,51.17783383875182,0.9969056874532268,0.00014385169988963753,1.0128600057214499e-05,0.00015398029994685204,99.5767587113741,30.348277706874978,-0.0014482026898414294,7.991892331246761,7.45689396915753,49.579037475585935,0.19442759794347428,0.9998951501577233,49.49901445466491,16.494743758212877,24352.0,1.0,0.9908854166666664,0.49579037475585935,1.0,0.9985452730875538,0.11486798690842824,0.0011231122560404752,0.009837059421765769,0.002054986357137807,0.00019327175007166554,0.0,2.220446049250313e-16
+aes,zlib,replacement,1000,1.0,1.0,0.0,0.698,0.052,0.4201794331868489,51.89646817376284,0.997371465216484,0.00014137320005829678,0.001169099899874709,0.0013104730999330058,99.62693798449615,30.299171606627155,0.00025248653201461,7.989854504149236,7.45615423699887,42.0179433186849,0.16477624830856824,0.9999110645838107,49.74806201550386,16.754939960480318,20640.0,1.1798700669058466,0.83984375,0.4201794331868489,1.0,0.780038912017877,0.11486798690842824,0.0010070956316430828,0.010408823176130705,0.0017451095771824805,0.00017167395696091894,4.440892098500626e-16,0.0
+aes,lzma,replacement,1000,1.0,1.0,0.0,0.524,0.052,0.3567853190104167,52.606749242756656,0.9977509325005645,0.0002639466000109678,0.026647994100021607,0.026911940700032572,99.64041095890411,29.687371295550182,0.009585627999761735,7.989376747718025,7.455368771974121,35.67853190104167,0.139915811376634,0.9999244617814059,99.51484018264838,33.326416868117114,17520.0,1.3895962998915092,0.712890625,0.3567853190104167,1.0,0.6222651732951786,0.11486798690842824,0.000949811443395738,0.011562813945764744,0.0015513069425995296,0.00020963399544388718,0.0,0.0
+aes,png,replacement,1000,1.0,1.0,0.0,0.472,0.052,0.33034800211588544,52.94110385431456,0.9979008197617232,0.00010732870021456619,0.0022099287001110498,0.002317257400325616,99.65483234714003,29.476254012453122,0.00645358253683782,7.989272013958341,7.455045511980735,33.034800211588546,0.12954823612387661,0.9999300681304254,50.967702169625234,17.258600185636386,16224.0,1.500277418161642,0.66015625,0.33034800211588544,1.0,0.5729379678046662,0.11486798690842824,0.0009267888967814542,0.01218444475451509,0.0014799722157325763,9.623663899581192e-05,2.220446049250313e-16,0.0
+chaotic,none,replacement,1000,1.0,0.0,0.0,0.997,0.052,0.4954623616536459,51.18070781169791,0.996905460024912,4.864199989970075e-05,7.619699914357625e-06,5.6261699814058376e-05,99.5562130177515,30.512417656082807,-0.013358962569231934,7.993182393818888,7.456896652879504,49.546236165364576,0.1942989653543709,0.9998952271729225,0.004109138724523341,4.8342808523803985e-05,24336.0,1.0,0.990234375,0.4954623616536459,1.0,0.9982284896069324,0.11486798690842824,0.0011094953799266635,0.009724050659819843,0.0020517266695471814,9.04897548180074e-05,0.0,0.0
+chaotic,zlib,replacement,1000,1.0,1.0,0.0,0.711,0.052,0.41996083068847656,51.898729182666884,0.9973719532998401,4.5391899948299394e-05,0.0011515711999236374,0.0011969630998719368,99.68001551439927,30.350556978342585,0.0017271441316088424,7.991045318496689,7.456158423394947,41.99608306884765,0.1646905218386183,0.9999111097828872,49.61454545454546,16.614255496137847,20626.0,1.1798700669058466,0.8392740885416665,0.41996083068847656,1.0,0.7915175902022056,0.11486798690842824,0.0010445548875680094,0.010802724915477029,0.0017530618535481902,8.778990403187598e-05,4.440892098500626e-16,1.1102230246251565e-16
+chaotic,lzma,replacement,1000,1.0,1.0,0.0,0.528,0.052,0.3565901285807292,52.60912665821938,0.9977511614010891,0.00010607089997211005,0.026969868700092776,0.027075939600064883,99.49180608690685,29.711889095271534,-0.0028075031558470807,7.989468708346408,7.455376306287797,35.65901285807291,0.13983926611008987,0.9999245172167015,49.717352823616736,16.736609107184247,17513.0,1.3895962998915092,0.7126057942708334,0.3565901285807292,1.0,0.6270079180708226,0.11486798690842824,0.0009743905181650218,0.011867734128351794,0.0015536269618523166,0.00012091920577947801,0.0,0.0
+chaotic,png,replacement,1000,1.0,1.0,0.0,0.471,0.052,0.3303687744140625,52.94083013399417,0.9978996169973471,3.480379997199634e-05,0.002196732699936547,0.002231536499908543,99.64860366191972,29.551597964874876,0.008563308761823265,7.988534135123499,7.45506608998275,33.03687744140625,0.12955638212316176,0.9999300485455722,50.3699136868064,16.997678972945526,16221.0,1.500277418161642,0.6600341796875,0.3303687744140625,1.0,0.5751178253739301,0.11486798690842824,0.0009091788304560827,0.01195277309174214,0.0014833939306165913,7.629622917997977e-05,2.220446049250313e-16,0.0
+```
+
+### SOURCES/results/improvements/runB_matching_2x2_manifest.json
+
+- **Vị trí:** `SOURCES/results/improvements/runB_matching_2x2_manifest.json`  |  **Ngôn ngữ:** json  |  **Dòng:** 183  |  **File 71/128**
+
+```json
+{
+  "manifest_version": 1,
+  "created_utc": "2026-12-02T21:17:08+00:00",
+  "created_local": "2026-12-03T04:17:08+07:00",
+  "git": {
+    "commit": "f2ab82e634a73f324829cdcbd813026cd758e67d",
+    "short": "f2ab82e",
+    "branch": "main",
+    "tags": [],
+    "dirty": false
+  },
+  "command": {
+    "script": "scripts.run_improvements_benchmark",
+    "args": [
+      "--stride",
+      "8",
+      "--ciphers",
+      "aes",
+      "--codecs",
+      "none",
+      "png",
+      "--modes",
+      "replacement",
+      "matching",
+      "--secret-size",
+      "156",
+      "156",
+      "--out-dir",
+      "results/improvements",
+      "--csv-name",
+      "runB_matching_2x2_results.csv"
+    ],
+    "cmdline": ".\\.venv\\Scripts\\python.exe -m scripts.run_improvements_benchmark --stride 8 --ciphers aes --codecs none png --modes replacement matching --secret-size 156 156 --out-dir results/improvements --csv-name runB_matching_2x2_results.csv",
+    "cwd": "SOURCES"
+  },
+  "configs": {
+    "default.yaml": {
+      "sha256": "15c9ff40cbbd6f7ad6b483f2eb79490b5b216bd248bca0924390b4701848a774",
+      "content": {
+        "paths": {
+          "data_dir": "data/linnaeus5",
+          "sample_dir": "data/sample",
+          "results_dir": "results"
+        },
+        "crypto": {
+          "key_seed": 2025,
+          "des3": {
+            "key_bytes": 24,
+            "iv_bytes": 8
+          },
+          "aes": {
+            "key_bytes": 16,
+            "iv_bytes": 16
+          },
+          "chaotic": {
+            "x0": 0.785398,
+            "r": 3.999,
+            "ecc_seed": 42
+          }
+        },
+        "stego": {
+          "cover_size": [
+            256,
+            256
+          ],
+          "max_lsb": 3,
+          "header_lsb": 1,
+          "scale_up_interpolation": "cubic"
+        },
+        "secret": {
+          "path": "data/sample/secret.png",
+          "resize": null
+        },
+        "benchmark": {
+          "ciphers": [
+            "3des",
+            "aes",
+            "chaotic"
+          ],
+          "splits": [
+            "train",
+            "test"
+          ],
+          "csv_name": "benchmark_results.csv"
+        }
+      }
+    },
+    "improvements.yaml": {
+      "sha256": "fb2609f953d270171943730a49802d8824fa2838b6078df756dde19c8d47576a",
+      "content": {
+        "compression": {
+          "enabled": false,
+          "codec": "zlib",
+          "zlib_level": 9,
+          "lzma_preset": 9,
+          "png_level": 9
+        },
+        "stego_ext": {
+          "mode": "replacement",
+          "matching_seed": 7
+        },
+        "benchmark_ext": {
+          "codecs": [
+            "none",
+            "zlib",
+            "lzma",
+            "png"
+          ],
+          "modes": [
+            "replacement",
+            "matching"
+          ],
+          "secret_mode": "fixed",
+          "csv_name": "improvements_results.csv"
+        }
+      }
+    }
+  },
+  "libraries": {
+    "python": "3.12.8",
+    "numpy": "2.2.6",
+    "numba": "0.68.1",
+    "opencv": "4.14.0.94",
+    "scikit-image": "0.26.0",
+    "pycryptodome": "3.24.1",
+    "scipy": "1.18.1",
+    "pandas": "2.3.3",
+    "pyyaml": "6.0.4"
+  },
+  "machine": {
+    "cpu": "Intel(R) Core(TM) i3-1005G1 CPU @ 1.20GHz",
+    "logical_cores": 4,
+    "machine": "AMD64",
+    "os": "Windows-11-10.0.26100-SP0",
+    "python_executable": "E:\\COMPUTER SCIENCE\\NAM4_HK1_(2026-2027)\\CT204_Information Security\\Project\\SOURCES\\.venv\\Scripts\\python.exe",
+    "python_implementation": "CPython"
+  },
+  "files": {
+    "results/improvements/runB_matching_2x2_results.csv": {
+      "sha256": "db0e5b5c933401102b2ff01097d03a87a65c27db364b765ce13a08e43856282f",
+      "bytes": 2071994
+    },
+    "results/improvements/runB_matching_2x2_summary_table2.csv": {
+      "sha256": "ee03bf42c60346664e1d6029c6f38dae21848dda8adc92e04cc1db8c2538e8a6",
+      "bytes": 2793
+    }
+  },
+  "extra": {
+    "n_cover_images": 1000,
+    "stride": 8,
+    "limit": null,
+    "image_index_first_last": [
+      0,
+      7992
+    ],
+    "n_rows": 4000,
+    "elapsed_s": 213.78254079999897,
+    "seconds_per_cover": 0.21378254079999898,
+    "seconds_per_run": 0.053445635199999744,
+    "ciphers": [
+      "aes"
+    ],
+    "codecs": [
+      "none",
+      "png"
+    ],
+    "codec_levels": {
+      "none": null,
+      "png": 9
+    },
+    "modes": [
+      "replacement",
+      "matching"
+    ],
+    "secret_mode": "fixed",
+    "secret_size": [
+      156,
+      156
+    ],
+    "matching_seed": 7,
+    "plaintext_sensitivity_cached": true
+  }
+}
+```
+
+### SOURCES/results/improvements/runB_matching_2x2_summary_table2.csv
+
+- **Vị trí:** `SOURCES/results/improvements/runB_matching_2x2_summary_table2.csv`  |  **Ngôn ngữ:** unknown  |  **Dòng:** 5  |  **File 72/128**
+
+```
+cipher,codec,stego_mode,n_images,exact_recovery_rate,compressed_rate,scaled_up_rate,chi2_flagged_rate,chi2_flagged_rate_cover,avg_mse,avg_psnr,avg_ssim,avg_enc_time_s,avg_compress_time_s,avg_total_time_s,avg_npcr_enc,avg_uaci_enc,avg_corr_enc,avg_entropy_enc,avg_entropy_stego,avg_npcr_stego,avg_uaci_stego,avg_corr_stego,avg_npcr_ps,avg_uaci_ps,avg_ct_len,avg_compress_ratio,avg_bpp,avg_change_rate,avg_num_lsb,avg_chi2_p,avg_chi2_p_cover,std_mse,std_psnr,std_ssim,std_enc_time_s,std_compress_ratio,std_bpp
+aes,none,replacement,1000,1.0,0.0,0.0,0.997,0.052,0.49579037475585935,51.17783383875182,0.9969056874532268,0.0001324261999616283,9.406800025317352e-06,0.00014183299998694565,99.5767587113741,30.348277706874978,-0.0014482026898414294,7.991892331246761,7.45689396915753,49.579037475585935,0.19442759794347428,0.9998951501577233,49.49901445466491,16.494743758212877,24352.0,1.0,0.9908854166666664,0.49579037475585935,1.0,0.9985452730875538,0.11486798690842824,0.0011231122560404752,0.009837059421765769,0.002054986357137807,0.0001650258602536477,0.0,2.220446049250313e-16
+aes,none,matching,1000,1.0,0.0,0.0,0.163,0.052,0.49579037475585935,51.17783383875182,0.9968488752101385,0.00014770199998747558,7.946100122353528e-06,0.0001556481001098291,99.5767587113741,30.348277706874978,-0.0014482026898414294,7.991892331246761,7.459761200419571,49.579037475585935,0.19442759794347428,0.9998951233739891,49.49901445466491,16.494743758212877,24352.0,1.0,0.9908854166666664,0.49579037475585935,1.0,0.29479467568484696,0.11486798690842824,0.0011231122560404752,0.009837059421765769,0.002106193417580572,0.0004154380795074434,0.0,2.220446049250313e-16
+aes,png,replacement,1000,1.0,1.0,0.0,0.472,0.052,0.33034800211588544,52.94110385431456,0.9979008197617232,0.00011224739988392685,0.002043069600171293,0.00215531700005522,99.65483234714003,29.476254012453122,0.00645358253683782,7.989272013958341,7.455045511980735,33.034800211588546,0.12954823612387661,0.9999300681304254,50.967702169625234,17.258600185636386,16224.0,1.500277418161642,0.66015625,0.33034800211588544,1.0,0.5729379678046662,0.11486798690842824,0.0009267888967814542,0.01218444475451509,0.0014799722157325763,0.00014176628396588096,2.220446049250313e-16,0.0
+aes,png,matching,1000,1.0,1.0,0.0,0.168,0.052,0.33034800211588544,52.94110385431456,0.9978633207239639,0.00010489119996054797,0.001972499500043341,0.0020773907000038888,99.65483234714003,29.476254012453122,0.00645358253683782,7.989272013958341,7.457210638624863,33.034800211588546,0.12954823612387661,0.9999300518635751,50.967702169625234,17.258600185636386,16224.0,1.500277418161642,0.66015625,0.33034800211588544,1.0,0.2901690838117836,0.11486798690842824,0.0009267888967814542,0.01218444475451509,0.0015084379288784016,0.00011079041566897002,2.220446049250313e-16,0.0
+```
+
+### SOURCES/results/improvements/runC_dataset_secret_manifest.json
+
+- **Vị trí:** `SOURCES/results/improvements/runC_dataset_secret_manifest.json`  |  **Ngôn ngữ:** json  |  **Dòng:** 183  |  **File 73/128**
+
+```json
+{
+  "manifest_version": 1,
+  "created_utc": "2026-12-02T21:19:25+00:00",
+  "created_local": "2026-12-03T04:19:25+07:00",
+  "git": {
+    "commit": "f2ab82e634a73f324829cdcbd813026cd758e67d",
+    "short": "f2ab82e",
+    "branch": "main",
+    "tags": [],
+    "dirty": false
+  },
+  "command": {
+    "script": "scripts.run_improvements_benchmark",
+    "args": [
+      "--stride",
+      "8",
+      "--ciphers",
+      "aes",
+      "--codecs",
+      "none",
+      "png",
+      "--modes",
+      "replacement",
+      "--secret-mode",
+      "dataset",
+      "--secret-size",
+      "156",
+      "156",
+      "--out-dir",
+      "results/improvements",
+      "--csv-name",
+      "runC_dataset_secret_results.csv"
+    ],
+    "cmdline": ".\\.venv\\Scripts\\python.exe -m scripts.run_improvements_benchmark --stride 8 --ciphers aes --codecs none png --modes replacement --secret-mode dataset --secret-size 156 156 --out-dir results/improvements --csv-name runC_dataset_secret_results.csv",
+    "cwd": "SOURCES"
+  },
+  "configs": {
+    "default.yaml": {
+      "sha256": "15c9ff40cbbd6f7ad6b483f2eb79490b5b216bd248bca0924390b4701848a774",
+      "content": {
+        "paths": {
+          "data_dir": "data/linnaeus5",
+          "sample_dir": "data/sample",
+          "results_dir": "results"
+        },
+        "crypto": {
+          "key_seed": 2025,
+          "des3": {
+            "key_bytes": 24,
+            "iv_bytes": 8
+          },
+          "aes": {
+            "key_bytes": 16,
+            "iv_bytes": 16
+          },
+          "chaotic": {
+            "x0": 0.785398,
+            "r": 3.999,
+            "ecc_seed": 42
+          }
+        },
+        "stego": {
+          "cover_size": [
+            256,
+            256
+          ],
+          "max_lsb": 3,
+          "header_lsb": 1,
+          "scale_up_interpolation": "cubic"
+        },
+        "secret": {
+          "path": "data/sample/secret.png",
+          "resize": null
+        },
+        "benchmark": {
+          "ciphers": [
+            "3des",
+            "aes",
+            "chaotic"
+          ],
+          "splits": [
+            "train",
+            "test"
+          ],
+          "csv_name": "benchmark_results.csv"
+        }
+      }
+    },
+    "improvements.yaml": {
+      "sha256": "fb2609f953d270171943730a49802d8824fa2838b6078df756dde19c8d47576a",
+      "content": {
+        "compression": {
+          "enabled": false,
+          "codec": "zlib",
+          "zlib_level": 9,
+          "lzma_preset": 9,
+          "png_level": 9
+        },
+        "stego_ext": {
+          "mode": "replacement",
+          "matching_seed": 7
+        },
+        "benchmark_ext": {
+          "codecs": [
+            "none",
+            "zlib",
+            "lzma",
+            "png"
+          ],
+          "modes": [
+            "replacement",
+            "matching"
+          ],
+          "secret_mode": "fixed",
+          "csv_name": "improvements_results.csv"
+        }
+      }
+    }
+  },
+  "libraries": {
+    "python": "3.12.8",
+    "numpy": "2.2.6",
+    "numba": "0.68.1",
+    "opencv": "4.14.0.94",
+    "scikit-image": "0.26.0",
+    "pycryptodome": "3.24.1",
+    "scipy": "1.18.1",
+    "pandas": "2.3.3",
+    "pyyaml": "6.0.4"
+  },
+  "machine": {
+    "cpu": "Intel(R) Core(TM) i3-1005G1 CPU @ 1.20GHz",
+    "logical_cores": 4,
+    "machine": "AMD64",
+    "os": "Windows-11-10.0.26100-SP0",
+    "python_executable": "E:\\COMPUTER SCIENCE\\NAM4_HK1_(2026-2027)\\CT204_Information Security\\Project\\SOURCES\\.venv\\Scripts\\python.exe",
+    "python_implementation": "CPython"
+  },
+  "files": {
+    "results/improvements/runC_dataset_secret_results.csv": {
+      "sha256": "40a0da1e5c39553757952296e4870232a15d410e1360788841a80dc8c2c82a4c",
+      "bytes": 1042366
+    },
+    "results/improvements/runC_dataset_secret_summary_table2.csv": {
+      "sha256": "5d84ea5645bc098af8539923918806f347e88df9ab52f83764d850f4ea7efca5",
+      "bytes": 1669
+    }
+  },
+  "extra": {
+    "n_cover_images": 1000,
+    "stride": 8,
+    "limit": null,
+    "image_index_first_last": [
+      0,
+      7992
+    ],
+    "n_rows": 2000,
+    "elapsed_s": 126.78777909999917,
+    "seconds_per_cover": 0.12678777909999916,
+    "seconds_per_run": 0.06339388954999958,
+    "ciphers": [
+      "aes"
+    ],
+    "codecs": [
+      "none",
+      "png"
+    ],
+    "codec_levels": {
+      "none": null,
+      "png": 9
+    },
+    "modes": [
+      "replacement"
+    ],
+    "secret_mode": "dataset",
+    "secret_size": [
+      156,
+      156
+    ],
+    "matching_seed": 7,
+    "plaintext_sensitivity_cached": false
+  }
+}
+```
+
+### SOURCES/results/improvements/runC_dataset_secret_summary_table2.csv
+
+- **Vị trí:** `SOURCES/results/improvements/runC_dataset_secret_summary_table2.csv`  |  **Ngôn ngữ:** unknown  |  **Dòng:** 3  |  **File 74/128**
+
+```
+cipher,codec,stego_mode,n_images,exact_recovery_rate,compressed_rate,scaled_up_rate,chi2_flagged_rate,chi2_flagged_rate_cover,avg_mse,avg_psnr,avg_ssim,avg_enc_time_s,avg_compress_time_s,avg_total_time_s,avg_npcr_enc,avg_uaci_enc,avg_corr_enc,avg_entropy_enc,avg_entropy_stego,avg_npcr_stego,avg_uaci_stego,avg_corr_stego,avg_npcr_ps,avg_uaci_ps,avg_ct_len,avg_compress_ratio,avg_bpp,avg_change_rate,avg_num_lsb,avg_chi2_p,avg_chi2_p_cover,std_mse,std_psnr,std_ssim,std_enc_time_s,std_compress_ratio,std_bpp
+aes,none,replacement,1000,1.0,0.0,0.0,0.997,0.052,0.4957533772786459,51.17815705861477,0.996906257473483,0.0001181098000088241,8.815400062303524e-06,0.00012692520007112762,99.60974276791585,31.299376409998583,-5.1430317113256824e-05,7.992391036993808,7.456893424830306,49.575337727864586,0.1944130891288807,0.9998951644841905,49.54152431011827,16.64430787985365,24352.0,1.0,0.9908854166666664,0.4957533772786459,1.0,0.998602086924562,0.11486798690842824,0.0010778906420826227,0.009442258808292999,0.002047538224918693,0.00019534546159659792,0.0,2.220446049250313e-16
+aes,png,replacement,1000,1.0,1.0,0.0,0.462,0.052,0.3203028869628906,53.13909599492295,0.9979645688201005,0.00018059149995679037,0.0036758698000048753,0.0038564612999616656,99.60856264438087,31.34305316038226,0.0002243797358483441,7.987911838732524,7.454816000530869,32.03028869628906,0.12560897527956494,0.9999321796463155,57.737968675643835,19.400522345340136,15731.008,1.599551325579658,0.6400963541666668,0.3203028869628906,1.0,0.5702989214851837,0.11486798690842824,0.051252081825675685,0.7788993267857666,0.00149616025537393,0.0005007464586888466,0.3528700948657272,0.10254684299185171
+```
+
+### SOURCES/results/improvements/single/improvements_single.csv
+
+- **Vị trí:** `SOURCES/results/improvements/single/improvements_single.csv`  |  **Ngôn ngữ:** unknown  |  **Dòng:** 25  |  **File 75/128**
+
+```
+image_index,split,class_name,image_name,cipher,secret_h,secret_w,cover_used_h,cover_used_w,num_lsb,was_scaled_up,exact_recovery,mse,psnr,ssim,enc_time_s,npcr_enc,uaci_enc,corr_enc,entropy_enc,npcr_stego,uaci_stego,corr_stego,entropy_stego,codec,compressed,stego_mode,raw_len,blob_len,ct_len,compress_ratio,bpp,change_rate,compress_time_s,total_time_s,enc_overlap_n,npcr_ps,uaci_ps,chi2_p,chi2_flagged,chi2_p_cover,secret_name
+0,sample,,cover.jpg,3des,246,300,257,257,3,True,True,10.448192503545348,37.94039195170323,0.9715631438376519,0.005173500001546927,99.6219512195122,30.584319039268827,0.0010177336077065308,7.997600952303017,86.86631642164654,1.0230907000417695,0.9983850998498904,7.780477493440998,none,False,replacement,73800,73800,73808,1.0,2.979929042579499,0.8686631642164655,7.90000194683671e-06,0.0051814000034937635,73800,49.603024062432254,16.672734344117007,0.9978552577898778,True,0.13710738166697667,secret.png
+0,sample,,cover.jpg,3des,246,300,257,257,3,True,True,5.5783534446648195,40.665743331528965,0.9843604906541422,0.003773399999772664,99.6219512195122,30.584319039268827,0.0010177336077065308,7.997600952303017,86.86631642164654,0.7843730991162532,0.9991370750575085,7.778259766741257,none,False,matching,73800,73800,73808,1.0,2.979929042579499,0.8686631642164655,9.60000033956021e-06,0.0037830000001122244,73800,49.603024062432254,16.672734344117007,0.8115568770131474,False,0.13710738166697667,secret.png
+0,sample,,cover.jpg,aes,246,300,257,257,3,True,True,10.42562340080849,37.949783277797614,0.9715118052348561,0.0002099999983329326,99.55962059620596,30.48596099686487,0.005890596136708063,7.997510761878061,86.80625999888971,1.0217923967519855,0.9983885899468851,7.780664794857765,none,False,replacement,73800,73800,73808,1.0,2.979929042579499,0.8680625999888971,6.199996278155595e-06,0.0002161999946110882,73800,49.616572729243444,16.638049757080374,0.999999846243613,True,0.13710738166697667,secret.png
+0,sample,,cover.jpg,aes,246,300,257,257,3,True,True,5.587922098240195,40.658300179247355,0.9843424589899433,0.00016830000095069408,99.55962059620596,30.48596099686487,0.005890596136708063,7.997510761878061,86.80625999888971,0.7846501760378534,0.999135569376552,7.7783615560322446,none,False,matching,73800,73800,73808,1.0,2.979929042579499,0.8680625999888971,5.000001692678779e-06,0.00017330000264337286,73800,49.616572729243444,16.638049757080374,0.9071161549264046,False,0.13710738166697667,secret.png
+0,sample,,cover.jpg,chaotic,246,300,257,257,3,True,True,10.468071684153683,37.932136728911075,0.9714026617119863,0.0007363999975495972,99.6178861788618,30.57045007704979,-0.00030662294530085094,7.997270703707943,86.86883980075399,1.0243236923428902,0.9983815483864532,7.780746539782872,none,False,replacement,73800,73800,73800,1.0,2.979606050053748,0.8686883980075398,5.800000508315861e-06,0.000742199998057913,73800,0.0013550135501355014,5.313778627982358e-06,0.9999999934448482,True,0.13710738166697667,secret.png
+0,sample,,cover.jpg,chaotic,246,300,257,257,3,True,True,5.593387737386889,40.654054349115754,0.9843563767311964,0.0004498999987845309,99.6178861788618,30.57045007704979,-0.00030662294530085094,7.997270703707943,86.86883980075399,0.7853685969131454,0.9991349463753737,7.7779806406348335,none,False,matching,73800,73800,73800,1.0,2.979606050053748,0.8686883980075398,5.199995939619839e-06,0.00045509999472415075,73800,0.0013550135501355014,5.313778627982358e-06,0.9980396041608507,True,0.13710738166697667,secret.png
+0,sample,,cover.jpg,3des,246,300,256,256,3,False,True,8.577438354492188,38.79722755375501,0.9769803502920408,0.002789999998640269,99.6063122923588,30.534336525307797,0.0030837770052210126,7.997235441257489,71.48844401041666,0.8407273635365604,0.9986724908677855,7.781444771981174,zlib,True,replacement,73800,60192,60200,1.2260765550239234,2.4495442708333335,0.7148844401041666,0.005139700006111525,0.007929700004751794,60200,67.09634551495016,22.41705426356589,0.9999999988373136,True,0.9992507574049786,secret.png
+0,sample,,cover.jpg,3des,246,300,256,256,3,False,True,4.5813446044921875,41.520874006350226,0.9874596967493209,0.00282800000422867,99.6063122923588,30.534336525307797,0.0030837770052210126,7.997235441257489,71.48844401041666,0.6448404150071487,0.9992899098476155,7.779015599108954,zlib,True,matching,73800,60192,60200,1.2260765550239234,2.4495442708333335,0.7148844401041666,0.0033958999993046746,0.006223900003533345,60200,67.09634551495016,22.41705426356589,0.999562856989906,True,0.9992507574049786,secret.png
+0,sample,,cover.jpg,aes,246,300,256,256,3,False,True,8.579269409179688,38.79630054962249,0.9771227339340518,0.00018450000061420724,99.63127823545044,30.731503337449777,-0.0008957682452562053,7.996179246436751,71.49454752604166,0.8409906524458742,0.998671708935586,7.781250289388608,zlib,True,replacement,73800,60192,60208,1.2260765550239234,2.4498697916666665,0.7149454752604166,0.003668800003651995,0.0038533000042662024,60208,67.09573478607494,22.48523419466112,0.9999919748497319,True,0.9992507574049786,secret.png
+0,sample,,cover.jpg,aes,246,300,256,256,3,False,True,4.5888722737630205,41.5137439111657,0.9874260895978612,0.0001427000024705194,99.63127823545044,30.731503337449777,-0.0008957682452562053,7.996179246436751,71.49454752604166,0.6453829497293709,0.9992888601772908,7.778280616953993,zlib,True,matching,73800,60192,60208,1.2260765550239234,2.4498697916666665,0.7149454752604166,0.004680000005464535,0.004822700007935055,60208,67.09573478607494,22.48523419466112,0.9945380030674119,True,0.9992507574049786,secret.png
+0,sample,,cover.jpg,chaotic,246,300,256,256,3,False,True,8.5858154296875,38.79298812705135,0.9770853827423394,0.0006640999999945052,99.59463051568315,30.562761255485714,-0.0035844154212138104,7.996927914437073,71.45182291666666,0.8405777675653594,0.9986706690780135,7.78128405112591,zlib,True,replacement,73800,60192,60192,1.2260765550239234,2.44921875,0.7145182291666666,0.004985999999917112,0.0056500999999116175,60192,66.95075757575758,22.206853102750937,0.9999992065096288,True,0.9992507574049786,secret.png
+0,sample,,cover.jpg,chaotic,246,300,256,256,3,False,True,4.569620768229167,41.53200201301207,0.9874325963171753,0.0004995999988750555,99.59463051568315,30.562761255485714,-0.0035844154212138104,7.996927914437073,71.45182291666666,0.6437054802389706,0.9992918016165255,7.778431923514884,zlib,True,matching,73800,60192,60192,1.2260765550239234,2.44921875,0.7145182291666666,0.0033719999992172234,0.003871599998092279,60192,66.95075757575758,22.206853102750937,0.9534690357042077,True,0.9992507574049786,secret.png
+0,sample,,cover.jpg,3des,246,300,256,256,3,False,True,7.217824300130208,39.54674054828081,0.9814141688621918,0.003937399997084867,99.63398227287115,29.77989280549193,0.003710920600083164,7.995921207944488,60.057576497395836,0.7068788615706698,0.9988823219894535,7.781079135066769,lzma,True,replacement,73800,50537,50544,1.460316203969369,2.056640625,0.6005757649739584,0.039436200000636745,0.04337359999772161,50544,99.51717587462403,33.36024484196084,0.9999355302578057,True,0.9992507574049786,secret.png
+0,sample,,cover.jpg,3des,246,300,256,256,3,False,True,3.8490091959635415,42.277314121657724,0.9897691007850872,0.003078900001128204,99.63398227287115,29.77989280549193,0.003710920600083164,7.995921207944488,60.057576497395836,0.5417408662683824,0.999403516066265,7.778093262068877,lzma,True,matching,73800,50537,50544,1.460316203969369,2.056640625,0.6005757649739584,0.03972280000016326,0.042801700001291465,50544,99.51717587462403,33.36024484196084,0.9909454040667476,True,0.9992507574049786,secret.png
+0,sample,,cover.jpg,aes,246,300,256,256,3,False,True,7.189361572265625,39.563900348734286,0.9814662628088436,0.00033350000012433156,99.59045584045583,29.960376204929585,-0.004454768419324722,7.996604711549528,60.043843587239586,0.7054307725694444,0.9988867135927043,7.781206322455984,lzma,True,replacement,73800,50537,50544,1.460316203969369,2.056640625,0.6004384358723959,0.040099199999531265,0.0404326999996556,50544,99.55484330484332,33.42542160897281,0.9999999999839546,True,0.9992507574049786,secret.png
+0,sample,,cover.jpg,aes,246,300,256,256,3,False,True,3.852691650390625,42.2731610915899,0.9897911323017067,0.00025740000273799524,99.59045584045583,29.960376204929585,-0.004454768419324722,7.996604711549528,60.043843587239586,0.5418685214971405,0.9994030183314894,7.778595621890243,lzma,True,matching,73800,50537,50544,1.460316203969369,2.056640625,0.6004384358723959,0.039617700000235345,0.03987510000297334,50544,99.55484330484332,33.42542160897281,0.99999741631731,True,0.9992507574049786,secret.png
+0,sample,,cover.jpg,chaotic,246,300,256,256,3,False,True,7.1934560139973955,39.56142768510221,0.9813689291060993,0.000767700003052596,99.6458040643489,29.872068106186617,-0.002436916989974978,7.9961177720987315,60.067240397135414,0.7054327671823939,0.9988859970092725,7.7812213784237905,lzma,True,replacement,73800,50537,50537,1.460316203969369,2.0563557942708335,0.6006724039713541,0.03993179999815766,0.040699500001210254,50537,50.669859299863454,16.881222637274888,0.9999989134011813,True,0.9992507574049786,secret.png
+0,sample,,cover.jpg,chaotic,246,300,256,256,3,False,True,3.842219034830729,42.28498241647064,0.9897902789189011,0.001720799999020528,99.6458040643489,29.872068106186617,-0.002436916989974978,7.9961177720987315,60.067240397135414,0.5411564446742239,0.9994045170830675,7.778469938634196,lzma,True,matching,73800,50537,50537,1.460316203969369,2.0563557942708335,0.6006724039713541,0.046411999996053055,0.04813279999507358,50537,50.669859299863454,16.881222637274888,0.9881972552338982,True,0.9992507574049786,secret.png
+0,sample,,cover.jpg,3des,246,300,256,256,2,False,True,2.423741658528646,44.285940334325005,0.9929429163427916,0.0022765999965486117,99.61219184974006,29.776094741099524,0.0033753562651012915,7.995646788162837,72.65523274739584,0.47524246515012253,0.9996246399251678,7.779333192968751,png,True,replacement,73800,47698,47704,1.5472346848924483,1.9410807291666667,0.7265523274739584,0.00953000000299653,0.011806599999545142,47704,51.34999161495891,17.185018397766623,0.9999999946102023,True,0.9992507574049786,secret.png
+0,sample,,cover.jpg,3des,246,300,256,256,2,False,True,1.4685007731119792,46.46206181368861,0.9957084224861862,0.002409699998679571,99.61219184974006,29.776094741099524,0.0033753562651012915,7.995646788162837,72.65523274739584,0.38159139795241015,0.9997724389082494,7.778407027893676,png,True,matching,73800,47698,47704,1.5472346848924483,1.9410807291666667,0.7265523274739584,0.010145099993678741,0.012554799992358312,47704,51.34999161495891,17.185018397766623,0.8430035692312728,False,0.9992507574049786,secret.png
+0,sample,,cover.jpg,aes,246,300,256,256,2,False,True,2.423121134440104,44.287052353379494,0.992941055270057,0.0016123999957926571,99.59548960429242,30.00366578556305,0.0001090267372799848,7.995760184667972,72.784423828125,0.47531826044219777,0.9996246621593962,7.779241023500488,png,True,replacement,73800,47698,47712,1.5472346848924483,1.94140625,0.72784423828125,0.007541500002844259,0.009153899998636916,47712,51.32671026156942,17.224194842256153,0.9999970870253139,True,0.9992507574049786,secret.png
+0,sample,,cover.jpg,aes,246,300,256,256,2,False,True,1.4627939860026042,46.47897194716842,0.9957308965948989,0.00015220000204863027,99.59548960429242,30.00366578556305,0.0001090267372799848,7.995760184667972,72.784423828125,0.38116854000714867,0.9997733469569022,7.778469683190245,png,True,matching,73800,47698,47712,1.5472346848924483,1.94140625,0.72784423828125,0.008971700000984129,0.009123900003032759,47712,51.32671026156942,17.224194842256153,0.9219562109038977,False,0.9992507574049786,secret.png
+0,sample,,cover.jpg,chaotic,246,300,256,256,2,False,True,2.428197224934896,44.27796402425848,0.9929586051632602,0.0022373999963747337,99.62681873453813,29.790586031888544,0.010169728249853838,7.996358372139139,72.79408772786459,0.4760961594924428,0.999623899178137,7.779229454319911,png,True,replacement,73800,47698,47698,1.5472346848924483,1.9408365885416667,0.7279408772786459,0.027469200002087746,0.02970659999846248,47698,33.4772946454778,11.529837646828616,0.9999982106194494,True,0.9992507574049786,secret.png
+0,sample,,cover.jpg,chaotic,246,300,256,256,2,False,True,1.4710845947265625,46.454427133160536,0.9956993361775659,0.00041649999911896884,99.62681873453813,29.790586031888544,0.010169728249853838,7.996358372139139,72.79408772786459,0.38226158790339054,0.9997720856215193,7.77795736704514,png,True,matching,73800,47698,47698,1.5472346848924483,1.9408365885416667,0.7279408772786459,0.007416399996145628,0.007832899995264597,47698,33.4772946454778,11.529837646828616,0.8117886150119137,False,0.9992507574049786,secret.png
+```
+
+### SOURCES/results/improvements/single/improvements_single_manifest.json
+
+- **Vị trí:** `SOURCES/results/improvements/single/improvements_single_manifest.json`  |  **Ngôn ngữ:** json  |  **Dòng:** 166  |  **File 76/128**
+
+```json
+{
+  "manifest_version": 1,
+  "created_utc": "2026-12-02T20:59:52+00:00",
+  "created_local": "2026-12-03T03:59:52+07:00",
+  "git": {
+    "commit": "f2ab82e634a73f324829cdcbd813026cd758e67d",
+    "short": "f2ab82e",
+    "branch": "main",
+    "tags": [],
+    "dirty": false
+  },
+  "command": {
+    "script": "scripts.run_improvements_single",
+    "args": [],
+    "cmdline": ".\\.venv\\Scripts\\python.exe -m scripts.run_improvements_single",
+    "cwd": "SOURCES"
+  },
+  "configs": {
+    "default.yaml": {
+      "sha256": "15c9ff40cbbd6f7ad6b483f2eb79490b5b216bd248bca0924390b4701848a774",
+      "content": {
+        "paths": {
+          "data_dir": "data/linnaeus5",
+          "sample_dir": "data/sample",
+          "results_dir": "results"
+        },
+        "crypto": {
+          "key_seed": 2025,
+          "des3": {
+            "key_bytes": 24,
+            "iv_bytes": 8
+          },
+          "aes": {
+            "key_bytes": 16,
+            "iv_bytes": 16
+          },
+          "chaotic": {
+            "x0": 0.785398,
+            "r": 3.999,
+            "ecc_seed": 42
+          }
+        },
+        "stego": {
+          "cover_size": [
+            256,
+            256
+          ],
+          "max_lsb": 3,
+          "header_lsb": 1,
+          "scale_up_interpolation": "cubic"
+        },
+        "secret": {
+          "path": "data/sample/secret.png",
+          "resize": null
+        },
+        "benchmark": {
+          "ciphers": [
+            "3des",
+            "aes",
+            "chaotic"
+          ],
+          "splits": [
+            "train",
+            "test"
+          ],
+          "csv_name": "benchmark_results.csv"
+        }
+      }
+    },
+    "improvements.yaml": {
+      "sha256": "fb2609f953d270171943730a49802d8824fa2838b6078df756dde19c8d47576a",
+      "content": {
+        "compression": {
+          "enabled": false,
+          "codec": "zlib",
+          "zlib_level": 9,
+          "lzma_preset": 9,
+          "png_level": 9
+        },
+        "stego_ext": {
+          "mode": "replacement",
+          "matching_seed": 7
+        },
+        "benchmark_ext": {
+          "codecs": [
+            "none",
+            "zlib",
+            "lzma",
+            "png"
+          ],
+          "modes": [
+            "replacement",
+            "matching"
+          ],
+          "secret_mode": "fixed",
+          "csv_name": "improvements_results.csv"
+        }
+      }
+    }
+  },
+  "libraries": {
+    "python": "3.12.8",
+    "numpy": "2.2.6",
+    "numba": "0.68.1",
+    "opencv": "4.14.0.94",
+    "scikit-image": "0.26.0",
+    "pycryptodome": "3.24.1",
+    "scipy": "1.18.1",
+    "pandas": "2.3.3",
+    "pyyaml": "6.0.4"
+  },
+  "machine": {
+    "cpu": "Intel(R) Core(TM) i3-1005G1 CPU @ 1.20GHz",
+    "logical_cores": 4,
+    "machine": "AMD64",
+    "os": "Windows-11-10.0.26100-SP0",
+    "python_executable": "E:\\COMPUTER SCIENCE\\NAM4_HK1_(2026-2027)\\CT204_Information Security\\Project\\SOURCES\\.venv\\Scripts\\python.exe",
+    "python_implementation": "CPython"
+  },
+  "files": {
+    "E:/COMPUTER SCIENCE/NAM4_HK1_(2026-2027)/CT204_Information Security/Project/SOURCES/results/improvements/single/improvements_single.csv": {
+      "sha256": "b6cf20a7d5dad421d9a50338e538640ac5f32661ce9914c7ac0f8af978181542",
+      "bytes": 12718
+    },
+    "E:/COMPUTER SCIENCE/NAM4_HK1_(2026-2027)/CT204_Information Security/Project/SOURCES/results/improvements/single/fig_none_grid.png": {
+      "sha256": "e42275fae84cbb08c99027d252df64266b12230393c251468940a830435ead32",
+      "bytes": 912928
+    },
+    "E:/COMPUTER SCIENCE/NAM4_HK1_(2026-2027)/CT204_Information Security/Project/SOURCES/results/improvements/single/fig_zlib_grid.png": {
+      "sha256": "cc2b5deafc0565823faf08e1f024527e53b06451482e0158e6ecc33d4bd80aba",
+      "bytes": 900020
+    },
+    "E:/COMPUTER SCIENCE/NAM4_HK1_(2026-2027)/CT204_Information Security/Project/SOURCES/results/improvements/single/fig_lzma_grid.png": {
+      "sha256": "3101af065e29d299c2799cd0d007eb842a1f1376b27ad4b114e139cece861c81",
+      "bytes": 873812
+    },
+    "E:/COMPUTER SCIENCE/NAM4_HK1_(2026-2027)/CT204_Information Security/Project/SOURCES/results/improvements/single/fig_png_grid.png": {
+      "sha256": "ea5c843bff2c41a4bccea64df28c65fb92c60c948625e564356936776aee3282",
+      "bytes": 868185
+    }
+  },
+  "extra": {
+    "cover": "E:\\COMPUTER SCIENCE\\NAM4_HK1_(2026-2027)\\CT204_Information Security\\Project\\SOURCES\\data\\sample\\cover.jpg",
+    "secret": "E:\\COMPUTER SCIENCE\\NAM4_HK1_(2026-2027)\\CT204_Information Security\\Project\\SOURCES\\data\\sample\\secret.png",
+    "secret_shape": [
+      246,
+      300
+    ],
+    "matching_seed": 7,
+    "ciphers": [
+      "3des",
+      "aes",
+      "chaotic"
+    ],
+    "codecs": [
+      "none",
+      "zlib",
+      "lzma",
+      "png"
+    ],
+    "modes": [
+      "replacement",
+      "matching"
+    ]
+  }
+}
+```
+
 ### SOURCES/results/single/single_metrics.csv
 
-- **Vị trí:** `SOURCES/results/single/single_metrics.csv`  |  **Ngôn ngữ:** unknown  |  **Dòng:** 4  |  **File 53/88**
+- **Vị trí:** `SOURCES/results/single/single_metrics.csv`  |  **Ngôn ngữ:** unknown  |  **Dòng:** 4  |  **File 77/128**
 
 ```
 cipher,secret_h,secret_w,cover_used_h,cover_used_w,num_lsb,was_scaled_up,exact_recovery,mse,psnr,ssim,enc_time_s,npcr_enc,uaci_enc,corr_enc,entropy_enc,npcr_stego,uaci_stego,corr_stego,entropy_stego
@@ -9253,15 +13056,475 @@ chaotic,246,300,257,257,3,True,True,10.468071684153683,37.932136728911075,0.9714
 
 ### SOURCES/scripts/__init__.py
 
-- **Vị trí:** `SOURCES/scripts/__init__.py`  |  **Ngôn ngữ:** python  |  **Dòng:** 0  |  **File 54/88**
+- **Vị trí:** `SOURCES/scripts/__init__.py`  |  **Ngôn ngữ:** python  |  **Dòng:** 0  |  **File 78/128**
 
 ```python
 
 ```
 
+### SOURCES/scripts/make_manifest.py
+
+- **Vị trí:** `SOURCES/scripts/make_manifest.py`  |  **Ngôn ngữ:** python  |  **Dòng:** 261  |  **File 79/128**
+
+```python
+"""Write a reproducibility manifest (JSON) next to a benchmark run (Phase 7, I0).
+
+The manifest records everything needed to explain or re-run a CSV:
+
+* git commit hash of the repository and whether the working tree had uncommitted changes;
+* the command line that produced the results;
+* the parsed content (and SHA-256) of ``configs/default.yaml`` and, if present,
+  ``configs/improvements.yaml``;
+* versions of Python, NumPy, Numba, OpenCV, scikit-image, pycryptodome (plus SciPy, pandas);
+* CPU, logical core count, operating system and the time of the run;
+* optionally, the SHA-256 and size of result files (``--files``).
+
+Usage (from ``SOURCES/``) — everything after ``--`` is the argument list of the recorded script:
+    .\\.venv\\Scripts\\python.exe -m scripts.make_manifest \\
+        --out results/baseline_rerun/benchmark_manifest.json \\
+        -- --secret-size 156 156 --cache-chaotic-mask --out-dir results/baseline_rerun
+
+Other scripts (I3) reuse :func:`build_manifest` / :func:`write_manifest` by import.
+This module is new and does not modify any Phase 1–4 core file.
+"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import os
+import platform
+import subprocess
+import sys
+from datetime import datetime, timezone
+from importlib import metadata
+from pathlib import Path
+from typing import Any, Sequence
+
+import yaml
+
+from src.config import PROJECT_ROOT
+
+MANIFEST_VERSION = 1
+DEFAULT_SCRIPT = "scripts.run_benchmark"
+CONFIG_FILES = ("default.yaml", "improvements.yaml")
+
+# distribution name -> key in the manifest
+_PACKAGES = {
+    "numpy": "numpy",
+    "numba": "numba",
+    "opencv-python": "opencv",
+    "scikit-image": "scikit-image",
+    "pycryptodome": "pycryptodome",
+    "scipy": "scipy",
+    "pandas": "pandas",
+    "PyYAML": "pyyaml",
+}
+
+
+# ------------------------------------------------------------------------------ helpers
+def _git(args: Sequence[str], cwd: Path) -> str | None:
+    try:
+        out = subprocess.run(
+            ["git", *args],
+            cwd=cwd,
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            timeout=30,
+            check=True,
+        )
+    except (OSError, subprocess.SubprocessError):
+        return None
+    return out.stdout.strip()
+
+
+def git_info(cwd: Path = PROJECT_ROOT) -> dict[str, Any]:
+    """Commit hash, short hash, branch, tags at HEAD and the 'dirty' flag (None if no git)."""
+    commit = _git(["rev-parse", "HEAD"], cwd)
+    if commit is None:
+        return {"commit": None, "short": None, "branch": None, "tags": [], "dirty": None}
+    status = _git(["status", "--porcelain", "--untracked-files=no"], cwd)
+    tags = _git(["tag", "--points-at", "HEAD"], cwd) or ""
+    return {
+        "commit": commit,
+        "short": commit[:7],
+        "branch": _git(["rev-parse", "--abbrev-ref", "HEAD"], cwd),
+        "tags": [t for t in tags.splitlines() if t],
+        # tracked files modified but not committed (untracked results are ignored on purpose)
+        "dirty": bool(status) if status is not None else None,
+    }
+
+
+def _sha256_file(path: Path) -> str:
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for chunk in iter(lambda: f.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def config_snapshot(config_dir: Path) -> dict[str, Any]:
+    """Parsed YAML content + SHA-256 of each known config file that exists in ``config_dir``."""
+    out: dict[str, Any] = {}
+    for name in CONFIG_FILES:
+        path = config_dir / name
+        if not path.is_file():
+            continue
+        with open(path, encoding="utf-8") as f:
+            content = yaml.safe_load(f) or {}
+        out[name] = {"sha256": _sha256_file(path), "content": content}
+    return out
+
+
+def library_versions() -> dict[str, str | None]:
+    versions: dict[str, str | None] = {"python": platform.python_version()}
+    for dist, key in _PACKAGES.items():
+        try:
+            versions[key] = metadata.version(dist)
+        except metadata.PackageNotFoundError:
+            versions[key] = None
+    return versions
+
+
+def cpu_name() -> str:
+    """Human-readable CPU name (Windows registry, /proc/cpuinfo, or platform fallback)."""
+    if sys.platform == "win32":
+        try:
+            import winreg
+
+            with winreg.OpenKey(
+                winreg.HKEY_LOCAL_MACHINE,
+                r"HARDWARE\DESCRIPTION\System\CentralProcessor\0",
+            ) as key:
+                return str(winreg.QueryValueEx(key, "ProcessorNameString")[0]).strip()
+        except OSError:
+            pass
+    cpuinfo = Path("/proc/cpuinfo")
+    if cpuinfo.is_file():
+        for line in cpuinfo.read_text(errors="replace").splitlines():
+            if line.lower().startswith("model name"):
+                return line.split(":", 1)[1].strip()
+    return platform.processor() or platform.machine()
+
+
+def machine_info() -> dict[str, Any]:
+    return {
+        "cpu": cpu_name(),
+        "logical_cores": os.cpu_count(),
+        "machine": platform.machine(),
+        "os": platform.platform(),
+        "python_executable": sys.executable,
+        "python_implementation": platform.python_implementation(),
+    }
+
+
+def file_digests(paths: Sequence[str | Path]) -> dict[str, dict[str, Any]]:
+    out: dict[str, dict[str, Any]] = {}
+    for p in paths:
+        path = Path(p)
+        if not path.is_absolute():
+            path = (PROJECT_ROOT / path).resolve()
+        key = str(Path(p).as_posix())
+        if path.is_file():
+            out[key] = {"sha256": _sha256_file(path), "bytes": path.stat().st_size}
+        else:
+            out[key] = {"sha256": None, "bytes": None, "missing": True}
+    return out
+
+
+# ------------------------------------------------------------------------------ public API
+def build_manifest(
+    script_args: Sequence[str] = (),
+    *,
+    script: str = DEFAULT_SCRIPT,
+    config_dir: Path | None = None,
+    files: Sequence[str | Path] = (),
+    extra: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    """Build the manifest dict for a run of ``python -m <script> <script_args...>``."""
+    args = [str(a) for a in script_args]
+    now = datetime.now(timezone.utc)
+    manifest: dict[str, Any] = {
+        "manifest_version": MANIFEST_VERSION,
+        "created_utc": now.isoformat(timespec="seconds"),
+        "created_local": now.astimezone().isoformat(timespec="seconds"),
+        "git": git_info(),
+        "command": {
+            "script": script,
+            "args": args,
+            "cmdline": " ".join(
+                [r".\.venv\Scripts\python.exe", "-m", script, *(_quote(a) for a in args)]
+            ),
+            "cwd": "SOURCES",
+        },
+        "configs": config_snapshot(config_dir or PROJECT_ROOT / "configs"),
+        "libraries": library_versions(),
+        "machine": machine_info(),
+    }
+    if files:
+        manifest["files"] = file_digests(files)
+    if extra:
+        manifest["extra"] = dict(extra)
+    return manifest
+
+
+def write_manifest(out: str | Path, manifest: dict[str, Any]) -> Path:
+    path = Path(out)
+    if not path.is_absolute():
+        path = (PROJECT_ROOT / path).resolve()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(manifest, f, ensure_ascii=False, indent=2, default=str)
+        f.write("\n")
+    return path
+
+
+def _quote(arg: str) -> str:
+    return f'"{arg}"' if (" " in arg or not arg) else arg
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        description="Write a JSON reproducibility manifest for a benchmark run.",
+        epilog="Arguments after '--' are recorded as the script's command line.",
+    )
+    parser.add_argument("--out", type=Path, required=True, help="Output JSON path.")
+    parser.add_argument(
+        "--script",
+        default=DEFAULT_SCRIPT,
+        help=f"Module that produced the results (default: {DEFAULT_SCRIPT}).",
+    )
+    parser.add_argument(
+        "--files",
+        nargs="*",
+        default=[],
+        help="Result files to fingerprint (SHA-256 + size), relative to SOURCES/.",
+    )
+    parser.add_argument("--note", default=None, help="Free-text note stored under 'extra'.")
+    return parser
+
+
+def main(argv: list[str] | None = None) -> Path:
+    argv = list(sys.argv[1:] if argv is None else argv)
+    if "--" in argv:
+        split = argv.index("--")
+        own, script_args = argv[:split], argv[split + 1 :]
+    else:
+        own, script_args = argv, []
+    args = build_parser().parse_args(own)
+    manifest = build_manifest(
+        script_args,
+        script=args.script,
+        files=args.files,
+        extra={"note": args.note} if args.note else None,
+    )
+    path = write_manifest(args.out, manifest)
+    print(f"[make_manifest] {path}")
+    return path
+
+
+if __name__ == "__main__":
+    main()
+```
+
+### SOURCES/scripts/run_baseline_subset.py
+
+- **Vị trí:** `SOURCES/scripts/run_baseline_subset.py`  |  **Ngôn ngữ:** python  |  **Dòng:** 185  |  **File 80/128**
+
+```python
+"""Re-run the ORIGINAL pipeline on a stratified subset of Linnaeus 5 (Phase 7, I5 control run).
+
+The improvement survey (I5) runs on a stratified 1,000-image subset (``--stride 8``: every
+8th image of the sorted 8,000 = 5 classes x (150 train + 50 test)). This script is the fair
+control: it re-runs the untouched Phase 1–4 ``src.pipeline.run_pipeline`` (no
+``pipeline_ext``, no compression, LSB replacement) on exactly the same images, on the same
+machine and in the same session as the improvement runs, so EncTime is comparable.
+
+* Rows have the same columns as ``results/benchmark_results.csv``; ``image_index`` is the
+  index in the full sorted list (0, 8, 16, ..., 7992), so every deterministic metric can be
+  matched one to one against the official CSV.
+* Summary via ``scripts.run_benchmark.build_summary_dataframe``; a manifest
+  (``benchmark_manifest.json`` for the default CSV name) is always written.
+* ``scripts/run_benchmark.py`` itself is a Phase 1–4 core file and is not modified.
+
+Usage (from ``SOURCES/``)::
+
+    .\\.venv\\Scripts\\python.exe -m scripts.run_baseline_subset --stride 8 --secret-size 156 156 --cache-chaotic-mask
+"""
+
+from __future__ import annotations
+
+import argparse
+import sys
+import time
+from pathlib import Path
+from typing import Any
+
+import pandas as pd
+from tqdm import tqdm
+
+from scripts.make_manifest import build_manifest, write_manifest
+from scripts.run_benchmark import build_summary_dataframe, discover_dataset_images, summary_csv_name
+from scripts.run_improvements_benchmark import manifest_name, select_entries
+from src.config import load_config
+from src.crypto import BaseCipher, create_cipher
+from src.pipeline import ensure_secret_gray, read_rgb, run_pipeline
+
+DEFAULT_SUBDIR = "baseline_subset"
+
+
+def build_parser() -> argparse.ArgumentParser:
+    p = argparse.ArgumentParser(
+        description="Original pipeline (Table 2 benchmark) on a strided Linnaeus 5 subset."
+    )
+    p.add_argument("--config", type=Path, default=None, help="Core YAML config (default.yaml).")
+    p.add_argument("--data-dir", type=Path, default=None, help="Override Linnaeus 5 root directory.")
+    p.add_argument("--secret", type=Path, default=None, help="Override grayscale secret path.")
+    p.add_argument("--secret-size", type=int, nargs=2, metavar=("H", "W"), default=None,
+                   help="Resize secret to (H, W), e.g. 156 156 (Table 2, 1-LSB).")
+    p.add_argument("--stride", type=int, default=1,
+                   help="Keep every K-th image (all_entries[::K]) before --limit; 8 -> 1,000 stratified.")
+    p.add_argument("--limit", type=int, default=None, help="Process only the first N selected images.")
+    p.add_argument("--vary-key-per-image", action="store_true",
+                   help="seed_offset = original image_index (BM-03).")
+    p.add_argument("--cache-chaotic-mask", action="store_true", help="Pre-cache chaotic keystream (BM-10).")
+    p.add_argument("--out-dir", type=Path, default=None, help=f"Default: <results_dir>/{DEFAULT_SUBDIR}.")
+    p.add_argument("--csv-name", type=str, default=None, help="Default: benchmark.csv_name (benchmark_results.csv).")
+    p.add_argument("--quiet", action="store_true", help="No progress bar / console summary.")
+    return p
+
+
+def _prepare(cipher: BaseCipher, cache: bool, n_bytes: int) -> BaseCipher:
+    cipher.warmup()  # Numba JIT compiled outside every timed region (BM-10)
+    if cache and cipher.name == "chaotic":
+        cipher.encrypt(b"\x00" * n_bytes)  # pre-cache the keystream for this length
+    return cipher
+
+
+def main(argv: list[str] | None = None) -> tuple[Path, Path, Path]:
+    argv = list(sys.argv[1:] if argv is None else argv)
+    args = build_parser().parse_args(argv)
+    cfg = load_config(args.config)
+    stego_cfg, bench_cfg = cfg["stego"], cfg["benchmark"]
+
+    data_dir = Path(args.data_dir) if args.data_dir else Path(cfg["paths"]["data_dir"])
+    out_dir = Path(args.out_dir) if args.out_dir else Path(cfg["paths"]["results_dir"]) / DEFAULT_SUBDIR
+    out_dir.mkdir(parents=True, exist_ok=True)
+    csv_name = args.csv_name or str(bench_cfg.get("csv_name", "benchmark_results.csv"))
+
+    secret_path = Path(args.secret) if args.secret else Path(cfg["secret"]["path"])
+    cfg_resize = cfg["secret"].get("resize")
+    secret_size = (
+        (int(args.secret_size[0]), int(args.secret_size[1]))
+        if args.secret_size
+        else (tuple(cfg_resize) if cfg_resize else None)
+    )
+    secret_gray = ensure_secret_gray(secret_path, secret_size)
+
+    cover_size = tuple(stego_cfg["cover_size"])
+    max_lsb = int(stego_cfg["max_lsb"])
+    interpolation = str(stego_cfg.get("scale_up_interpolation", "cubic"))
+    cipher_names = [str(c) for c in bench_cfg["ciphers"]]
+
+    all_entries = discover_dataset_images(data_dir, [str(s) for s in bench_cfg["splits"]])
+    _, entries = select_entries(all_entries, stride=args.stride, limit=args.limit)
+
+    static: dict[str, BaseCipher] = {
+        name: _prepare(create_cipher(name, cfg, cache_chaotic_mask=args.cache_chaotic_mask),
+                       args.cache_chaotic_mask, secret_gray.size)
+        for name in cipher_names
+    }
+
+    rows: list[dict[str, Any]] = []
+    t_start = time.perf_counter()
+    for img_idx, split, class_name, img_path in tqdm(entries, desc="Baseline subset", disable=args.quiet):
+        cover_rgb = read_rgb(img_path, size=cover_size)
+        for name in cipher_names:
+            if args.vary_key_per_image:
+                cipher = _prepare(
+                    create_cipher(name, cfg, seed_offset=img_idx, cache_chaotic_mask=args.cache_chaotic_mask),
+                    args.cache_chaotic_mask, secret_gray.size)
+            else:
+                cipher = static[name]
+            res = run_pipeline(
+                secret_gray, cover_rgb, cipher,
+                max_lsb=max_lsb, interpolation=interpolation, stego_path=None,
+                compute_metrics=True, warmup=False,
+            )
+            if not res.is_exact:
+                raise RuntimeError(f"lossless recovery failed on image {img_path} with cipher {cipher.name}")
+            row: dict[str, Any] = {
+                "image_index": img_idx,  # index in the full sorted dataset, not the position
+                "split": split,
+                "class_name": class_name,
+                "image_name": img_path.name,
+                "cipher": res.cipher_name,
+                "secret_h": res.secret.shape[0],
+                "secret_w": res.secret.shape[1],
+                "cover_used_h": res.cover_used_rgb.shape[0],
+                "cover_used_w": res.cover_used_rgb.shape[1],
+                "num_lsb": res.embed.num_lsb,
+                "was_scaled_up": res.embed.was_scaled_up,
+                "exact_recovery": res.is_exact,
+            }
+            row.update(res.metrics)
+            rows.append(row)
+    elapsed = time.perf_counter() - t_start
+
+    df = pd.DataFrame(rows)
+    detailed_csv = out_dir / csv_name
+    df.to_csv(detailed_csv, index=False)
+    summary = build_summary_dataframe(df, [static[n].name for n in cipher_names])
+    summary_csv = out_dir / summary_csv_name(csv_name)
+    summary.to_csv(summary_csv, index=False)
+
+    counts = (
+        df.drop_duplicates("image_index").groupby(["split", "class_name"]).size()
+        if not df.empty else pd.Series(dtype=int)
+    )
+    manifest = build_manifest(
+        argv,
+        script="scripts.run_baseline_subset",
+        files=[detailed_csv, summary_csv],
+        extra={
+            "pipeline": "src.pipeline.run_pipeline (Phase 1-4, unchanged)",
+            "stride": args.stride,
+            "limit": args.limit,
+            "n_cover_images": len(entries),
+            "n_rows": int(len(df)),
+            "image_index_first_last": [entries[0][0], entries[-1][0]] if entries else None,
+            "images_per_split_class": {f"{s}/{c}": int(n) for (s, c), n in counts.items()},
+            "secret": str(secret_path),
+            "secret_shape": list(secret_gray.shape),
+            "ciphers": cipher_names,
+            "elapsed_s": elapsed,
+            "seconds_per_cover": elapsed / max(1, len(entries)),
+        },
+    )
+    manifest_path = write_manifest(out_dir / manifest_name(csv_name), manifest)
+
+    if not args.quiet:
+        cols = ["cipher", "n_images", "exact_recovery_rate", "avg_mse", "avg_psnr", "avg_ssim",
+                "avg_enc_time_s", "avg_npcr_enc", "avg_uaci_enc", "avg_corr_enc",
+                "avg_entropy_stego", "avg_entropy_enc"]
+        print(f"\n[run_baseline_subset] Detailed CSV: {detailed_csv}")
+        print(f"[run_baseline_subset] Summary CSV : {summary_csv}")
+        print(f"[run_baseline_subset] Manifest    : {manifest_path}")
+        print(f"[run_baseline_subset] stride={args.stride}: {len(entries)} covers in {elapsed:.1f} s\n")
+        print(summary[cols].to_string(index=False))
+    return detailed_csv, summary_csv, manifest_path
+
+
+if __name__ == "__main__":
+    main()
+```
+
 ### SOURCES/scripts/run_benchmark.py
 
-- **Vị trí:** `SOURCES/scripts/run_benchmark.py`  |  **Ngôn ngữ:** python  |  **Dòng:** 242  |  **File 55/88**
+- **Vị trí:** `SOURCES/scripts/run_benchmark.py`  |  **Ngôn ngữ:** python  |  **Dòng:** 242  |  **File 81/128**
 
 ```python
 """Batch benchmark over the Linnaeus 5 dataset (8,000 images x 3 ciphers) reproducing Table 2.
@@ -9508,9 +13771,678 @@ if __name__ == "__main__":
     main()
 ```
 
+### SOURCES/scripts/run_improvements_benchmark.py
+
+- **Vị trí:** `SOURCES/scripts/run_improvements_benchmark.py`  |  **Ngôn ngữ:** python  |  **Dòng:** 443  |  **File 82/128**
+
+```python
+"""Batch benchmark of the Phase 7 improvements over Linnaeus 5 (I3).
+
+Matrix: ciphers × codecs ({none, zlib, lzma, png}) × stego modes ({replacement, matching}),
+for every cover image. Rows = the columns of ``benchmark_results.csv`` plus
+``codec, compressed, stego_mode, raw_len, blob_len, ct_len, compress_ratio, bpp,
+change_rate, compress_time_s, total_time_s, enc_overlap_n, npcr_ps, uaci_ps, chi2_p,
+chi2_flagged, chi2_p_cover`` (and ``secret_name``). The summary is grouped by
+``(cipher, codec, stego_mode)``. A ``*_manifest.json`` is always written next to the CSVs.
+
+* ``--secret-mode fixed``: one secret for every cover (as ``run_benchmark``).
+* ``--secret-mode dataset``: the secret of cover *i* is Linnaeus image ``(i + 1) mod N``,
+  converted to gray and resized to ``--secret-size`` (distribution of compression ratios).
+* ``npcr_ps`` / ``uaci_ps`` depend only on ``(secret, key, codec)``: with a fixed secret and
+  no ``--vary-key-per-image`` they are computed once per ``(cipher, codec)`` and reused.
+* Matching uses ``rng = default_rng(stego_ext.matching_seed + image_index)``.
+* ``--stride K`` keeps every K-th image of the sorted 8,000 (``all_entries[::K]``) before
+  ``--limit``. ``--stride 8`` gives exactly 1,000 images, stratified: 5 classes x (150 train +
+  50 test). ``image_index`` always stays the index in the full sorted list (0, 8, ..., 7992),
+  so rows match ``results/benchmark_results.csv`` one to one; the matching RNG and
+  ``--vary-key-per-image`` use that same original index.
+
+Usage (from ``SOURCES/``)::
+
+    .\\.venv\\Scripts\\python.exe -m scripts.run_improvements_benchmark --limit 50 \\
+        --secret-size 156 156 --cache-chaotic-mask --out-dir <tmp>
+
+    # run A: compression impact
+    ... --codecs none zlib lzma png --modes replacement --secret-size 156 156
+    # run B: chi-square 2x2 (AES only)
+    ... --ciphers aes --codecs none png --modes replacement matching --secret-size 156 156
+    # run C: compression ratio distribution on natural images
+    ... --ciphers aes --codecs none png --modes replacement --secret-mode dataset --secret-size 156 156
+    # stratified 1,000-image subset (I5): add  --stride 8
+"""
+
+from __future__ import annotations
+
+import argparse
+import sys
+import time
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+import pandas as pd
+from tqdm import tqdm
+
+from scripts.make_manifest import build_manifest, write_manifest
+from scripts.run_benchmark import discover_dataset_images, summary_csv_name
+from src.config import load_config
+from src.crypto import BaseCipher, create_cipher
+from src.improvements.compression import normalize_codec
+from src.improvements.config_ext import codec_level, load_improvements_config
+from src.improvements.lsb_matching import check_stego_mode
+from src.improvements.pipeline_ext import PipelineExtResult, plaintext_sensitivity, run_pipeline_ext
+from src.pipeline import ensure_secret_gray, read_gray, read_rgb
+
+BASE_COLUMNS = [
+    "image_index",
+    "split",
+    "class_name",
+    "image_name",
+    "cipher",
+    "secret_h",
+    "secret_w",
+    "cover_used_h",
+    "cover_used_w",
+    "num_lsb",
+    "was_scaled_up",
+    "exact_recovery",
+    "mse",
+    "psnr",
+    "ssim",
+    "enc_time_s",
+    "npcr_enc",
+    "uaci_enc",
+    "corr_enc",
+    "entropy_enc",
+    "npcr_stego",
+    "uaci_stego",
+    "corr_stego",
+    "entropy_stego",
+]
+EXT_COLUMNS = [
+    "codec",
+    "compressed",
+    "stego_mode",
+    "raw_len",
+    "blob_len",
+    "ct_len",
+    "compress_ratio",
+    "bpp",
+    "change_rate",
+    "compress_time_s",
+    "total_time_s",
+    "enc_overlap_n",
+    "npcr_ps",
+    "uaci_ps",
+    "chi2_p",
+    "chi2_flagged",
+    "chi2_p_cover",
+]
+ALL_COLUMNS = BASE_COLUMNS + EXT_COLUMNS + ["secret_name"]
+
+_AVG_COLUMNS = [
+    "mse",
+    "psnr",
+    "ssim",
+    "enc_time_s",
+    "compress_time_s",
+    "total_time_s",
+    "npcr_enc",
+    "uaci_enc",
+    "corr_enc",
+    "entropy_enc",
+    "entropy_stego",
+    "npcr_stego",
+    "uaci_stego",
+    "corr_stego",
+    "npcr_ps",
+    "uaci_ps",
+    "ct_len",
+    "compress_ratio",
+    "bpp",
+    "change_rate",
+    "num_lsb",
+    "chi2_p",
+    "chi2_p_cover",
+]
+_STD_COLUMNS = ["mse", "psnr", "ssim", "enc_time_s", "compress_ratio", "bpp"]
+
+
+# ------------------------------------------------------------------------------ helpers
+def codec_label(codec: str | None) -> str:
+    return codec if codec else "none"
+
+
+def build_row(
+    res: PipelineExtResult,
+    *,
+    image_index: int,
+    split: str,
+    class_name: str,
+    image_name: str,
+    secret_name: str,
+) -> dict[str, Any]:
+    """One CSV row: baseline columns + the improvement columns (fixed order)."""
+    m = res.metrics
+    row: dict[str, Any] = {
+        "image_index": image_index,
+        "split": split,
+        "class_name": class_name,
+        "image_name": image_name,
+        "cipher": res.cipher_name,
+        "secret_h": res.secret.shape[0],
+        "secret_w": res.secret.shape[1],
+        "cover_used_h": res.cover_used_rgb.shape[0],
+        "cover_used_w": res.cover_used_rgb.shape[1],
+        "num_lsb": res.embed.num_lsb,
+        "was_scaled_up": res.embed.was_scaled_up,
+        "exact_recovery": res.is_exact,
+    }
+    for key in BASE_COLUMNS[12:]:
+        row[key] = m.get(key)
+    row.update(
+        {
+            "codec": codec_label(res.codec),
+            "compressed": res.compressed,
+            "stego_mode": res.stego_mode,
+            "raw_len": res.raw_len,
+            "blob_len": res.blob_len,
+            "ct_len": res.ct_len,
+            "compress_ratio": res.compress_ratio,
+            "bpp": res.bpp,
+            "change_rate": res.change_rate,
+            "compress_time_s": res.compress_time_s,
+            "total_time_s": res.total_time_s,
+            "enc_overlap_n": m.get("enc_overlap_n"),
+            "npcr_ps": m.get("npcr_ps"),
+            "uaci_ps": m.get("uaci_ps"),
+            "chi2_p": res.chi2_p,
+            "chi2_flagged": res.chi2_flagged,
+            "chi2_p_cover": res.chi2_p_cover,
+            "secret_name": secret_name,
+        }
+    )
+    return row
+
+
+def build_ext_summary(
+    df: pd.DataFrame,
+    cipher_order: list[str],
+    codec_order: list[str],
+    mode_order: list[str],
+    *,
+    threshold: float = 0.95,
+) -> pd.DataFrame:
+    """Averages per ``(cipher, codec, stego_mode)``, in the requested order."""
+    rows: list[dict[str, Any]] = []
+    for cipher in cipher_order:
+        for codec in codec_order:
+            for mode in mode_order:
+                sub = df[(df["cipher"] == cipher) & (df["codec"] == codec) & (df["stego_mode"] == mode)]
+                if sub.empty:
+                    continue
+                row: dict[str, Any] = {
+                    "cipher": cipher,
+                    "codec": codec,
+                    "stego_mode": mode,
+                    "n_images": int(len(sub)),
+                    "exact_recovery_rate": float(sub["exact_recovery"].mean()),
+                    "compressed_rate": float(sub["compressed"].mean()),
+                    "scaled_up_rate": float(sub["was_scaled_up"].mean()),
+                    "chi2_flagged_rate": float(sub["chi2_flagged"].astype(bool).mean()),
+                    "chi2_flagged_rate_cover": float((sub["chi2_p_cover"] > threshold).mean()),
+                }
+                for col in _AVG_COLUMNS:
+                    row[f"avg_{col}"] = float(sub[col].mean())
+                for col in _STD_COLUMNS:
+                    row[f"std_{col}"] = float(sub[col].std(ddof=0))
+                rows.append(row)
+    return pd.DataFrame(rows)
+
+
+def manifest_name(csv_name: str) -> str:
+    """``improvements_results.csv`` -> ``improvements_manifest.json``."""
+    stem = Path(csv_name).stem
+    stem = stem[: -len("_results")] if stem.endswith("_results") else stem
+    return f"{stem}_manifest.json"
+
+
+def select_entries(
+    all_entries: list[tuple[str, str, Path]],
+    *,
+    stride: int = 1,
+    limit: int | None = None,
+) -> tuple[list[tuple[int, str, str, Path]], list[tuple[int, str, str, Path]]]:
+    """``(strided, selected)`` lists of ``(image_index, split, class_name, path)``.
+
+    ``strided = all_entries[::stride]`` with each entry's ORIGINAL index kept;
+    ``selected = strided[:limit]`` (the covers actually processed).
+    """
+    if stride is None or int(stride) <= 0:
+        raise ValueError(f"--stride must be a positive integer, got {stride}")
+    if limit is not None and int(limit) <= 0:
+        raise ValueError(f"--limit must be positive, got {limit}")
+    indexed = [(i, split, cls, path) for i, (split, cls, path) in enumerate(all_entries)]
+    strided = indexed[:: int(stride)]
+    selected = strided if limit is None else strided[: int(limit)]
+    return strided, selected
+
+
+def _cipher_for(
+    name: str, cfg: dict[str, Any], *, seed_offset: int, cache: bool
+) -> BaseCipher:
+    cipher = create_cipher(name, cfg, seed_offset=seed_offset, cache_chaotic_mask=cache)
+    cipher.warmup()  # Numba JIT compiled outside every timed region (BM-10)
+    return cipher
+
+
+# ------------------------------------------------------------------------------ CLI
+def build_parser() -> argparse.ArgumentParser:
+    p = argparse.ArgumentParser(
+        description="Linnaeus 5 benchmark of the improvements: cipher x codec x stego mode."
+    )
+    p.add_argument("--config", type=Path, default=None, help="Core YAML config (default.yaml).")
+    p.add_argument("--improvements-config", type=Path, default=None, help="improvements.yaml path.")
+    p.add_argument("--data-dir", type=Path, default=None, help="Override Linnaeus 5 root directory.")
+    p.add_argument("--ciphers", nargs="+", default=None, help="Default: benchmark.ciphers.")
+    p.add_argument("--codecs", nargs="+", default=None, help="none|zlib|lzma|png (default: benchmark_ext.codecs).")
+    p.add_argument("--modes", nargs="+", default=None, help="replacement|matching (default: benchmark_ext.modes).")
+    p.add_argument("--secret-mode", choices=("fixed", "dataset"), default=None, help="Default: benchmark_ext.secret_mode.")
+    p.add_argument("--secret", type=Path, default=None, help="Grayscale secret for --secret-mode fixed.")
+    p.add_argument("--secret-size", type=int, nargs=2, metavar=("H", "W"), default=None, help="Resize secret to (H, W).")
+    p.add_argument("--out-dir", type=Path, default=None, help="Default: <results_dir>/improvements.")
+    p.add_argument("--csv-name", type=str, default=None, help="Default: benchmark_ext.csv_name.")
+    p.add_argument("--stride", type=int, default=1,
+                   help="Keep every K-th image (all_entries[::K]) before --limit; 8 -> 1,000 stratified.")
+    p.add_argument("--limit", type=int, default=None, help="Process only the first N cover images.")
+    p.add_argument("--vary-key-per-image", action="store_true", help="seed_offset = image_index (BM-03).")
+    p.add_argument("--cache-chaotic-mask", action="store_true", help="Pre-cache chaotic keystream (BM-10).")
+    p.add_argument("--quiet", action="store_true", help="No progress bar / console summary.")
+    return p
+
+
+def main(argv: list[str] | None = None) -> tuple[Path, Path, Path]:
+    argv = list(sys.argv[1:] if argv is None else argv)
+    args = build_parser().parse_args(argv)
+    cfg = load_config(args.config)
+    icfg = load_improvements_config(args.improvements_config)
+    stego_cfg, bench_cfg, ext_cfg = cfg["stego"], cfg["benchmark"], icfg["benchmark_ext"]
+
+    cipher_names = [str(c) for c in (args.ciphers or bench_cfg["ciphers"])]
+    codecs = [normalize_codec(c) for c in (args.codecs or ext_cfg["codecs"])]
+    modes = [check_stego_mode(m) for m in (args.modes or ext_cfg["modes"])]
+    secret_mode = args.secret_mode or str(ext_cfg.get("secret_mode", "fixed"))
+    if secret_mode not in ("fixed", "dataset"):
+        raise ValueError(f"secret_mode must be fixed|dataset, got {secret_mode!r}")
+    matching_seed = int(icfg["stego_ext"]["matching_seed"])
+
+    data_dir = Path(args.data_dir) if args.data_dir else Path(cfg["paths"]["data_dir"])
+    out_dir = Path(args.out_dir) if args.out_dir else Path(cfg["paths"]["results_dir"]) / "improvements"
+    out_dir.mkdir(parents=True, exist_ok=True)
+    csv_name = args.csv_name or str(ext_cfg.get("csv_name", "improvements_results.csv"))
+
+    cfg_resize = cfg["secret"].get("resize")
+    secret_size = (
+        (int(args.secret_size[0]), int(args.secret_size[1]))
+        if args.secret_size
+        else (tuple(cfg_resize) if cfg_resize else None)
+    )
+    cover_size = tuple(stego_cfg["cover_size"])
+    max_lsb = int(stego_cfg["max_lsb"])
+    interpolation = str(stego_cfg.get("scale_up_interpolation", "cubic"))
+
+    all_entries = discover_dataset_images(data_dir, [str(s) for s in bench_cfg["splits"]])
+    strided, entries = select_entries(all_entries, stride=args.stride, limit=args.limit)
+
+    fixed_secret: np.ndarray | None = None
+    fixed_secret_name = ""
+    if secret_mode == "fixed":
+        secret_path = Path(args.secret) if args.secret else Path(cfg["secret"]["path"])
+        fixed_secret = ensure_secret_gray(secret_path, secret_size)
+        fixed_secret_name = secret_path.name
+    elif secret_size is None:
+        raise ValueError("--secret-mode dataset needs --secret-size H W (or secret.resize)")
+
+    levels = {c: (codec_level(icfg, c) if c else None) for c in codecs}
+    # one cipher object per (cipher, codec): a cached chaotic keystream keeps its own length
+    static: dict[tuple[str, str | None], BaseCipher] = {}
+    sensitivity: dict[tuple[str, str | None], dict[str, float]] = {}
+    reuse_ps = secret_mode == "fixed" and not args.vary_key_per_image
+    if not args.vary_key_per_image:
+        for name in cipher_names:
+            for codec in codecs:
+                cipher = _cipher_for(name, cfg, seed_offset=0, cache=args.cache_chaotic_mask)
+                static[(name, codec)] = cipher
+                if reuse_ps:
+                    sensitivity[(name, codec)] = plaintext_sensitivity(
+                        fixed_secret, cipher, codec, levels[codec]
+                    )
+
+    rows: list[dict[str, Any]] = []
+    t_start = time.perf_counter()
+    iterator = tqdm(entries, desc="Improvements benchmark", disable=args.quiet)
+    for pos, (img_idx, split, class_name, img_path) in enumerate(iterator):
+        cover_rgb = read_rgb(img_path, size=cover_size)
+        if fixed_secret is not None:
+            secret, secret_name = fixed_secret, fixed_secret_name
+        else:
+            # next sample of the strided list: secrets are spread over every class and split
+            src_path = strided[(pos + 1) % len(strided)][3]
+            secret, secret_name = read_gray(src_path, size=secret_size), src_path.name
+        for name in cipher_names:
+            for codec in codecs:
+                if args.vary_key_per_image:
+                    cipher = _cipher_for(name, cfg, seed_offset=img_idx, cache=args.cache_chaotic_mask)
+                else:
+                    cipher = static[(name, codec)]
+                for mode in modes:
+                    res = run_pipeline_ext(
+                        secret,
+                        cover_rgb,
+                        cipher,
+                        codec=codec,
+                        level=levels[codec],
+                        stego_mode=mode,
+                        rng=np.random.default_rng(matching_seed + img_idx),
+                        max_lsb=max_lsb,
+                        interpolation=interpolation,
+                        compute_metrics=True,
+                        # cheap: re-primes a cached chaotic mask for this plaintext length
+                        # outside the timer; Numba is already compiled
+                        warmup=True,
+                        sensitivity=sensitivity.get((name, codec)) if reuse_ps else None,
+                    )
+                    if not res.is_exact:
+                        raise RuntimeError(
+                            f"lossless recovery failed on {img_path} "
+                            f"({name}, {codec_label(codec)}, {mode})"
+                        )
+                    rows.append(
+                        build_row(
+                            res,
+                            image_index=img_idx,
+                            split=split,
+                            class_name=class_name,
+                            image_name=img_path.name,
+                            secret_name=secret_name,
+                        )
+                    )
+    elapsed = time.perf_counter() - t_start
+
+    df = pd.DataFrame(rows, columns=ALL_COLUMNS)
+    detailed_csv = out_dir / csv_name
+    df.to_csv(detailed_csv, index=False)
+    canonical = list(dict.fromkeys(df["cipher"])) if not df.empty else []
+    summary = build_ext_summary(df, canonical, [codec_label(c) for c in codecs], modes)
+    summary_csv = out_dir / summary_csv_name(csv_name)
+    summary.to_csv(summary_csv, index=False)
+
+    manifest = build_manifest(
+        argv,
+        script="scripts.run_improvements_benchmark",
+        files=[detailed_csv, summary_csv],
+        extra={
+            "n_cover_images": len(entries),
+            "stride": args.stride,
+            "limit": args.limit,
+            "image_index_first_last": [entries[0][0], entries[-1][0]] if entries else None,
+            "n_rows": int(len(df)),
+            "elapsed_s": elapsed,
+            "seconds_per_cover": elapsed / max(1, len(entries)),
+            "seconds_per_run": elapsed / max(1, len(df)),
+            "ciphers": cipher_names,
+            "codecs": [codec_label(c) for c in codecs],
+            "codec_levels": {codec_label(c): levels[c] for c in codecs},
+            "modes": modes,
+            "secret_mode": secret_mode,
+            "secret_size": list(secret_size) if secret_size else None,
+            "matching_seed": matching_seed,
+            "plaintext_sensitivity_cached": reuse_ps,
+        },
+    )
+    manifest_path = write_manifest(out_dir / manifest_name(csv_name), manifest)
+
+    if not args.quiet:
+        cols = [
+            "cipher", "codec", "stego_mode", "n_images", "exact_recovery_rate", "avg_ct_len",
+            "avg_compress_ratio", "avg_bpp", "avg_num_lsb", "avg_psnr", "avg_enc_time_s",
+            "avg_compress_time_s", "chi2_flagged_rate",
+        ]
+        print(f"\n[run_improvements_benchmark] Detailed CSV: {detailed_csv}")
+        print(f"[run_improvements_benchmark] Summary CSV : {summary_csv}")
+        print(f"[run_improvements_benchmark] Manifest    : {manifest_path}")
+        print(f"[run_improvements_benchmark] {len(entries)} covers, {len(df)} runs in {elapsed:.1f} s "
+              f"({elapsed / max(1, len(entries)):.3f} s/cover)\n")
+        print(summary[cols].to_string(index=False))
+    return detailed_csv, summary_csv, manifest_path
+
+
+if __name__ == "__main__":
+    main()
+```
+
+### SOURCES/scripts/run_improvements_single.py
+
+- **Vị trí:** `SOURCES/scripts/run_improvements_single.py`  |  **Ngôn ngữ:** python  |  **Dòng:** 212  |  **File 83/128**
+
+```python
+"""One cover/secret pair through the improvement matrix (I3, run D / R-INT-1).
+
+Matrix: {none, zlib, lzma, png} × {replacement, matching} × 3 ciphers. Outputs to
+``results/improvements/single/`` (default):
+
+* ``cover.png``, ``secret.png``;
+* ``<cipher>_<codec>_encrypted.png`` — 2D view of the ciphertext (display only; when
+  compressed it is ``(ceil(ct_len / W), W)`` with at most ``W - 1`` zero pad bytes);
+* ``<cipher>_<codec>_<mode>_stego.png`` — lossless stego images (re-read for decoding);
+* ``fig_<codec>_grid.png`` — per codec: encrypted view, **ciphertext histogram computed from
+  ``res.ciphertext_1d``** (exactly ``ct_len`` bytes, never the zero-padded view), stego
+  histograms for replacement and matching;
+* ``improvements_single.csv`` (same columns as the benchmark) + ``improvements_single_manifest.json``.
+
+Usage (from ``SOURCES/``)::
+
+    .\\.venv\\Scripts\\python.exe -m scripts.run_improvements_single
+    .\\.venv\\Scripts\\python.exe -m scripts.run_improvements_single --secret-size 156 156
+"""
+
+from __future__ import annotations
+
+import argparse
+import sys
+from pathlib import Path
+from typing import Any
+
+import matplotlib
+
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+
+from scripts.make_manifest import build_manifest, write_manifest
+from scripts.run_improvements_benchmark import ALL_COLUMNS, build_row, codec_label
+from scripts.run_single import _ensure_cover
+from src.config import load_config
+from src.crypto import create_cipher
+from src.improvements.compression import normalize_codec
+from src.improvements.config_ext import codec_level, load_improvements_config
+from src.improvements.lsb_matching import check_stego_mode
+from src.improvements.pipeline_ext import PipelineExtResult, run_pipeline_ext
+from src.pipeline import ensure_secret_gray, save_gray_png, save_stego_png
+
+_HIST_COLOR = "#1f3b4d"
+_MATCH_COLOR = "#b45309"
+_TITLES = {"3des": "3DES", "aes": "AES-128", "chaotic": "Chaotic + PRNG"}
+
+
+def _hist(ax: plt.Axes, values: np.ndarray, title: str, color: str = _HIST_COLOR) -> None:
+    counts = np.bincount(np.asarray(values, dtype=np.uint8).reshape(-1), minlength=256)
+    ax.bar(np.arange(256), counts, width=1.0, color=color, edgecolor="none")
+    ax.set_xlim(-0.5, 255.5)
+    ax.set_title(title, fontsize=9)
+    ax.tick_params(labelsize=7)
+
+
+def save_codec_grid(
+    codec: str,
+    by_cipher: dict[str, dict[str, PipelineExtResult]],
+    out_path: Path,
+) -> Path:
+    """Rows: encrypted view, ciphertext histogram (1D, ct_len bytes), stego histograms."""
+    names = list(by_cipher)
+    fig, axes = plt.subplots(4, len(names), figsize=(4.0 * len(names), 11.5), constrained_layout=True)
+    axes = np.asarray(axes).reshape(4, len(names))
+    for col, name in enumerate(names):
+        modes = by_cipher[name]
+        ref = modes.get("replacement") or next(iter(modes.values()))
+        head = _TITLES.get(name, name)
+        state = "compressed" if ref.compressed else "raw"
+        axes[0, col].imshow(ref.encrypted_view, cmap="gray", vmin=0, vmax=255, aspect="auto")
+        axes[0, col].set_title(
+            f"{head} + {codec} ({state})\nct_len = {ref.ct_len} B, k = {ref.embed.num_lsb}, "
+            f"{'scaled' if ref.embed.was_scaled_up else 'no scale-up'}",
+            fontsize=9,
+            fontweight="bold",
+        )
+        axes[0, col].axis("off")
+        _hist(axes[1, col], ref.ciphertext_1d, f"Ciphertext histogram ({ref.ct_len} bytes)")
+        for row, mode in ((2, "replacement"), (3, "matching")):
+            res = modes.get(mode)
+            if res is None:
+                axes[row, col].axis("off")
+                continue
+            color = _HIST_COLOR if mode == "replacement" else _MATCH_COLOR
+            _hist(axes[row, col], res.stego_rgb, f"Stego histogram – {mode} (χ² p = {res.chi2_p:.3g})", color)
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(out_path, dpi=150)
+    plt.close(fig)
+    return out_path
+
+
+def build_parser() -> argparse.ArgumentParser:
+    p = argparse.ArgumentParser(description="Improvement matrix on one cover/secret pair.")
+    p.add_argument("--config", type=Path, default=None, help="Core YAML config (default.yaml).")
+    p.add_argument("--improvements-config", type=Path, default=None, help="improvements.yaml path.")
+    p.add_argument("--cover", type=Path, default=None, help="RGB cover (default: sample cover.jpg).")
+    p.add_argument("--secret", type=Path, default=None, help="Grayscale secret (default: coins 246x300).")
+    p.add_argument("--secret-size", type=int, nargs=2, metavar=("H", "W"), default=None, help="Resize secret.")
+    p.add_argument("--ciphers", nargs="+", default=None, help="Default: benchmark.ciphers.")
+    p.add_argument("--codecs", nargs="+", default=None, help="Default: benchmark_ext.codecs.")
+    p.add_argument("--modes", nargs="+", default=None, help="Default: benchmark_ext.modes.")
+    p.add_argument("--out-dir", type=Path, default=None, help="Default: <results_dir>/improvements/single.")
+    p.add_argument("--cache-chaotic-mask", action="store_true", help="Pre-cache chaotic keystream (BM-10).")
+    p.add_argument("--quiet", action="store_true", help="No console summary.")
+    return p
+
+
+def main(argv: list[str] | None = None) -> Path:
+    argv = list(sys.argv[1:] if argv is None else argv)
+    args = build_parser().parse_args(argv)
+    cfg = load_config(args.config)
+    icfg = load_improvements_config(args.improvements_config)
+    stego_cfg, ext_cfg = cfg["stego"], icfg["benchmark_ext"]
+
+    out_dir = Path(args.out_dir) if args.out_dir else Path(cfg["paths"]["results_dir"]) / "improvements" / "single"
+    out_dir.mkdir(parents=True, exist_ok=True)
+    cipher_names = [str(c) for c in (args.ciphers or cfg["benchmark"]["ciphers"])]
+    codecs = [normalize_codec(c) for c in (args.codecs or ext_cfg["codecs"])]
+    modes = [check_stego_mode(m) for m in (args.modes or ext_cfg["modes"])]
+    seed = int(icfg["stego_ext"]["matching_seed"])  # image_index = 0
+
+    cover_path = Path(args.cover) if args.cover else Path(cfg["paths"]["sample_dir"]) / "cover.jpg"
+    secret_path = Path(args.secret) if args.secret else Path(cfg["secret"]["path"])
+    cfg_resize = cfg["secret"].get("resize")
+    secret_size = (
+        (int(args.secret_size[0]), int(args.secret_size[1]))
+        if args.secret_size
+        else (tuple(cfg_resize) if cfg_resize else None)
+    )
+    cover_rgb = _ensure_cover(cover_path, cfg, tuple(stego_cfg["cover_size"]))
+    secret = ensure_secret_gray(secret_path, secret_size)
+    save_stego_png(out_dir / "cover.png", cover_rgb)
+    save_gray_png(out_dir / "secret.png", secret)
+
+    rows: list[dict[str, Any]] = []
+    grids: dict[str, dict[str, dict[str, PipelineExtResult]]] = {}
+    for codec in codecs:
+        label = codec_label(codec)
+        level = codec_level(icfg, codec) if codec else None
+        for name in cipher_names:
+            cipher = create_cipher(name, cfg, cache_chaotic_mask=args.cache_chaotic_mask)
+            cipher.warmup()
+            for mode in modes:
+                res = run_pipeline_ext(
+                    secret,
+                    cover_rgb,
+                    cipher,
+                    codec=codec,
+                    level=level,
+                    stego_mode=mode,
+                    rng=np.random.default_rng(seed),
+                    max_lsb=int(stego_cfg["max_lsb"]),
+                    interpolation=str(stego_cfg.get("scale_up_interpolation", "cubic")),
+                    stego_path=out_dir / f"{cipher.name}_{label}_{mode}_stego.png",
+                    compute_metrics=True,
+                    warmup=True,
+                )
+                if not res.is_exact:
+                    raise RuntimeError(f"recovery failed for {cipher.name}/{label}/{mode}")
+                grids.setdefault(label, {}).setdefault(cipher.name, {})[mode] = res
+                rows.append(
+                    build_row(
+                        res,
+                        image_index=0,
+                        split="sample",
+                        class_name="",
+                        image_name=cover_path.name,
+                        secret_name=secret_path.name,
+                    )
+                )
+            first = grids[label][cipher.name][modes[0]]
+            save_gray_png(out_dir / f"{cipher.name}_{label}_encrypted.png", first.encrypted_view)
+
+    figures = [save_codec_grid(label, by_cipher, out_dir / f"fig_{label}_grid.png") for label, by_cipher in grids.items()]
+
+    df = pd.DataFrame(rows, columns=ALL_COLUMNS)
+    csv_path = out_dir / "improvements_single.csv"
+    df.to_csv(csv_path, index=False)
+    manifest = build_manifest(
+        argv,
+        script="scripts.run_improvements_single",
+        files=[csv_path, *figures],
+        extra={
+            "cover": str(cover_path),
+            "secret": str(secret_path),
+            "secret_shape": list(secret.shape),
+            "matching_seed": seed,
+            "ciphers": cipher_names,
+            "codecs": [codec_label(c) for c in codecs],
+            "modes": modes,
+        },
+    )
+    manifest_path = write_manifest(out_dir / "improvements_single_manifest.json", manifest)
+
+    if not args.quiet:
+        cols = [
+            "cipher", "codec", "stego_mode", "compressed", "ct_len", "compress_ratio", "num_lsb",
+            "was_scaled_up", "bpp", "change_rate", "psnr", "chi2_p", "exact_recovery",
+        ]
+        print(f"\n[run_improvements_single] Outputs : {out_dir}")
+        print(f"[run_improvements_single] Manifest: {manifest_path}")
+        print(f"[run_improvements_single] Secret {secret.shape[0]}x{secret.shape[1]}, cover {cover_rgb.shape[0]}x{cover_rgb.shape[1]}\n")
+        with pd.option_context("display.width", 200, "display.precision", 4):
+            print(df[cols].to_string(index=False))
+    return out_dir
+
+
+if __name__ == "__main__":
+    main()
+```
+
 ### SOURCES/scripts/run_single.py
 
-- **Vị trí:** `SOURCES/scripts/run_single.py`  |  **Ngôn ngữ:** python  |  **Dòng:** 218  |  **File 56/88**
+- **Vị trí:** `SOURCES/scripts/run_single.py`  |  **Ngôn ngữ:** python  |  **Dòng:** 218  |  **File 84/128**
 
 ```python
 """Single-pair demo script reproducing Paper Figures 4 & 5 and saving images + metrics.
@@ -9735,7 +14667,7 @@ if __name__ == "__main__":
 
 ### SOURCES/src/__init__.py
 
-- **Vị trí:** `SOURCES/src/__init__.py`  |  **Ngôn ngữ:** python  |  **Dòng:** 0  |  **File 57/88**
+- **Vị trí:** `SOURCES/src/__init__.py`  |  **Ngôn ngữ:** python  |  **Dòng:** 0  |  **File 85/128**
 
 ```python
 
@@ -9743,7 +14675,7 @@ if __name__ == "__main__":
 
 ### SOURCES/src/config.py
 
-- **Vị trí:** `SOURCES/src/config.py`  |  **Ngôn ngữ:** python  |  **Dòng:** 31  |  **File 58/88**
+- **Vị trí:** `SOURCES/src/config.py`  |  **Ngôn ngữ:** python  |  **Dòng:** 31  |  **File 86/128**
 
 ```python
 """Configuration loading for the crypto-steganography pipeline."""
@@ -9781,7 +14713,7 @@ def _resolve(value: str | Path) -> Path:
 
 ### SOURCES/src/crypto/__init__.py
 
-- **Vị trí:** `SOURCES/src/crypto/__init__.py`  |  **Ngôn ngữ:** python  |  **Dòng:** 43  |  **File 59/88**
+- **Vị trí:** `SOURCES/src/crypto/__init__.py`  |  **Ngôn ngữ:** python  |  **Dòng:** 43  |  **File 87/128**
 
 ```python
 """Cryptography layer (Strategy pattern) and cipher factory."""
@@ -9831,7 +14763,7 @@ __all__ = [
 
 ### SOURCES/src/crypto/aes_cipher.py
 
-- **Vị trí:** `SOURCES/src/crypto/aes_cipher.py`  |  **Ngôn ngữ:** python  |  **Dòng:** 69  |  **File 60/88**
+- **Vị trí:** `SOURCES/src/crypto/aes_cipher.py`  |  **Ngôn ngữ:** python  |  **Dòng:** 69  |  **File 88/128**
 
 ```python
 """AES-128 in CBC mode with PKCS#7 padding (paper §4.2)."""
@@ -9907,7 +14839,7 @@ class AESCipher(BaseCipher):
 
 ### SOURCES/src/crypto/base.py
 
-- **Vị trí:** `SOURCES/src/crypto/base.py`  |  **Ngôn ngữ:** python  |  **Dòng:** 72  |  **File 61/88**
+- **Vị trí:** `SOURCES/src/crypto/base.py`  |  **Ngôn ngữ:** python  |  **Dòng:** 72  |  **File 89/128**
 
 ```python
 """Strategy interface for the cryptography layer and shared helpers.
@@ -9986,7 +14918,7 @@ def ciphertext_to_image_view(ciphertext: bytes, secret_shape: tuple[int, int]) -
 
 ### SOURCES/src/crypto/chaotic_cipher.py
 
-- **Vị trí:** `SOURCES/src/crypto/chaotic_cipher.py`  |  **Ngôn ngữ:** python  |  **Dòng:** 121  |  **File 62/88**
+- **Vị trí:** `SOURCES/src/crypto/chaotic_cipher.py`  |  **Ngôn ngữ:** python  |  **Dòng:** 121  |  **File 90/128**
 
 ```python
 """Chaotic + PRNG masking stream cipher (paper §4.3, Eq. 1–2).
@@ -10114,7 +15046,7 @@ class ChaoticCipher(BaseCipher):
 
 ### SOURCES/src/crypto/des3_cipher.py
 
-- **Vị trí:** `SOURCES/src/crypto/des3_cipher.py`  |  **Ngôn ngữ:** python  |  **Dòng:** 84  |  **File 63/88**
+- **Vị trí:** `SOURCES/src/crypto/des3_cipher.py`  |  **Ngôn ngữ:** python  |  **Dòng:** 84  |  **File 91/128**
 
 ```python
 """3DES-192 (EDE, 3-key) in CBC mode with PKCS#7 padding (paper §4.1)."""
@@ -10203,9 +15135,1183 @@ def _check_sizes(section: dict[str, Any]) -> None:
         )
 ```
 
+### SOURCES/src/improvements/__init__.py
+
+- **Vị trí:** `SOURCES/src/improvements/__init__.py`  |  **Ngôn ngữ:** python  |  **Dòng:** 66  |  **File 92/128**
+
+```python
+"""Phase 7 improvements (Plans/05_IMPROVEMENTS) — optional, OFF by default.
+
+* C1 ``compression``: lossless compression of the secret before encryption.
+* C2 ``lsb_matching``: LSB matching ±1 / OPAP as a post-processing step after
+  ``lsb.embed``; ``steganalysis``: shared PoV chi-square detector.
+
+Nothing here modifies the Phase 1–4 core; with every option off, ``pipeline_ext``
+reproduces ``src.pipeline.run_pipeline`` bit for bit.
+"""
+
+from src.improvements.compression import (
+    CODEC_IDS,
+    CODECS,
+    CompressingCipher,
+    CompressionError,
+    DecompressionError,
+    PayloadLengthError,
+    UnknownCodecError,
+    compress_secret,
+    decode_payload,
+    decompress_secret,
+    encode_payload,
+)
+from src.improvements.config_ext import load_improvements_config
+from src.improvements.lsb_matching import (
+    STEGO_MODES,
+    apply_matching,
+    change_rate,
+    embed_ext,
+    resolve_rng,
+)
+from src.improvements.pipeline_ext import (
+    PipelineExtResult,
+    hide_ext,
+    plaintext_sensitivity,
+    reveal_ext,
+    run_pipeline_ext,
+)
+from src.improvements.steganalysis import chi2_flagged, pov_chi_square_pvalue
+
+__all__ = [
+    "CODECS",
+    "CODEC_IDS",
+    "CompressingCipher",
+    "CompressionError",
+    "DecompressionError",
+    "PayloadLengthError",
+    "PipelineExtResult",
+    "STEGO_MODES",
+    "UnknownCodecError",
+    "apply_matching",
+    "change_rate",
+    "chi2_flagged",
+    "compress_secret",
+    "decode_payload",
+    "decompress_secret",
+    "embed_ext",
+    "encode_payload",
+    "hide_ext",
+    "load_improvements_config",
+    "plaintext_sensitivity",
+    "pov_chi_square_pvalue",
+    "resolve_rng",
+    "reveal_ext",
+    "run_pipeline_ext",
+]
+```
+
+### SOURCES/src/improvements/compression.py
+
+- **Vị trí:** `SOURCES/src/improvements/compression.py`  |  **Ngôn ngữ:** python  |  **Dòng:** 333  |  **File 93/128**
+
+```python
+"""Lossless compression of the secret before encryption (Phase 7, C1).
+
+Spec: ``Plans/05_IMPROVEMENTS/01_SPEC_COMPRESSION.md`` §3, §4.1, §7.
+
+Order is always **compress -> encrypt -> embed** (ciphertext is incompressible) and, on the
+receiving side, **extract -> decrypt -> decompress -> reshape**.
+
+Blob format (the plaintext given to the cipher when compression helps)::
+
+    blob = codec_id (1 B) || compressed_bytes        0x01 zlib · 0x02 lzma (.xz) · 0x03 png
+
+Self-detection without any header flag (§3.2) — ``H, W`` come from the stego header:
+
+* encoder: ``plaintext = blob if len(blob) < H·W else raw`` (strict ``<``: raw fallback);
+* decoder: ``len == H·W`` -> raw secret; ``len < H·W`` -> blob, decompressed to exactly
+  ``H·W`` bytes; ``len > H·W`` -> error.
+
+Decompression-bomb protection (§7): output is never allowed to grow past ``H·W + 1`` bytes;
+for PNG the signature and ``IHDR`` (width, height, 8-bit, grayscale) are validated
+**before** ``cv2.imdecode`` is called. PNG stores ``(width, height) = (W, H)``, i.e. the
+reverse of ``shape = (H, W)``.
+"""
+
+from __future__ import annotations
+
+import lzma
+import struct
+import zlib
+
+import cv2
+import numpy as np
+
+from src.crypto.base import BaseCipher
+from src.improvements.config_ext import DEFAULT_IMPROVEMENTS, codec_level
+
+CODEC_IDS: dict[str, int] = {"zlib": 0x01, "lzma": 0x02, "png": 0x03}
+CODEC_NAMES: dict[int, str] = {v: k for k, v in CODEC_IDS.items()}
+CODECS: tuple[str, ...] = tuple(CODEC_IDS)
+
+PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
+#: signature (8) + IHDR length (4) + "IHDR" (4) + IHDR data (13) + CRC (4)
+PNG_MIN_BYTES = 33
+#: Safety bound for the xz decoder's dictionary (preset 9 needs ~65 MiB); rejects blobs
+#: that declare a huge dictionary instead of allocating it.
+LZMA_MEMLIMIT = 1 << 27
+
+
+class CompressionError(ValueError):
+    """Base error of the compression layer (also a ``ValueError`` for old callers)."""
+
+
+class UnknownCodecError(CompressionError):
+    """Codec name or ``codec_id`` byte is not one of zlib / lzma / png."""
+
+
+class DecompressionError(CompressionError):
+    """Blob is corrupt, truncated, too large, or does not decode to exactly H·W bytes."""
+
+
+class PayloadLengthError(CompressionError):
+    """Decrypted plaintext is longer than H·W bytes (cannot be raw nor a valid blob)."""
+
+
+# ------------------------------------------------------------------------------ helpers
+def _shape(shape: tuple[int, int]) -> tuple[int, int]:
+    h, w = (int(v) for v in shape)
+    if h <= 0 or w <= 0:
+        raise ValueError(f"secret shape must be positive, got {shape}")
+    return h, w
+
+
+def normalize_codec(codec: str | None) -> str | None:
+    """``None`` / ``'none'`` / ``''`` -> ``None``; otherwise a validated lower-case codec name."""
+    if codec is None:
+        return None
+    name = str(codec).strip().lower()
+    if name in ("", "none"):
+        return None
+    if name not in CODEC_IDS:
+        raise UnknownCodecError(f"unknown codec {codec!r}; expected one of {list(CODECS)}")
+    return name
+
+
+def codec_of(blob: bytes) -> str | None:
+    """Codec name stored in ``blob[0]``, or ``None`` if the byte is not a known codec id."""
+    return CODEC_NAMES.get(blob[0]) if blob else None
+
+
+def _default_level(codec: str) -> int:
+    return codec_level(DEFAULT_IMPROVEMENTS, codec)
+
+
+# ------------------------------------------------------------------------------ codecs
+def compress_secret(
+    raw: bytes, shape: tuple[int, int], codec: str, level: int | None = None
+) -> bytes:
+    """Return ``codec_id || compressed(raw)``. Does **not** apply the raw fallback.
+
+    ``level`` defaults to the value in ``configs/improvements.yaml`` defaults
+    (``zlib_level`` / ``lzma_preset`` / ``png_level``).
+    """
+    h, w = _shape(shape)
+    name = normalize_codec(codec)
+    if name is None:
+        raise UnknownCodecError("compress_secret needs a codec (zlib | lzma | png)")
+    raw = bytes(raw)
+    if len(raw) != h * w:
+        raise ValueError(f"raw secret has {len(raw)} bytes, expected H*W = {h * w}")
+    lvl = _default_level(name) if level is None else int(level)
+
+    if name == "zlib":
+        data = zlib.compress(raw, lvl)
+    elif name == "lzma":
+        data = lzma.compress(raw, format=lzma.FORMAT_XZ, preset=lvl)
+    else:  # png: 2D image so the row predictors of PNG can work
+        img = np.frombuffer(raw, dtype=np.uint8).reshape(h, w)
+        ok, buf = cv2.imencode(".png", img, [cv2.IMWRITE_PNG_COMPRESSION, lvl])
+        if not ok:
+            raise CompressionError(f"PNG encoding failed for shape {(h, w)}")
+        data = buf.tobytes()
+    return bytes([CODEC_IDS[name]]) + data
+
+
+def _zlib_decompress(data: bytes, n: int) -> bytes:
+    d = zlib.decompressobj()
+    try:
+        out = d.decompress(data, n + 1)  # never more than H·W + 1 bytes
+        if len(out) > n or d.unconsumed_tail:
+            raise DecompressionError(f"zlib stream expands beyond H*W = {n} bytes")
+        out += d.flush()
+    except zlib.error as exc:
+        raise DecompressionError(f"invalid zlib stream: {exc}") from exc
+    if d.unconsumed_tail != b"" or len(out) > n:
+        raise DecompressionError(f"zlib stream expands beyond H*W = {n} bytes")
+    if not d.eof:
+        raise DecompressionError("truncated zlib stream")
+    if d.unused_data:
+        raise DecompressionError(f"{len(d.unused_data)} trailing bytes after zlib stream")
+    return out
+
+
+def _lzma_decompress(data: bytes, n: int) -> bytes:
+    d = lzma.LZMADecompressor(format=lzma.FORMAT_XZ, memlimit=LZMA_MEMLIMIT)
+    try:
+        out = d.decompress(data, max_length=n + 1)
+    except lzma.LZMAError as exc:
+        raise DecompressionError(f"invalid xz stream: {exc}") from exc
+    if len(out) > n:
+        raise DecompressionError(f"xz stream expands beyond H*W = {n} bytes")
+    if not d.eof:
+        reason = "truncated xz stream" if d.needs_input else "xz stream not finished"
+        raise DecompressionError(reason)
+    if d.unused_data:
+        raise DecompressionError(f"{len(d.unused_data)} trailing bytes after xz stream")
+    return out
+
+
+def validate_png_header(data: bytes, shape: tuple[int, int]) -> None:
+    """Check signature + IHDR = (W, H), 8-bit grayscale **before** any decoding."""
+    h, w = _shape(shape)
+    if len(data) < PNG_MIN_BYTES:
+        raise DecompressionError(f"PNG blob too short ({len(data)} < {PNG_MIN_BYTES} bytes)")
+    if data[:8] != PNG_SIGNATURE:
+        raise DecompressionError("missing PNG signature")
+    if data[12:16] != b"IHDR":
+        raise DecompressionError("first PNG chunk is not IHDR")
+    width, height = struct.unpack(">II", data[16:24])  # PNG order is (W, H)
+    if (width, height) != (w, h):
+        raise DecompressionError(
+            f"PNG IHDR declares (W, H) = ({width}, {height}), expected ({w}, {h})"
+        )
+    bit_depth, color_type = data[24], data[25]
+    if bit_depth != 8 or color_type != 0:
+        raise DecompressionError(
+            f"PNG must be 8-bit grayscale, got bit_depth={bit_depth} color_type={color_type}"
+        )
+
+
+def _png_decompress(data: bytes, shape: tuple[int, int]) -> bytes:
+    validate_png_header(data, shape)
+    try:
+        img = cv2.imdecode(np.frombuffer(data, dtype=np.uint8), cv2.IMREAD_UNCHANGED)
+    except cv2.error as exc:
+        raise DecompressionError(f"invalid PNG stream: {exc}") from exc
+    if img is None:
+        raise DecompressionError("invalid PNG stream (decoder returned nothing)")
+    if img.dtype != np.uint8 or tuple(img.shape) != tuple(shape):
+        raise DecompressionError(
+            f"PNG decoded to {img.shape} {img.dtype}, expected {tuple(shape)} uint8"
+        )
+    return np.ascontiguousarray(img).tobytes()
+
+
+def decompress_secret(blob: bytes, shape: tuple[int, int]) -> bytes:
+    """Inverse of :func:`compress_secret`; the result is exactly ``H·W`` bytes or an error."""
+    h, w = _shape(shape)
+    n = h * w
+    blob = bytes(blob)
+    if len(blob) < 2:
+        raise DecompressionError(f"blob too short ({len(blob)} bytes)")
+    name = CODEC_NAMES.get(blob[0])
+    if name is None:
+        raise UnknownCodecError(f"unknown codec id 0x{blob[0]:02x}")
+    data = blob[1:]
+    if name == "zlib":
+        out = _zlib_decompress(data, n)
+    elif name == "lzma":
+        out = _lzma_decompress(data, n)
+    else:
+        out = _png_decompress(data, (h, w))
+    if len(out) != n:
+        raise DecompressionError(f"decompressed {len(out)} bytes, expected H*W = {n}")
+    return out
+
+
+# ------------------------------------------------------------------------------ payload
+def encode_payload(
+    raw: bytes, shape: tuple[int, int], codec: str | None, level: int | None = None
+) -> tuple[bytes, bool]:
+    """Apply R1.6: return ``(plaintext, compressed)``.
+
+    ``plaintext`` is the blob only when it is strictly shorter than ``H·W``; otherwise (or
+    with ``codec=None``) it is ``raw`` itself, so the ciphertext equals the baseline one.
+    """
+    h, w = _shape(shape)
+    raw = bytes(raw)
+    if len(raw) != h * w:
+        raise ValueError(f"raw secret has {len(raw)} bytes, expected H*W = {h * w}")
+    name = normalize_codec(codec)
+    if name is None:
+        return raw, False
+    blob = compress_secret(raw, (h, w), name, level)
+    if len(blob) < h * w:
+        return blob, True
+    return raw, False
+
+
+def decode_payload(plaintext: bytes, shape: tuple[int, int]) -> tuple[bytes, bool]:
+    """Apply §3.2: return ``(raw, was_compressed)`` from a decrypted plaintext."""
+    h, w = _shape(shape)
+    n = h * w
+    plaintext = bytes(plaintext)
+    if len(plaintext) == n:
+        return plaintext, False
+    if len(plaintext) < n:
+        return decompress_secret(plaintext, (h, w)), True
+    raise PayloadLengthError(f"plaintext has {len(plaintext)} bytes, more than H*W = {n}")
+
+
+# ------------------------------------------------------------------------------ decorator
+class CompressingCipher(BaseCipher):
+    """Decorator around a Phase 2 cipher: ``encrypt = inner.encrypt(encode_payload(x))``,
+    ``decrypt = decode_payload(inner.decrypt(c))``.
+
+    The original cipher classes are not modified; the wrapped object is available as
+    :attr:`inner`. ``pipeline_ext`` and the UI call ``encode_payload``/``decode_payload``
+    directly around the *inner* cipher so that compression and encryption are timed
+    separately (01 §4.1); this class is for standalone use of the ``BaseCipher`` contract.
+    """
+
+    def __init__(
+        self,
+        inner: BaseCipher,
+        codec: str,
+        secret_shape: tuple[int, int],
+        *,
+        level: int | None = None,
+    ) -> None:
+        if not isinstance(inner, BaseCipher):
+            raise TypeError(f"inner must be a BaseCipher, got {type(inner).__name__}")
+        name = normalize_codec(codec)
+        if name is None:
+            raise UnknownCodecError("CompressingCipher needs a codec (zlib | lzma | png)")
+        if secret_shape is None:
+            raise ValueError("secret_shape (H, W) is required")
+        self._inner = inner
+        self._codec = name
+        self._shape = _shape(secret_shape)
+        self._level = _default_level(name) if level is None else int(level)
+
+    @property
+    def inner(self) -> BaseCipher:
+        return self._inner
+
+    @property
+    def codec(self) -> str:
+        return self._codec
+
+    @property
+    def level(self) -> int:
+        return self._level
+
+    @property
+    def secret_shape(self) -> tuple[int, int]:
+        return self._shape
+
+    @property
+    def name(self) -> str:
+        return f"{self._inner.name}+{self._codec}"
+
+    @property
+    def block_size(self) -> int | None:
+        return self._inner.block_size
+
+    def warmup(self) -> None:
+        self._inner.warmup()
+
+    def encrypt(self, plaintext: bytes) -> bytes:
+        payload, _ = encode_payload(plaintext, self._shape, self._codec, self._level)
+        return self._inner.encrypt(payload)
+
+    def decrypt(self, ciphertext: bytes) -> bytes:
+        raw, _ = decode_payload(self._inner.decrypt(ciphertext), self._shape)
+        return raw
+
+
+__all__ = [
+    "CODECS",
+    "CODEC_IDS",
+    "CODEC_NAMES",
+    "CompressingCipher",
+    "CompressionError",
+    "DecompressionError",
+    "PayloadLengthError",
+    "UnknownCodecError",
+    "codec_of",
+    "compress_secret",
+    "decode_payload",
+    "decompress_secret",
+    "encode_payload",
+    "normalize_codec",
+    "validate_png_header",
+]
+```
+
+### SOURCES/src/improvements/config_ext.py
+
+- **Vị trí:** `SOURCES/src/improvements/config_ext.py`  |  **Ngôn ngữ:** python  |  **Dòng:** 105  |  **File 94/128**
+
+```python
+"""Loader for ``configs/improvements.yaml`` (Phase 7, 01_SPEC_COMPRESSION §4.3).
+
+``configs/default.yaml`` stays untouched; the improvement parameters live in their own
+file and are read through the existing :func:`src.config.load_config`. Missing keys are
+filled from :data:`DEFAULT_IMPROVEMENTS` so an old or partial YAML keeps working.
+
+Lookup when ``path`` is ``None``:
+1. inside a PyInstaller bundle (``sys.frozen`` and ``sys._MEIPASS``):
+   ``Path(sys._MEIPASS) / "configs" / "improvements.yaml"``;
+2. otherwise ``SOURCES/configs/improvements.yaml``;
+3. if that default file does not exist (e.g. an older bundle that only ships
+   ``default.yaml``), a deep copy of :data:`DEFAULT_IMPROVEMENTS` is returned.
+
+An explicit ``path`` that does not exist raises :class:`FileNotFoundError`.
+"""
+
+from __future__ import annotations
+
+import copy
+import sys
+from pathlib import Path
+from typing import Any
+
+from src.config import PROJECT_ROOT, load_config
+
+IMPROVEMENTS_RELATIVE = Path("configs") / "improvements.yaml"
+
+#: Mirror of configs/improvements.yaml — every feature OFF by default (R1.5, D6).
+DEFAULT_IMPROVEMENTS: dict[str, Any] = {
+    "compression": {
+        "enabled": False,
+        "codec": "zlib",
+        "zlib_level": 9,
+        "lzma_preset": 9,
+        "png_level": 9,
+    },
+    "stego_ext": {
+        "mode": "replacement",
+        "matching_seed": 7,
+    },
+    "benchmark_ext": {
+        "codecs": ["none", "zlib", "lzma", "png"],
+        "modes": ["replacement", "matching"],
+        "secret_mode": "fixed",
+        "csv_name": "improvements_results.csv",
+    },
+}
+
+#: Config key holding the compression level of each codec.
+CODEC_LEVEL_KEYS: dict[str, str] = {
+    "zlib": "zlib_level",
+    "lzma": "lzma_preset",
+    "png": "png_level",
+}
+
+
+def default_improvements_path() -> Path:
+    """``_MEIPASS/configs/improvements.yaml`` when frozen, else ``SOURCES/configs/...``."""
+    meipass = getattr(sys, "_MEIPASS", None)
+    if getattr(sys, "frozen", False) and meipass:
+        return Path(meipass).resolve() / IMPROVEMENTS_RELATIVE
+    return PROJECT_ROOT / IMPROVEMENTS_RELATIVE
+
+
+def _deep_merge(defaults: dict[str, Any], override: dict[str, Any]) -> dict[str, Any]:
+    """Return ``defaults`` updated recursively with ``override`` (inputs are not modified)."""
+    out = copy.deepcopy(defaults)
+    for key, value in (override or {}).items():
+        if isinstance(value, dict) and isinstance(out.get(key), dict):
+            out[key] = _deep_merge(out[key], value)
+        else:
+            out[key] = copy.deepcopy(value)
+    return out
+
+
+def load_improvements_config(path: str | Path | None = None) -> dict[str, Any]:
+    """Load the improvements config, filling every missing key with its default."""
+    if path is None:
+        config_path = default_improvements_path()
+        if not config_path.is_file():
+            return copy.deepcopy(DEFAULT_IMPROVEMENTS)
+    else:
+        config_path = Path(path)
+        if not config_path.is_file():
+            raise FileNotFoundError(config_path)
+    loaded = load_config(config_path)
+    return _deep_merge(DEFAULT_IMPROVEMENTS, loaded)
+
+
+def codec_level(cfg: dict[str, Any], codec: str) -> int:
+    """Compression level configured for ``codec`` ('zlib' | 'lzma' | 'png')."""
+    key = CODEC_LEVEL_KEYS.get(str(codec).strip().lower())
+    if key is None:
+        raise ValueError(f"unknown codec {codec!r}; expected one of {sorted(CODEC_LEVEL_KEYS)}")
+    section = cfg.get("compression") or {}
+    return int(section.get(key, DEFAULT_IMPROVEMENTS["compression"][key]))
+
+
+def selected_codec(cfg: dict[str, Any]) -> str | None:
+    """Codec to use according to ``compression.enabled`` / ``compression.codec`` (None = off)."""
+    section = cfg.get("compression") or {}
+    if not section.get("enabled", False):
+        return None
+    codec = str(section.get("codec", DEFAULT_IMPROVEMENTS["compression"]["codec"])).lower()
+    return None if codec == "none" else codec
+```
+
+### SOURCES/src/improvements/lsb_matching.py
+
+- **Vị trí:** `SOURCES/src/improvements/lsb_matching.py`  |  **Ngôn ngữ:** python  |  **Dòng:** 165  |  **File 95/128**
+
+```python
+"""LSB matching (±1) and OPAP as a post-processing step after ``lsb.embed`` (Phase 7, C2).
+
+Spec: ``Plans/05_IMPROVEMENTS/02_SPEC_LSB_MATCHING.md`` §3.
+
+``lsb.embed`` (LSB replacement) is left untouched; :func:`apply_matching` turns its
+``EmbedResult`` into a matching one that ``lsb.extract`` reads identically (R2.1, R2.2).
+With ``c = cover_used`` and ``s = stego_replacement`` on the C-order flattened channel array:
+
+* ``R_H = [0, 128)`` — header, always 1 LSB: **±1 matching**. Where ``s != c``
+  (``|s - c| = 1``) the output is ``c + sign`` with a random sign (forced ``+1`` at 0 and
+  ``-1`` at 255); ``c ± 1`` has the opposite LSB of ``c``, i.e. the LSB of ``s``.
+* ``R_P = [128, 128 + n_used)``, ``n_used = ceil(8·ct_len / k)`` — payload:
+  ±1 matching when ``k = num_lsb = 1``; **OPAP** when ``k ∈ {2, 3}``: the value closest to
+  ``c`` among ``{s, s + 2^k, s - 2^k} ∩ [0, 255]`` (all share the k target bits), ties
+  (``|s - c| = 2^(k-1)``) broken at random.
+* everything else is unchanged.
+
+The random generator is consumed in a fixed order — header first, then payload — so the
+same seed always gives the same stego image (R2.4). The seed is never needed to decode.
+Arithmetic is done in ``int16`` and clipped to ``[0, 255]`` before casting back to
+``uint8`` (no wrap-around). Fully NumPy-vectorised: no Python loop over pixels or bits (R2.6).
+"""
+
+from __future__ import annotations
+
+import dataclasses
+import math
+
+import numpy as np
+
+from src.stego.lsb import HEADER_BITS, EmbedResult, embed
+
+STEGO_MODES: tuple[str, ...] = ("replacement", "matching")
+
+_SIGNS = np.array([-1, 1], dtype=np.int16)
+
+
+def resolve_rng(rng: np.random.Generator | int | None) -> np.random.Generator:
+    """``Generator`` -> itself; ``int`` -> ``default_rng(int)``; ``None`` ->
+    ``default_rng(stego_ext.matching_seed)`` from ``configs/improvements.yaml``."""
+    if isinstance(rng, np.random.Generator):
+        return rng
+    if rng is None:
+        from src.improvements.config_ext import load_improvements_config
+
+        rng = int(load_improvements_config()["stego_ext"]["matching_seed"])
+    if isinstance(rng, (bool, np.bool_)) or not isinstance(rng, (int, np.integer)):
+        raise TypeError(f"rng must be a numpy Generator, an int seed or None, got {rng!r}")
+    return np.random.default_rng(int(rng))
+
+
+def check_stego_mode(mode: str) -> str:
+    name = str(mode).strip().lower()
+    if name not in STEGO_MODES:
+        raise ValueError(f"unknown stego mode {mode!r}; expected one of {STEGO_MODES}")
+    return name
+
+
+def _pm1(c: np.ndarray, s: np.ndarray, rng: np.random.Generator) -> np.ndarray:
+    """±1 matching on a 1-LSB region (``c``, ``s`` int16); draws one sign per changed value."""
+    out = s.copy()
+    changed = np.flatnonzero(s != c)
+    if changed.size == 0:
+        return out
+    cc = c[changed]
+    sign = rng.choice(_SIGNS, size=changed.size)
+    sign[cc == 0] = 1
+    sign[cc == 255] = -1
+    out[changed] = cc + sign
+    return out
+
+
+def _opap(c: np.ndarray, s: np.ndarray, k: int, rng: np.random.Generator) -> np.ndarray:
+    """OPAP on a k-LSB region: nearest of ``{s, s ± 2^k} ∩ [0, 255]`` to ``c``."""
+    step = np.int16(1 << k)
+    cand = np.stack((s, s + step, s - step))  # (3, n), every row keeps the k target bits
+    valid = (cand >= 0) & (cand <= 255)
+    dist = np.where(valid, np.abs(cand - c), np.int16(1024))
+    best = dist.min(axis=0)
+    is_best = dist == best
+    first = np.argmax(is_best, axis=0)  # order: s, s + 2^k, s - 2^k
+    # at most two candidates can tie (s and one neighbour, when |s - c| = 2^(k-1))
+    tie = is_best.sum(axis=0) > 1
+    choice = first.copy()
+    tie_idx = np.flatnonzero(tie)
+    if tie_idx.size:
+        second = 2 - np.argmax(is_best[::-1, tie_idx], axis=0)  # last tied candidate
+        pick_second = rng.integers(0, 2, size=tie_idx.size).astype(bool)
+        choice[tie_idx] = np.where(pick_second, second, first[tie_idx])
+    return np.take_along_axis(cand, choice[None, :], axis=0)[0]
+
+
+def payload_extent(result: EmbedResult) -> int:
+    """``n_used = ceil(8·ct_len / num_lsb)`` channel values, as in ``lsb.embed``."""
+    return math.ceil(8 * int(result.ciphertext_len) / int(result.num_lsb))
+
+
+def apply_matching(
+    result: EmbedResult, rng: np.random.Generator | int | None = None
+) -> EmbedResult:
+    """Replacement ``EmbedResult`` -> matching/OPAP ``EmbedResult`` (new object, input intact).
+
+    Only ``stego_rgb`` changes (``dataclasses.replace``); ``cover_used_rgb``, ``num_lsb``,
+    ``secret_shape``, ``ciphertext_len`` and ``was_scaled_up`` are kept, so ``lsb.extract``
+    of the result equals ``lsb.extract(result.stego_rgb)``.
+    """
+    gen = resolve_rng(rng)
+    cover = np.asarray(result.cover_used_rgb)
+    stego = np.asarray(result.stego_rgb)
+    if cover.shape != stego.shape:
+        raise ValueError(f"cover_used and stego shapes differ: {cover.shape} vs {stego.shape}")
+    c = cover.reshape(-1).astype(np.int16)
+    s = stego.reshape(-1).astype(np.int16)
+    out = s.copy()
+
+    h_end = min(HEADER_BITS, s.size)
+    out[:h_end] = _pm1(c[:h_end], s[:h_end], gen)  # R_H first (fixed rng order)
+
+    k = int(result.num_lsb)
+    p_end = min(HEADER_BITS + payload_extent(result), s.size)
+    if p_end > HEADER_BITS:
+        cp, sp = c[HEADER_BITS:p_end], s[HEADER_BITS:p_end]
+        out[HEADER_BITS:p_end] = _pm1(cp, sp, gen) if k == 1 else _opap(cp, sp, k, gen)
+
+    new_stego = np.clip(out, 0, 255).astype(np.uint8).reshape(stego.shape)
+    return dataclasses.replace(result, stego_rgb=new_stego)
+
+
+def embed_ext(
+    cover_rgb: np.ndarray,
+    ciphertext: bytes,
+    secret_shape: tuple[int, int],
+    *,
+    mode: str = "replacement",
+    rng: np.random.Generator | int | None = None,
+    max_lsb: int = 3,
+    interpolation: str = "cubic",
+) -> EmbedResult:
+    """``lsb.embed`` + optional :func:`apply_matching`; ``mode='replacement'`` is exactly
+    ``lsb.embed``."""
+    name = check_stego_mode(mode)
+    result = embed(
+        cover_rgb, ciphertext, secret_shape, max_lsb=max_lsb, interpolation=interpolation
+    )
+    return result if name == "replacement" else apply_matching(result, rng)
+
+
+def change_rate(cover_used: np.ndarray, stego: np.ndarray) -> float:
+    """Fraction of channel values that differ between ``cover_used`` and ``stego`` [0, 1]."""
+    a = np.asarray(cover_used)
+    b = np.asarray(stego)
+    if a.shape != b.shape:
+        raise ValueError(f"shapes differ: {a.shape} vs {b.shape}")
+    return float(np.count_nonzero(a != b) / a.size) if a.size else 0.0
+
+
+__all__ = [
+    "STEGO_MODES",
+    "apply_matching",
+    "change_rate",
+    "check_stego_mode",
+    "embed_ext",
+    "payload_extent",
+    "resolve_rng",
+]
+```
+
+### SOURCES/src/improvements/pipeline_ext.py
+
+- **Vị trí:** `SOURCES/src/improvements/pipeline_ext.py`  |  **Ngôn ngữ:** python  |  **Dòng:** 422  |  **File 96/128**
+
+```python
+"""Extended pipeline for Phase 7 improvements (C1 compression; C2 hook for I2).
+
+Spec: ``Plans/05_IMPROVEMENTS/01_SPEC_COMPRESSION.md`` §4.2, §5, §6.
+
+    secret -> raw -> encode_payload (timed: compress_time_s) -> inner.encrypt (timed:
+    enc_time_s) -> lsb.embed [-> stego_mode post-processing] -> stego (.png)
+    stego -> lsb.extract -> inner.decrypt -> decode_payload -> reshape (H, W)
+
+The core ``src.pipeline.run_pipeline`` cannot be used once compression is on (its
+``reveal`` requires ``len(plaintext) == H·W`` and ``ciphertext_to_image_view`` rejects
+``len(ct) < H·W``), so this module re-wires the same building blocks without modifying
+them. With ``codec=None`` and ``stego_mode="replacement"`` the ciphertext, stego image and
+every deterministic metric are identical to ``run_pipeline`` (R-REG-1).
+
+The cipher passed in is always the *original* Phase 2 cipher (``3des`` / ``aes`` /
+``chaotic``), never a :class:`~src.improvements.compression.CompressingCipher`, so that
+compression and encryption are timed separately and ``ChaoticCipher.cache_mask`` works.
+"""
+
+from __future__ import annotations
+
+import math
+import time
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+
+from src.crypto import BaseCipher, ciphertext_to_image_view
+from src.improvements.compression import (
+    CompressingCipher,
+    codec_of,
+    decode_payload,
+    encode_payload,
+    normalize_codec,
+)
+from src.improvements.lsb_matching import (
+    STEGO_MODES,
+    apply_matching,
+    change_rate,
+    check_stego_mode,
+    resolve_rng,
+)
+from src.improvements.steganalysis import DEFAULT_THRESHOLD, pov_chi_square_pvalue
+from src.metrics import (
+    compute_all_metrics,
+    compute_visual_metrics,
+    cross_correlation,
+    measure_enc_time,
+    npcr,
+    shannon_entropy,
+    uaci,
+)
+from src.pipeline import PipelineResult, _secret_bytes, read_rgb, save_stego_png
+from src.stego.lsb import EmbedResult, embed, extract
+
+#: Modes implemented: LSB replacement (paper) and LSB matching ±1 / OPAP (C2, phase I2).
+SUPPORTED_STEGO_MODES: tuple[str, ...] = STEGO_MODES
+
+
+# ------------------------------------------------------------------------------ helpers
+def _check_stego_mode(stego_mode: str) -> str:
+    mode = check_stego_mode(stego_mode)
+    if mode not in SUPPORTED_STEGO_MODES:  # pragma: no cover - every mode is supported
+        raise NotImplementedError(f"stego_mode={mode!r} is not available")
+    return mode
+
+
+def _check_inner(cipher: BaseCipher) -> BaseCipher:
+    if isinstance(cipher, CompressingCipher):
+        raise TypeError(
+            "pass the original cipher (3des/aes/chaotic) and the codec separately, "
+            "not a CompressingCipher (01_SPEC §4.1)"
+        )
+    return cipher
+
+
+def _apply_stego_mode(
+    result: EmbedResult,
+    stego_mode: str,
+    rng: np.random.Generator | int | None,
+) -> EmbedResult:
+    """Post-processing hook after ``lsb.embed`` (D3). Replacement returns ``result`` as is;
+    matching applies ±1 / OPAP with ``rng`` (Generator, int seed, or ``None`` =
+    ``stego_ext.matching_seed`` from ``configs/improvements.yaml``)."""
+    if stego_mode == "replacement":
+        return result
+    return apply_matching(result, resolve_rng(rng))
+
+
+def encrypted_display_view(ciphertext: bytes, secret_shape: tuple[int, int]) -> np.ndarray:
+    """2D ``uint8`` view of the ciphertext for display (``imshow`` / ``*_encrypted.png``).
+
+    * ``ct_len >= H·W``: exactly ``ciphertext_to_image_view`` (baseline, BM-05);
+    * ``ct_len <  H·W``: shape ``(ceil(ct_len / W), W)``; the first ``ct_len`` bytes are
+      the ciphertext and at most ``W - 1`` trailing zeros pad the last row. **Display only**:
+      entropy and histograms must use :func:`ciphertext_bytes_1d`.
+    """
+    h, w = (int(v) for v in secret_shape)
+    if len(ciphertext) >= h * w:
+        return ciphertext_to_image_view(ciphertext, (h, w))
+    ct_len = len(ciphertext)
+    rows = max(1, math.ceil(ct_len / w))
+    view = np.zeros(rows * w, dtype=np.uint8)
+    view[:ct_len] = np.frombuffer(ciphertext, dtype=np.uint8)
+    return view.reshape(rows, w)
+
+
+def ciphertext_bytes_1d(ciphertext: bytes) -> np.ndarray:
+    """All ``ct_len`` ciphertext bytes as a 1D ``uint8`` array (entropy / histogram source)."""
+    return np.frombuffer(ciphertext, dtype=np.uint8).copy()
+
+
+def perturb_center_pixel(secret: np.ndarray) -> np.ndarray:
+    """Copy of ``secret`` with pixel ``(H // 2, W // 2)`` changed by ``+1 (mod 256)``."""
+    out = np.array(secret, dtype=np.uint8, copy=True)
+    h, w = out.shape
+    out[h // 2, w // 2] = np.uint8((int(out[h // 2, w // 2]) + 1) % 256)
+    return out
+
+
+def plaintext_sensitivity(
+    secret: np.ndarray,
+    inner_cipher: BaseCipher,
+    codec: str | None = None,
+    level: int | None = None,
+    *,
+    ciphertext: bytes | None = None,
+) -> dict[str, float]:
+    """``npcr_ps`` / ``uaci_ps`` (01 §6): one-pixel change at ``(H // 2, W // 2)``,
+    re-compress + re-encrypt, compare both ciphertexts on their first ``min(len)`` bytes.
+
+    The result depends only on ``(secret, cipher key, codec, level)``; batch runs with a
+    fixed secret and key may compute it once and pass it to :func:`run_pipeline_ext`.
+    """
+    _check_inner(inner_cipher)
+    shape = tuple(secret.shape)
+    if ciphertext is None:
+        plaintext, _ = encode_payload(_secret_bytes(secret), shape, codec, level)
+        ciphertext = inner_cipher.encrypt(plaintext)
+    plaintext2, _ = encode_payload(_secret_bytes(perturb_center_pixel(secret)), shape, codec, level)
+    ciphertext2 = inner_cipher.encrypt(plaintext2)
+    m = min(len(ciphertext), len(ciphertext2))
+    if m == 0:
+        return {"npcr_ps": 0.0, "uaci_ps": 0.0}
+    a = np.frombuffer(ciphertext, dtype=np.uint8, count=m).reshape(1, m)
+    b = np.frombuffer(ciphertext2, dtype=np.uint8, count=m).reshape(1, m)
+    return {"npcr_ps": npcr(a, b), "uaci_ps": uaci(a, b)}
+
+
+def payload_bpp(ct_len: int, cover_used_shape: tuple[int, ...]) -> float:
+    """Payload bits per channel value: ``8·ct_len / (3·H_c·W_c)``."""
+    h_c, w_c = int(cover_used_shape[0]), int(cover_used_shape[1])
+    return float(8 * int(ct_len) / (3 * h_c * w_c))
+
+
+# ------------------------------------------------------------------------------ hide / reveal
+@dataclass(frozen=True)
+class HideExtResult:
+    ciphertext: bytes
+    embed: EmbedResult
+    codec: str | None  # codec requested (None = compression off)
+    compressed: bool  # True when the blob (not the raw secret) was encrypted
+    raw_len: int  # H·W
+    blob_len: int  # length of the plaintext given to the cipher
+    compress_time_s: float
+
+
+@dataclass(frozen=True)
+class RevealExtResult:
+    recovered: np.ndarray  # (H, W) uint8
+    was_compressed: bool  # detected from the plaintext length (01 §3.2)
+    codec: str | None  # codec read from blob[0] when compressed
+    secret_shape: tuple[int, int]
+    num_lsb: int
+    ct_len: int
+    plaintext_len: int
+
+
+def hide_ext(
+    secret: np.ndarray,
+    cover_rgb: np.ndarray,
+    inner_cipher: BaseCipher,
+    *,
+    codec: str | None = None,
+    level: int | None = None,
+    stego_mode: str = "replacement",
+    rng: np.random.Generator | int | None = None,
+    max_lsb: int = 3,
+    interpolation: str = "cubic",
+) -> HideExtResult:
+    """Compress (optional) -> encrypt -> embed (-> stego_mode post-processing)."""
+    _check_inner(inner_cipher)
+    mode = _check_stego_mode(stego_mode)
+    name = normalize_codec(codec)
+    raw = _secret_bytes(secret)
+    t0 = time.perf_counter()
+    plaintext, compressed = encode_payload(raw, secret.shape, name, level)
+    compress_time_s = time.perf_counter() - t0
+    ciphertext = inner_cipher.encrypt(plaintext)
+    result = embed(cover_rgb, ciphertext, secret.shape, max_lsb=max_lsb, interpolation=interpolation)
+    result = _apply_stego_mode(result, mode, rng)
+    return HideExtResult(
+        ciphertext=ciphertext,
+        embed=result,
+        codec=name,
+        compressed=compressed,
+        raw_len=len(raw),
+        blob_len=len(plaintext),
+        compress_time_s=float(compress_time_s),
+    )
+
+
+def reveal_ext(stego_rgb: np.ndarray, inner_cipher: BaseCipher) -> RevealExtResult:
+    """Blind extraction + decryption + automatic decompression (no option needed, R1.4)."""
+    _check_inner(inner_cipher)
+    ciphertext, (h, w), num_lsb = extract(stego_rgb)
+    plaintext = inner_cipher.decrypt(ciphertext)
+    raw, was_compressed = decode_payload(plaintext, (h, w))
+    recovered = np.frombuffer(raw, dtype=np.uint8).reshape(h, w).copy()
+    return RevealExtResult(
+        recovered=recovered,
+        was_compressed=was_compressed,
+        codec=codec_of(plaintext) if was_compressed else None,
+        secret_shape=(int(h), int(w)),
+        num_lsb=int(num_lsb),
+        ct_len=len(ciphertext),
+        plaintext_len=len(plaintext),
+    )
+
+
+# ------------------------------------------------------------------------------ full run
+@dataclass
+class PipelineExtResult(PipelineResult):
+    """All fields of :class:`src.pipeline.PipelineResult` plus the C1/C2 fields (01 §4.2)."""
+
+    codec: str | None = None
+    compressed: bool = False
+    raw_len: int = 0
+    blob_len: int = 0
+    ct_len: int = 0
+    compress_ratio: float = 1.0  # raw_len / blob_len
+    bpp: float = 0.0  # 8·ct_len / (3·H_c·W_c)
+    change_rate: float = 0.0
+    stego_mode: str = "replacement"
+    compress_time_s: float = 0.0
+    total_time_s: float = 0.0  # compress_time_s + enc_time_s
+    was_compressed_detected: bool = False  # what reveal_ext detected on the receiving side
+    chi2_p: float | None = None  # PoV chi-square p-value of the stego image
+    chi2_flagged: bool | None = None  # chi2_p > 0.95 (flagged as stego)
+    chi2_p_cover: float | None = None  # same test on cover_used (natural background)
+
+    @property
+    def ciphertext_1d(self) -> np.ndarray:
+        """Exactly ``ct_len`` ciphertext bytes (use for histograms, never the padded view)."""
+        return ciphertext_bytes_1d(self.ciphertext)
+
+
+def compute_ext_metrics(
+    secret: np.ndarray,
+    ciphertext: bytes,
+    encrypted_view: np.ndarray,
+    cover_used_rgb: np.ndarray,
+    stego_rgb: np.ndarray,
+    *,
+    enc_time_s: float,
+) -> dict[str, float]:
+    """Baseline metrics, redefined for ``ct_len < H·W`` as in 01 §6.
+
+    * ``ct_len >= H·W``: identical to ``compute_all_metrics`` (baseline) and
+      ``enc_overlap_n = H·W``;
+    * ``ct_len <  H·W``: ``npcr/uaci/corr_enc`` on the common prefix of
+      ``n = min(ct_len, H·W)`` bytes as ``(1, n)`` arrays; ``entropy_enc`` on all ``ct_len``
+      ciphertext bytes as ``(1, ct_len)``.
+    """
+    n_secret = int(secret.size)
+    ct_len = len(ciphertext)
+    if ct_len >= n_secret:
+        out = compute_all_metrics(
+            secret, encrypted_view, cover_used_rgb, stego_rgb, enc_time_s=enc_time_s
+        )
+        out["enc_overlap_n"] = n_secret
+        return out
+
+    n = min(ct_len, n_secret)
+    sec = np.ascontiguousarray(secret).reshape(-1)[:n].reshape(1, n)
+    ct = np.frombuffer(ciphertext, dtype=np.uint8, count=n).reshape(1, n)
+    out = compute_visual_metrics(cover_used_rgb, stego_rgb)
+    out["enc_time_s"] = float(enc_time_s)
+    out.update(
+        {
+            "npcr_enc": npcr(sec, ct),
+            "uaci_enc": uaci(sec, ct),
+            "corr_enc": cross_correlation(sec, ct),
+            "entropy_enc": shannon_entropy(ciphertext_bytes_1d(ciphertext).reshape(1, ct_len)),
+            "npcr_stego": npcr(cover_used_rgb, stego_rgb),
+            "uaci_stego": uaci(cover_used_rgb, stego_rgb),
+            "corr_stego": cross_correlation(cover_used_rgb, stego_rgb),
+            "entropy_stego": shannon_entropy(stego_rgb),
+            "enc_overlap_n": n,
+        }
+    )
+    return out
+
+
+def run_pipeline_ext(
+    secret: np.ndarray,
+    cover_rgb: np.ndarray,
+    inner_cipher: BaseCipher,
+    *,
+    codec: str | None = None,
+    level: int | None = None,
+    stego_mode: str = "replacement",
+    rng: np.random.Generator | int | None = None,
+    max_lsb: int = 3,
+    interpolation: str = "cubic",
+    stego_path: str | Path | None = None,
+    compute_metrics: bool = True,
+    warmup: bool = True,
+    sensitivity: dict[str, float] | None = None,
+) -> PipelineExtResult:
+    """compress (timed) -> encrypt (timed) -> embed -> (save .png -> reload) -> reveal_ext
+    -> metrics.
+
+    ``sensitivity`` may carry precomputed ``{"npcr_ps", "uaci_ps"}`` (see
+    :func:`plaintext_sensitivity`); otherwise they are computed when ``compute_metrics``.
+    """
+    _check_inner(inner_cipher)
+    mode = _check_stego_mode(stego_mode)
+    name = normalize_codec(codec)
+    raw = _secret_bytes(secret)
+    shape = tuple(secret.shape)
+
+    t0 = time.perf_counter()
+    plaintext, compressed = encode_payload(raw, shape, name, level)
+    compress_time_s = float(time.perf_counter() - t0)
+    ciphertext, enc_time_s = measure_enc_time(inner_cipher, plaintext, warmup=warmup)
+
+    result = embed(cover_rgb, ciphertext, shape, max_lsb=max_lsb, interpolation=interpolation)
+    result = _apply_stego_mode(result, mode, rng)
+    stego = result.stego_rgb
+    saved: Path | None = None
+    if stego_path is not None:
+        saved = save_stego_png(stego_path, stego)
+        stego = read_rgb(saved)
+
+    revealed = reveal_ext(stego, inner_cipher)
+    encrypted_view = encrypted_display_view(ciphertext, shape)
+
+    metrics: dict[str, Any] = {}
+    if compute_metrics:
+        metrics = compute_ext_metrics(
+            secret,
+            ciphertext,
+            encrypted_view,
+            result.cover_used_rgb,
+            stego,
+            enc_time_s=enc_time_s,
+        )
+        ps = sensitivity
+        if ps is None:
+            ps = plaintext_sensitivity(secret, inner_cipher, name, level, ciphertext=ciphertext)
+            # The perturbed plaintext may have another length: re-prime a cached chaotic
+            # keystream for this run's length so a following timed encrypt is unaffected.
+            if getattr(inner_cipher, "cache_mask", False):
+                inner_cipher.combined_mask(len(plaintext))
+        metrics["npcr_ps"] = float(ps["npcr_ps"])
+        metrics["uaci_ps"] = float(ps["uaci_ps"])
+        metrics["chi2_p"] = pov_chi_square_pvalue(stego)
+        metrics["chi2_p_cover"] = pov_chi_square_pvalue(result.cover_used_rgb)
+
+    raw_len = len(raw)
+    blob_len = len(plaintext)
+    return PipelineExtResult(
+        cipher_name=inner_cipher.name,
+        secret=secret,
+        ciphertext=ciphertext,
+        encrypted_view=encrypted_view,
+        embed=result,
+        stego_rgb=stego,
+        recovered=revealed.recovered,
+        stego_path=saved,
+        enc_time_s=float(enc_time_s),
+        metrics=metrics,
+        codec=name,
+        compressed=compressed,
+        raw_len=raw_len,
+        blob_len=blob_len,
+        ct_len=len(ciphertext),
+        compress_ratio=float(raw_len / blob_len) if blob_len else 0.0,
+        bpp=payload_bpp(len(ciphertext), result.cover_used_rgb.shape),
+        change_rate=change_rate(result.cover_used_rgb, stego),
+        stego_mode=mode,
+        compress_time_s=compress_time_s,
+        total_time_s=compress_time_s + float(enc_time_s),
+        was_compressed_detected=revealed.was_compressed,
+        chi2_p=metrics.get("chi2_p"),
+        chi2_flagged=(
+            bool(metrics["chi2_p"] > DEFAULT_THRESHOLD) if "chi2_p" in metrics else None
+        ),
+        chi2_p_cover=metrics.get("chi2_p_cover"),
+    )
+
+
+__all__ = [
+    "HideExtResult",
+    "PipelineExtResult",
+    "RevealExtResult",
+    "STEGO_MODES",
+    "SUPPORTED_STEGO_MODES",
+    "change_rate",
+    "ciphertext_bytes_1d",
+    "compute_ext_metrics",
+    "encrypted_display_view",
+    "hide_ext",
+    "payload_bpp",
+    "perturb_center_pixel",
+    "plaintext_sensitivity",
+    "reveal_ext",
+    "run_pipeline_ext",
+]
+```
+
+### SOURCES/src/improvements/steganalysis.py
+
+- **Vị trí:** `SOURCES/src/improvements/steganalysis.py`  |  **Ngôn ngữ:** python  |  **Dòng:** 41  |  **File 97/128**
+
+```python
+"""Pairs-of-values chi-square steganalysis (Westfeld–Pfitzmann) — Phase 7, C2.
+
+Spec: ``Plans/05_IMPROVEMENTS/02_SPEC_LSB_MATCHING.md`` §4.
+
+:func:`pov_chi_square_pvalue` is moved verbatim from
+``Reports/My_reports/Latex/tools/run_experiments.py`` so that the report, the benchmark and
+the UI share one definition (R2.7, R-STEG-1). Conventions kept from the report:
+
+* 256-bin histogram over **all** channel values of the image;
+* "detected" when ``p > 0.95``.
+
+Limits (to state in the report): the PoV test only reacts to LSB *replacement* (equalised
+value pairs). Passing it does not mean the stego image is undetectable — RS analysis, SPA,
+HCF, SPAM/SRM can still detect LSB matching at ≈ 1 bpp.
+"""
+
+from __future__ import annotations
+
+import numpy as np
+from scipy.stats import chi2 as chi2_dist
+
+DEFAULT_THRESHOLD = 0.95
+
+
+def pov_chi_square_pvalue(img: np.ndarray) -> float:
+    """Westfeld–Pfitzmann pairs-of-values test: p ≈ 1 ⇒ LSB plane looks fully embedded."""
+    h = np.bincount(img.reshape(-1), minlength=256).astype(np.float64)
+    even, odd = h[0::2], h[1::2]
+    expected = (even + odd) / 2.0
+    keep = expected > 0
+    stat = float(np.sum((even[keep] - expected[keep]) ** 2 / expected[keep]))
+    dof = int(keep.sum()) - 1
+    return float(chi2_dist.sf(stat, dof)) if dof > 0 else 0.0
+
+
+def chi2_flagged(img: np.ndarray, threshold: float = DEFAULT_THRESHOLD) -> bool:
+    """True when the PoV p-value exceeds ``threshold`` (image flagged as stego)."""
+    return bool(pov_chi_square_pvalue(img) > threshold)
+
+
+__all__ = ["DEFAULT_THRESHOLD", "chi2_flagged", "pov_chi_square_pvalue"]
+```
+
 ### SOURCES/src/metrics/__init__.py
 
-- **Vị trí:** `SOURCES/src/metrics/__init__.py`  |  **Ngôn ngữ:** python  |  **Dòng:** 56  |  **File 64/88**
+- **Vị trí:** `SOURCES/src/metrics/__init__.py`  |  **Ngôn ngữ:** python  |  **Dòng:** 56  |  **File 98/128**
 
 ```python
 """Visual imperceptibility and cryptographic security evaluation metrics."""
@@ -10268,7 +16374,7 @@ __all__ = [
 
 ### SOURCES/src/metrics/security.py
 
-- **Vị trí:** `SOURCES/src/metrics/security.py`  |  **Ngôn ngữ:** python  |  **Dòng:** 139  |  **File 65/88**
+- **Vị trí:** `SOURCES/src/metrics/security.py`  |  **Ngôn ngữ:** python  |  **Dòng:** 139  |  **File 99/128**
 
 ```python
 """Cryptographic security, differential, entropy, correlation, and speed metrics.
@@ -10414,7 +16520,7 @@ def compute_dual_security_metrics(
 
 ### SOURCES/src/metrics/visual.py
 
-- **Vị trí:** `SOURCES/src/metrics/visual.py`  |  **Ngôn ngữ:** python  |  **Dòng:** 88  |  **File 66/88**
+- **Vị trí:** `SOURCES/src/metrics/visual.py`  |  **Ngôn ngữ:** python  |  **Dòng:** 88  |  **File 100/128**
 
 ```python
 """Visual quality metrics between the reference cover image and the stego image.
@@ -10509,7 +16615,7 @@ def compute_visual_metrics(cover_used_rgb: np.ndarray, stego_rgb: np.ndarray) ->
 
 ### SOURCES/src/pipeline.py
 
-- **Vị trí:** `SOURCES/src/pipeline.py`  |  **Ngôn ngữ:** python  |  **Dòng:** 242  |  **File 67/88**
+- **Vị trí:** `SOURCES/src/pipeline.py`  |  **Ngôn ngữ:** python  |  **Dòng:** 242  |  **File 101/128**
 
 ```python
 """End-to-end pipeline: image I/O + crypto + LSB stego + visual/security metrics.
@@ -10758,7 +16864,7 @@ def run_from_config(
 
 ### SOURCES/src/stego/__init__.py
 
-- **Vị trí:** `SOURCES/src/stego/__init__.py`  |  **Ngôn ngữ:** python  |  **Dòng:** 5  |  **File 68/88**
+- **Vị trí:** `SOURCES/src/stego/__init__.py`  |  **Ngôn ngữ:** python  |  **Dòng:** 5  |  **File 102/128**
 
 ```python
 """Steganography layer: vectorized multi-LSB embedding with a 16-byte header."""
@@ -10770,7 +16876,7 @@ __all__ = ["EmbedResult", "embed", "extract"]
 
 ### SOURCES/src/stego/lsb.py
 
-- **Vị trí:** `SOURCES/src/stego/lsb.py`  |  **Ngôn ngữ:** python  |  **Dòng:** 218  |  **File 69/88**
+- **Vị trí:** `SOURCES/src/stego/lsb.py`  |  **Ngôn ngữ:** python  |  **Dòng:** 218  |  **File 103/128**
 
 ```python
 """Vectorized multi-LSB steganography with a self-describing 16-byte header.
@@ -10995,7 +17101,7 @@ def extract(stego_rgb: np.ndarray) -> tuple[bytes, tuple[int, int], int]:
 
 ### SOURCES/src/ui/__init__.py
 
-- **Vị trí:** `SOURCES/src/ui/__init__.py`  |  **Ngôn ngữ:** python  |  **Dòng:** 5  |  **File 70/88**
+- **Vị trí:** `SOURCES/src/ui/__init__.py`  |  **Ngôn ngữ:** python  |  **Dòng:** 5  |  **File 104/128**
 
 ```python
 """Offline Tkinter desktop UI (Phase 6A). Only composes the Phase 1–4 core; never modifies it."""
@@ -11007,7 +17113,7 @@ __all__ = ["CT204App", "launch_app"]
 
 ### SOURCES/src/ui/app_window.py
 
-- **Vị trí:** `SOURCES/src/ui/app_window.py`  |  **Ngôn ngữ:** python  |  **Dòng:** 156  |  **File 71/88**
+- **Vị trí:** `SOURCES/src/ui/app_window.py`  |  **Ngôn ngữ:** python  |  **Dòng:** 156  |  **File 105/128**
 
 ```python
 """Main window ``CT204App``: header banner, 4-tab ``ttk.Notebook`` and a status bar."""
@@ -11170,12 +17276,15 @@ def launch_app(argv: list[str] | None = None) -> int:
 
 ### SOURCES/src/ui/controller.py
 
-- **Vị trí:** `SOURCES/src/ui/controller.py`  |  **Ngôn ngữ:** python  |  **Dòng:** 835  |  **File 72/88**
+- **Vị trí:** `SOURCES/src/ui/controller.py`  |  **Ngôn ngữ:** python  |  **Dòng:** 1217  |  **File 106/128**
 
 ```python
 """UI business layer: pure Python, independent of Tk windows (unit-testable).
 
-It only *composes* the Phase 1–4 core (crypto, stego, pipeline, metrics); it never changes it.
+It only *composes* the Phase 1–4 core (crypto, stego, pipeline, metrics) and the Phase 7
+improvements (``src.improvements``: lossless compression C1, LSB matching C2); it never
+changes them. With the default options (no compression, LSB replacement) every workflow
+goes through the original ``run_pipeline`` so the baseline behaviour is bit-identical.
 """
 
 from __future__ import annotations
@@ -11185,6 +17294,7 @@ import math
 import zlib
 from collections.abc import Callable, Iterable, Mapping
 from dataclasses import dataclass, field
+from functools import cached_property
 from pathlib import Path
 from typing import Any
 
@@ -11201,6 +17311,25 @@ from src.crypto import (
     create_cipher,
     derive_bytes,
 )
+from src.improvements.compression import (
+    CODECS,
+    CompressionError,
+    PayloadLengthError,
+    codec_of,
+    decode_payload,
+    normalize_codec,
+)
+from src.improvements.config_ext import codec_level, load_improvements_config
+from src.improvements.lsb_matching import STEGO_MODES, check_stego_mode
+from src.improvements.lsb_matching import change_rate as _change_rate
+from src.improvements.pipeline_ext import (
+    PipelineExtResult,
+    ciphertext_bytes_1d,
+    payload_bpp,
+    run_pipeline_ext,
+)
+from src.improvements.steganalysis import DEFAULT_THRESHOLD as CHI2_THRESHOLD
+from src.improvements.steganalysis import pov_chi_square_pvalue
 from src.pipeline import PipelineResult, read_gray, read_rgb, run_pipeline, save_gray_png, save_stego_png
 from src.stego.lsb import HEADER_BITS, HEADER_STRUCT, MAGIC, MAX_SUPPORTED_LSB, VERSION, extract
 
@@ -11220,6 +17349,25 @@ KEY_MODE_LABELS = {
     KEY_MODE_PAPER: "Chuẩn bài báo (Seed 2025)",
     KEY_MODE_PASSPHRASE: "Mật khẩu tùy chỉnh (Passphrase)",
 }
+
+# Phase 7 improvements (Plans/05_IMPROVEMENTS): C1 compression codecs, C2 embedding modes.
+CODEC_NONE = "none"
+CODEC_ORDER: tuple[str, ...] = CODECS  # ("zlib", "lzma", "png")
+CODEC_LABELS = {
+    CODEC_NONE: "Không nén",
+    "zlib": "zlib (deflate)",
+    "lzma": "lzma (xz)",
+    "png": "png (lossless)",
+}
+STEGO_MODE_REPLACEMENT = "replacement"
+STEGO_MODE_MATCHING = "matching"
+STEGO_MODE_ORDER: tuple[str, ...] = STEGO_MODES  # ("replacement", "matching")
+STEGO_MODE_LABELS = {
+    STEGO_MODE_REPLACEMENT: "LSB replacement (bài báo)",
+    STEGO_MODE_MATCHING: "LSB matching ±1 (OPAP khi k ≥ 2)",
+}
+DECOMPRESS_HINT = ("dữ liệu sau giải mã không phải luồng nén hợp lệ — thường do SAI KHÓA "
+                   "(với Chaotic) hoặc payload đã bị sửa đổi")
 
 TABLE2_SECRET_SIZE = (156, 156)  # BM-01: fills ~99.1% of the 1-LSB capacity of 256×256×3
 MATLAB_COINS_SHAPE = (246, 300)
@@ -11471,6 +17619,119 @@ class EncryptWorkflowResult:
     def is_exact(self) -> bool:
         return self.pipeline.is_exact
 
+    # ------------------------------------------------ Phase 7 (compression / matching)
+    @property
+    def is_improved(self) -> bool:
+        """True when the run went through ``run_pipeline_ext`` (compression and/or matching)."""
+        return isinstance(self.pipeline, PipelineExtResult)
+
+    @property
+    def codec(self) -> str | None:
+        """Requested codec (``None`` = compression off)."""
+        return self.pipeline.codec if self.is_improved else None
+
+    @property
+    def compressed(self) -> bool:
+        """True when the compressed blob (not the raw secret) was encrypted (raw fallback → False)."""
+        return bool(self.pipeline.compressed) if self.is_improved else False
+
+    @property
+    def stego_mode(self) -> str:
+        return self.pipeline.stego_mode if self.is_improved else STEGO_MODE_REPLACEMENT
+
+    @property
+    def raw_len(self) -> int:
+        """Secret size in bytes (H·W)."""
+        return int(self.pipeline.raw_len) if self.is_improved else int(self.secret_gray.size)
+
+    @property
+    def blob_len(self) -> int:
+        """Plaintext length given to the cipher (= raw_len without compression)."""
+        return int(self.pipeline.blob_len) if self.is_improved else int(self.secret_gray.size)
+
+    @property
+    def compress_ratio(self) -> float:
+        """``raw_len / blob_len`` (1.0 without compression)."""
+        return float(self.pipeline.compress_ratio) if self.is_improved else 1.0
+
+    @property
+    def compress_time_s(self) -> float:
+        return float(self.pipeline.compress_time_s) if self.is_improved else 0.0
+
+    @cached_property
+    def bpp(self) -> float:
+        """Payload bits per cover channel value: ``8·ct_len / (3·H_c·W_c)``."""
+        if self.is_improved:
+            return float(self.pipeline.bpp)
+        return payload_bpp(self.ciphertext_len, self.cover_used_rgb.shape)
+
+    @cached_property
+    def change_rate(self) -> float:
+        """Fraction of cover channel values changed by the embedding."""
+        if self.is_improved:
+            return float(self.pipeline.change_rate)
+        return _change_rate(self.cover_used_rgb, self.stego_rgb)
+
+    @cached_property
+    def chi2_p(self) -> float:
+        """PoV χ² p-value of the stego image (> 0.95 ⇒ flagged as stego)."""
+        if self.is_improved and self.pipeline.chi2_p is not None:
+            return float(self.pipeline.chi2_p)
+        return pov_chi_square_pvalue(self.stego_rgb)
+
+    @property
+    def chi2_flagged(self) -> bool:
+        return bool(self.chi2_p > CHI2_THRESHOLD)
+
+    @cached_property
+    def ciphertext_1d(self) -> np.ndarray:
+        """Exactly ``ct_len`` ciphertext bytes — histograms use this, never the 2D view
+        (which is zero-padded when the ciphertext is shorter than H·W)."""
+        return ciphertext_bytes_1d(self.pipeline.ciphertext)
+
+    @property
+    def ciphertext_bytes_1d(self) -> np.ndarray:  # name used in 03 §I4
+        return self.ciphertext_1d
+
+    @property
+    def summary_text(self) -> str:
+        """Compact one-line description: ``raw_len → ct_len (×ratio) · k-LSB · ...``."""
+        codec = self.codec or CODEC_NONE
+        if self.codec is None:
+            comp = "không nén"
+        elif self.compressed:
+            comp = f"{codec} ×{self.compress_ratio:.2f}"
+        else:
+            comp = f"{codec}: nén không lợi → giữ bản thô"
+        return (f"{self.raw_len:,} → {self.ciphertext_len:,} B ({comp}) · {self.num_lsb}-LSB · "
+                f"{'phóng ảnh phủ' if self.was_scaled_up else 'không phóng'}")
+
+
+def _improvement_rng(icfg: Mapping[str, Any]) -> np.random.Generator:
+    return np.random.default_rng(int(icfg["stego_ext"]["matching_seed"]))
+
+
+def improvement_defaults(icfg: Mapping[str, Any] | None = None) -> dict[str, Any]:
+    """Initial UI state from ``configs/improvements.yaml`` (missing file -> built-in defaults).
+
+    Returns ``{"enabled": bool, "codec": "zlib"|"lzma"|"png", "stego_mode": str}``; the
+    shipped yaml has compression off and LSB replacement, i.e. the paper's baseline.
+    """
+    try:
+        cfg = dict(icfg) if icfg is not None else load_improvements_config()
+    except (OSError, ValueError):
+        cfg = load_improvements_config(None)
+    comp = cfg.get("compression") or {}
+    try:
+        codec = normalize_codec(comp.get("codec")) or CODEC_ORDER[0]
+    except CompressionError:
+        codec = CODEC_ORDER[0]
+    try:
+        mode = check_stego_mode((cfg.get("stego_ext") or {}).get("mode", STEGO_MODE_REPLACEMENT))
+    except ValueError:
+        mode = STEGO_MODE_REPLACEMENT
+    return {"enabled": bool(comp.get("enabled", False)), "codec": codec, "stego_mode": mode}
+
 
 def run_encrypt_workflow(
     cover_rgb: np.ndarray,
@@ -11484,20 +17745,42 @@ def run_encrypt_workflow(
     normalize: bool = True,
     secret_size: tuple[int, int] | None = None,
     diff_gain: float = 50.0,
+    compression: str | None = None,
+    stego_mode: str = STEGO_MODE_REPLACEMENT,
+    improvements_cfg: Mapping[str, Any] | None = None,
 ) -> EncryptWorkflowResult:
-    """encrypt (timed) → embed → extract → decrypt → metrics, entirely in RAM."""
+    """encrypt (timed) → embed → extract → decrypt → metrics, entirely in RAM.
+
+    ``compression`` (``None``/``"none"``, ``"zlib"``, ``"lzma"``, ``"png"``) and ``stego_mode``
+    (``"replacement"`` | ``"matching"``) select the Phase 7 improvements. With both at their
+    defaults the original ``run_pipeline`` is called (R-UI-1); otherwise ``run_pipeline_ext``
+    is called with the *inner* cipher (never a ``CompressingCipher``), the codec level from
+    ``configs/improvements.yaml`` and a matching RNG seeded with ``stego_ext.matching_seed``.
+    """
     name = canonical_cipher_name(cipher_name)
+    codec = normalize_codec(compression)
+    mode = check_stego_mode(stego_mode)
     cipher = build_ui_cipher(name, cfg, key_mode=key_mode, passphrase=passphrase,
                              cache_chaotic_mask=cache_chaotic_mask)
     cover = normalize_cover(cover_rgb, cfg) if normalize else np.ascontiguousarray(cover_rgb)
     secret = resize_secret(secret_gray, secret_size)
     stego_cfg = cfg["stego"]
-    result = run_pipeline(
-        secret, cover, cipher,
-        max_lsb=int(stego_cfg["max_lsb"]),
-        interpolation=str(stego_cfg.get("scale_up_interpolation", "cubic")),
-        compute_metrics=True, warmup=True,
-    )
+    max_lsb = int(stego_cfg["max_lsb"])
+    interpolation = str(stego_cfg.get("scale_up_interpolation", "cubic"))
+    if codec is None and mode == STEGO_MODE_REPLACEMENT:
+        result: PipelineResult = run_pipeline(
+            secret, cover, cipher, max_lsb=max_lsb, interpolation=interpolation,
+            compute_metrics=True, warmup=True,
+        )
+    else:
+        icfg = improvements_cfg if improvements_cfg is not None else load_improvements_config()
+        result = run_pipeline_ext(
+            secret, cover, cipher,
+            codec=codec, level=codec_level(icfg, codec) if codec else None,
+            stego_mode=mode, rng=_improvement_rng(icfg),
+            max_lsb=max_lsb, interpolation=interpolation,
+            compute_metrics=True, warmup=True,
+        )
     return EncryptWorkflowResult(
         cipher_name=name, key_mode=key_mode, pipeline=result,
         diff_heatmap=compute_diff_heatmap(result.cover_used_rgb, result.stego_rgb, diff_gain),
@@ -11579,7 +17862,7 @@ def inspect_stego_header(stego_rgb: np.ndarray) -> HeaderInspection:
 @dataclass
 class DecryptWorkflowResult:
     success: bool
-    stage: str  # "header" | "extract" | "decrypt" | "ok"
+    stage: str  # "header" | "extract" | "decrypt" | "decompress" | "ok"
     cipher_name: str
     key_mode: str
     header: HeaderInspection
@@ -11600,6 +17883,25 @@ class DecryptWorkflowResult:
     @property
     def display_image(self) -> np.ndarray | None:
         return self.recovered if self.recovered is not None else self.raw_corrupted_preview
+
+    @property
+    def was_compressed(self) -> bool | None:
+        """Compression detected from the plaintext length (01 §3.2); ``None`` if not decrypted."""
+        return self.extra.get("was_compressed")
+
+    @property
+    def codec(self) -> str | None:
+        """Codec read from the blob's first byte when compressed (``None`` otherwise)."""
+        return self.extra.get("codec")
+
+    @property
+    def compression_text(self) -> str:
+        """Vietnamese "Phát hiện nén" line for Tab 2."""
+        if self.was_compressed is None:
+            return "Phát hiện nén: —"
+        if self.was_compressed:
+            return f"Phát hiện nén: Có ({self.codec or 'codec không rõ'})"
+        return "Phát hiện nén: Không"
 
 
 def _raw_block_decrypt(cipher: BaseCipher, ciphertext: bytes) -> bytes | None:
@@ -11629,10 +17931,15 @@ def run_decrypt_workflow(
     key_description: str = "",
     cache_chaotic_mask: bool = False,
 ) -> DecryptWorkflowResult:
-    """extract → decrypt → reshape, reporting failures instead of raising (spec §3.3).
+    """extract → decrypt → decode_payload → reshape, reporting failures instead of raising.
 
     A wrong key on AES/3DES usually breaks PKCS#7 unpadding; the result then carries
-    ``raw_corrupted_preview`` (CBC output without unpad) so the UI can show the noise.
+    ``raw_corrupted_preview`` (CBC output without unpad) so the UI can show the noise — but
+    only when that output covers ``H·W`` bytes (a compressed payload is shorter: ``None``).
+
+    Compression needs no option here: ``decode_payload`` detects it from the plaintext length
+    (01 §3.2). An invalid compressed stream gives ``stage="decompress"``. ``extra`` carries
+    ``was_compressed`` and ``codec`` once the payload has been decrypted.
     """
     import time
 
@@ -11660,12 +17967,38 @@ def run_decrypt_workflow(
         plaintext, error = None, str(exc)
     dec_time = time.perf_counter() - t0
 
+    raw_secret: bytes | None = None
+    decompress_error: str | None = None
+    extra: dict[str, Any] = {}
+    if plaintext is not None:
+        t1 = time.perf_counter()
+        try:
+            raw_secret, was_compressed = decode_payload(plaintext, shape)
+            extra["was_compressed"] = was_compressed
+            extra["codec"] = codec_of(plaintext) if was_compressed else None
+        except PayloadLengthError:
+            pass  # longer than H·W: reported below as a decrypt failure (old behaviour)
+        except CompressionError as exc:
+            decompress_error = str(exc)
+            extra["was_compressed"] = True
+            extra["codec"] = codec_of(plaintext)
+        extra["decompress_time_s"] = time.perf_counter() - t1
+
     out: DecryptWorkflowResult
-    if plaintext is not None and len(plaintext) == h * w:
-        recovered = np.frombuffer(plaintext, dtype=np.uint8).reshape(h, w).copy()
+    if raw_secret is not None:
+        recovered = np.frombuffer(raw_secret, dtype=np.uint8).reshape(h, w).copy()
+        msg = "Trích xuất & giải mã hoàn tất."
+        if extra.get("was_compressed"):
+            msg = f"Trích xuất, giải mã & giải nén ({extra['codec']}) hoàn tất."
         out = DecryptWorkflowResult(success=True, stage="ok", recovered=recovered,
-                                    dec_time_s=dec_time,
-                                    message="Trích xuất & giải mã hoàn tất.", **base)
+                                    dec_time_s=dec_time, message=msg, **base)
+    elif decompress_error is not None:
+        got = len(plaintext) if plaintext is not None else 0
+        out = DecryptWorkflowResult(
+            success=False, stage="decompress", dec_time_s=dec_time, raw_corrupted_preview=None,
+            message=(f"Giải nén thất bại ({decompress_error}): {DECOMPRESS_HINT}. Bản rõ dài "
+                     f"{got:,} byte < {h * w:,} byte = {h}×{w} nên được hiểu là luồng nén."),
+            **base)
     else:
         raw = _raw_block_decrypt(cipher, ciphertext)
         preview = None
@@ -11681,6 +18014,7 @@ def run_decrypt_workflow(
                    "byte — sai khóa hoặc payload bị sửa.")
         out = DecryptWorkflowResult(success=False, stage="decrypt", message=msg,
                                     raw_corrupted_preview=preview, dec_time_s=dec_time, **base)
+    out.extra.update(extra)
 
     image = out.display_image
     if reference_secret_gray is not None and image is not None:
@@ -11766,8 +18100,19 @@ simulate_attack = simulate_tamper
 COMPARE_COLUMNS: tuple[str, ...] = (
     "Thuật toán", "num_lsb", "Cover Used", "MSE", "PSNR (dB)", "SSIM", "EncTime (µs)",
     "Tăng tốc so với 3DES (×)", "NPCR_enc (%)", "UACI_enc (%)", "Corr_enc", "Entropy_stego",
-    "Entropy_enc", "Khôi phục (MSE=0)",
+    "Entropy_enc", "Nén", "Kiểu nhúng", "ct_len (B)", "Change rate (%)", "χ² p",
+    "Khôi phục (MSE=0)",
 )
+#: Text columns of COMPARE_COLUMNS (the others are numbers formatted by the tab).
+COMPARE_TEXT_COLUMNS = frozenset({"Thuật toán", "num_lsb", "Cover Used", "Nén", "Kiểu nhúng",
+                                  "Khôi phục (MSE=0)"})
+
+
+def compression_label(res: EncryptWorkflowResult) -> str:
+    """``—`` (off), ``png ×1.50`` (compressed) or ``png → thô`` (raw fallback)."""
+    if res.codec is None:
+        return "—"
+    return f"{res.codec} ×{res.compress_ratio:.2f}" if res.compressed else f"{res.codec} → thô"
 
 
 @dataclass
@@ -11778,8 +18123,19 @@ class CompareWorkflowResult:
     secret_gray: np.ndarray
     key_mode: str
 
-    def panels(self) -> dict[str, tuple[np.ndarray, np.ndarray]]:
-        return {n: (r.encrypted_view, r.stego_rgb) for n, r in self.results.items()}
+    @property
+    def compression(self) -> str | None:
+        first = next(iter(self.results.values()), None)
+        return None if first is None else first.codec
+
+    @property
+    def stego_mode(self) -> str:
+        first = next(iter(self.results.values()), None)
+        return STEGO_MODE_REPLACEMENT if first is None else first.stego_mode
+
+    def panels(self) -> dict[str, tuple[np.ndarray, np.ndarray, np.ndarray]]:
+        """cipher -> ``(encrypted_view (2D display), ciphertext_1d (histogram), stego_rgb)``."""
+        return {n: (r.encrypted_view, r.ciphertext_1d, r.stego_rgb) for n, r in self.results.items()}
 
     def enc_times(self) -> dict[str, float]:
         return {n: r.enc_time_s for n, r in self.results.items()}
@@ -11795,8 +18151,13 @@ class CompareWorkflowResult:
                                    "cover_used_h": r.cover_used_rgb.shape[0],
                                    "cover_used_w": r.cover_used_rgb.shape[1],
                                    "num_lsb": r.num_lsb, "was_scaled_up": r.was_scaled_up,
-                                   "exact_recovery": r.is_exact, "key_mode": r.key_mode}
+                                   "exact_recovery": r.is_exact, "key_mode": r.key_mode,
+                                   "codec": r.codec or CODEC_NONE, "compressed": r.compressed,
+                                   "stego_mode": r.stego_mode, "raw_len": r.raw_len,
+                                   "ct_len": r.ciphertext_len, "compress_ratio": r.compress_ratio,
+                                   "bpp": r.bpp, "change_rate": r.change_rate}
             row.update(r.metrics)
+            row["chi2_p"] = r.chi2_p
             rows.append(row)
         return pd.DataFrame(rows)
 
@@ -11821,6 +18182,11 @@ def build_compare_table(results: Mapping[str, EncryptWorkflowResult]) -> pd.Data
             "Corr_enc": m["corr_enc"],
             "Entropy_stego": m["entropy_stego"],
             "Entropy_enc": m["entropy_enc"],
+            "Nén": compression_label(r),
+            "Kiểu nhúng": "matching" if r.stego_mode == STEGO_MODE_MATCHING else "replacement",
+            "ct_len (B)": r.ciphertext_len,
+            "Change rate (%)": 100.0 * r.change_rate,
+            "χ² p": r.chi2_p,
             "Khôi phục (MSE=0)": "✅" if r.is_exact else "❌",
         })
     return pd.DataFrame(rows, columns=list(COMPARE_COLUMNS))
@@ -11838,8 +18204,20 @@ def run_compare_workflow(
     normalize: bool = True,
     secret_size: tuple[int, int] | None = None,
     progress: Callable[[str], None] | None = None,
+    compression: str | None = None,
+    stego_mode: str = STEGO_MODE_REPLACEMENT,
+    improvements_cfg: Mapping[str, Any] | None = None,
 ) -> CompareWorkflowResult:
-    """Run the three ciphers one after another on the same cover/secret pair."""
+    """Run the three ciphers one after another on the same cover/secret pair.
+
+    ``compression`` / ``stego_mode`` apply the same Phase 7 configuration to every cipher
+    (defaults = the paper's baseline, through ``run_pipeline``).
+    """
+    codec = normalize_codec(compression)
+    mode = check_stego_mode(stego_mode)
+    icfg = improvements_cfg
+    if icfg is None and (codec is not None or mode != STEGO_MODE_REPLACEMENT):
+        icfg = load_improvements_config()
     cover = normalize_cover(cover_rgb, cfg) if normalize else np.ascontiguousarray(cover_rgb)
     secret = resize_secret(secret_gray, secret_size)
     results: dict[str, EncryptWorkflowResult] = {}
@@ -11850,7 +18228,8 @@ def run_compare_workflow(
         results[canonical] = run_encrypt_workflow(
             cover, secret, cfg, cipher_name=canonical, key_mode=key_mode, passphrase=passphrase,
             cache_chaotic_mask=cache_chaotic_mask and canonical == "chaotic",
-            normalize=False, secret_size=None)
+            normalize=False, secret_size=None, compression=codec, stego_mode=mode,
+            improvements_cfg=icfg)
     return CompareWorkflowResult(results=results, table=build_compare_table(results),
                                  cover_rgb=cover, secret_gray=secret, key_mode=key_mode)
 
@@ -11888,30 +18267,107 @@ def export_compare_bundle(result: CompareWorkflowResult, out_dir: str | Path) ->
 # -------------------------------------------------------------------- benchmark
 SUMMARY_CSV = "benchmark_summary_table2.csv"
 DETAILS_CSV = "benchmark_results.csv"
+#: Phase 7 benchmark outputs (scripts.run_improvements_benchmark), in results/improvements/.
+IMPROVEMENTS_DIR = "improvements"
+IMPROVEMENTS_SUMMARY_CSV = "improvements_summary_table2.csv"
+IMPROVEMENTS_DETAILS_CSV = "improvements_results.csv"
+VARIANT_COLUMNS = ("codec", "stego_mode")
+
+
+def _clean_variant_columns(df: pd.DataFrame) -> pd.DataFrame:
+    df["cipher"] = df["cipher"].astype(str).str.lower()
+    if "codec" in df.columns:
+        df["codec"] = df["codec"].fillna(CODEC_NONE).astype(str).str.lower()
+    if "stego_mode" in df.columns:
+        df["stego_mode"] = df["stego_mode"].fillna(STEGO_MODE_REPLACEMENT).astype(str).str.lower()
+    return df
 
 
 @dataclass
 class BenchmarkBundle:
+    """Table 2 summary (+ optional per-image CSV), baseline or Phase 7 improvements.
+
+    An improvement CSV has several rows per cipher, one per ``(codec, stego_mode)``. Every
+    statistic is then computed on ONE variant only: :attr:`variant`, chosen with
+    :meth:`select_variant` (default ``("none", "replacement")`` when present). Rows of the
+    same cipher therefore never overwrite each other in :meth:`ours` nor add up in
+    :meth:`overview` (R-UI-7).
+    """
+
     summary: pd.DataFrame
     details: pd.DataFrame | None
     summary_path: Path
     details_path: Path | None
     paper_reference: dict[str, dict[str, float]] = field(
         default_factory=lambda: {k: dict(v) for k, v in PAPER_TABLE2_REFERENCE.items()})
+    variant: tuple[str, str] | None = None
+
+    def __post_init__(self) -> None:
+        if self.is_improvement and self.variant is None:
+            variants = self.variants
+            default = (CODEC_NONE, STEGO_MODE_REPLACEMENT)
+            self.variant = default if default in variants else (variants[0] if variants else None)
+
+    # ------------------------------------------------------------------ variants
+    @property
+    def is_improvement(self) -> bool:
+        return set(VARIANT_COLUMNS) <= set(self.summary.columns)
 
     @property
+    def variants(self) -> list[tuple[str, str]]:
+        if not self.is_improvement:
+            return []
+        pairs = self.summary[list(VARIANT_COLUMNS)].itertuples(index=False, name=None)
+        return list(dict.fromkeys((str(c), str(m)) for c, m in pairs))
+
+    @property
+    def codecs(self) -> list[str]:
+        return list(dict.fromkeys(c for c, _ in self.variants))
+
+    @property
+    def stego_modes(self) -> list[str]:
+        return list(dict.fromkeys(m for _, m in self.variants))
+
+    def select_variant(self, codec: str, stego_mode: str) -> BenchmarkBundle:
+        """Select the active ``(codec, stego_mode)``; a pair absent from the CSV raises."""
+        if not self.is_improvement:
+            return self
+        pair = (str(codec).lower(), str(stego_mode).lower())
+        if pair not in self.variants:
+            raise ValueError(f"CSV không có cấu hình codec={pair[0]}, stego_mode={pair[1]}")
+        self.variant = pair
+        return self
+
+    def _only_variant(self, df: pd.DataFrame | None) -> pd.DataFrame | None:
+        if df is None or self.variant is None or not set(VARIANT_COLUMNS) <= set(df.columns):
+            return df
+        codec, mode = self.variant
+        return df[(df["codec"] == codec) & (df["stego_mode"] == mode)]
+
+    @property
+    def summary_view(self) -> pd.DataFrame:
+        """Summary rows of the active variant (all rows for a baseline CSV)."""
+        return self._only_variant(self.summary)
+
+    @property
+    def details_view(self) -> pd.DataFrame | None:
+        return self._only_variant(self.details)
+
+    # --------------------------------------------------------------- statistics
+    @property
     def ciphers(self) -> list[str]:
-        return [str(c) for c in self.summary["cipher"]]
+        return list(dict.fromkeys(str(c) for c in self.summary_view["cipher"]))
 
     def ours(self, details: pd.DataFrame | None = None) -> dict[str, dict[str, float]]:
         """Per-cipher averages: from (filtered) details when given, else from the summary."""
+        details = self._only_variant(details)
         if details is not None and not details.empty:
             out = {}
             for name, sub in details.groupby("cipher", sort=False):
                 out[str(name)] = {k: float(sub[k].mean()) for k, _ in TABLE2_METRICS if k in sub}
             return out
         out = {}
-        for _, row in self.summary.iterrows():
+        for _, row in self.summary_view.iterrows():
             out[str(row["cipher"])] = {k: float(row[f"avg_{k}"]) for k, _ in TABLE2_METRICS
                                        if f"avg_{k}" in row}
         return out
@@ -11928,9 +18384,9 @@ class BenchmarkBundle:
         return pd.DataFrame(rows)
 
     def filter_details(self, split: str | None = None, class_name: str | None = None) -> pd.DataFrame:
-        if self.details is None:
+        df = self.details_view
+        if df is None:
             return pd.DataFrame()
-        df = self.details
         if split and split != "all":
             df = df[df["split"] == split]
         if class_name and class_name != "all":
@@ -11938,20 +18394,36 @@ class BenchmarkBundle:
         return df
 
     def overview(self) -> dict[str, Any]:
-        n_images = int(self.summary["n_images"].max()) if "n_images" in self.summary else 0
-        runs = int(self.summary["n_images"].sum()) if "n_images" in self.summary else 0
-        exact = float(self.summary["exact_recovery_rate"].min()) \
-            if "exact_recovery_rate" in self.summary else float("nan")
+        summary = self.summary_view
+        has_n = "n_images" in summary and len(summary) > 0
+        n_images = int(summary["n_images"].max()) if has_n else 0
+        runs = int(summary["n_images"].sum()) if has_n else 0
+        exact = float(summary["exact_recovery_rate"].min()) \
+            if "exact_recovery_rate" in summary and len(summary) else float("nan")
         config = "—"
-        if self.details is not None and not self.details.empty:
-            n_images = int(self.details["image_index"].nunique())
-            runs = int(len(self.details))
-            exact = float(self.details["exact_recovery"].mean())
-            h = int(self.details["secret_h"].mode().iloc[0])
-            w = int(self.details["secret_w"].mode().iloc[0])
-            k = int(self.details["num_lsb"].mode().iloc[0])
+        details = self.details_view
+        if details is not None and not details.empty:
+            n_images = int(details["image_index"].nunique())
+            runs = int(len(details))
+            exact = float(details["exact_recovery"].mean())
+            h = int(details["secret_h"].mode().iloc[0])
+            w = int(details["secret_w"].mode().iloc[0])
+            k = int(details["num_lsb"].mode().iloc[0])
             config = f"{h}×{w} ({k}-LSB)"
-        return {"n_images": n_images, "n_runs": runs, "exact_rate": exact, "config": config}
+        if self.variant is not None:
+            codec, mode = self.variant
+            config = f"{config} · {codec} · {mode}" if config != "—" else f"{codec} · {mode}"
+        return {"n_images": n_images, "n_runs": runs, "exact_rate": exact, "config": config,
+                "variant": self.variant}
+
+
+def _details_candidates(summary_path: Path) -> list[Path]:
+    """``x_summary_table2.csv`` -> ``x_results.csv``, ``x.csv`` (inverse of summary_csv_name)."""
+    stem = summary_path.stem
+    stem = stem[: -len("_summary_table2")] if stem.endswith("_summary_table2") else stem
+    names = [DETAILS_CSV] if summary_path.name == SUMMARY_CSV else []
+    names += [f"{stem}_results.csv", f"{stem}.csv"]
+    return [summary_path.parent / n for n in dict.fromkeys(names) if n != summary_path.name]
 
 
 def load_benchmark_bundle(
@@ -11959,26 +18431,42 @@ def load_benchmark_bundle(
     *,
     summary_path: str | Path | None = None,
     details_path: str | Path | None = None,
+    improvements: bool = False,
 ) -> BenchmarkBundle:
-    """Load the Table 2 summary (required) and the per-image CSV (optional)."""
+    """Load the Table 2 summary (required) and the per-image CSV (optional).
+
+    Baseline CSVs (``benchmark_summary_table2.csv``) and Phase 7 CSVs (columns ``codec`` and
+    ``stego_mode``, e.g. ``improvements/improvements_summary_table2.csv``) are both accepted;
+    ``improvements=True`` loads the latter from ``<results_dir>/improvements/``.
+    """
     from src.ui.resources import get_resource_root
 
     base = Path(results_dir) if results_dir is not None else get_resource_root() / "results"
-    s_path = Path(summary_path) if summary_path is not None else base / SUMMARY_CSV
+    if summary_path is not None:
+        s_path = Path(summary_path)
+    elif improvements:
+        s_path = base / IMPROVEMENTS_DIR / IMPROVEMENTS_SUMMARY_CSV
+    else:
+        s_path = base / SUMMARY_CSV
     if not s_path.is_file():
         raise FileNotFoundError(f"không tìm thấy file tổng hợp: {s_path}")
     summary = pd.read_csv(s_path)
     if "cipher" not in summary.columns:
         raise ValueError(f"{s_path.name} thiếu cột 'cipher' — không phải file tổng hợp Bảng 2")
-    summary["cipher"] = summary["cipher"].astype(str).str.lower()
+    summary = _clean_variant_columns(summary)
+    improvement = set(VARIANT_COLUMNS) <= set(summary.columns)
 
-    d_path = Path(details_path) if details_path is not None else s_path.parent / DETAILS_CSV
+    candidates = [Path(details_path)] if details_path is not None else _details_candidates(s_path)
+    d_path = next((p for p in candidates if p.is_file()), None)
     details = None
-    if d_path.is_file():
+    if d_path is not None:
         details = pd.read_csv(d_path)
-        details["cipher"] = details["cipher"].astype(str).str.lower()
-    else:
-        d_path = None
+        matches = "cipher" in details.columns and (
+            not improvement or set(VARIANT_COLUMNS) <= set(details.columns))
+        if matches:
+            details = _clean_variant_columns(details)
+        else:  # e.g. a baseline per-image CSV next to an improvement summary
+            details, d_path = None, None
     return BenchmarkBundle(summary=summary, details=details, summary_path=s_path,
                            details_path=d_path)
 
@@ -12012,7 +18500,7 @@ def guess_cipher_from_filename(path: str | Path) -> str | None:
 
 ### SOURCES/src/ui/plots.py
 
-- **Vị trí:** `SOURCES/src/ui/plots.py`  |  **Ngôn ngữ:** python  |  **Dòng:** 203  |  **File 73/88**
+- **Vị trí:** `SOURCES/src/ui/plots.py`  |  **Ngôn ngữ:** python  |  **Dòng:** 217  |  **File 107/128**
 
 ```python
 """Pure ``matplotlib.figure.Figure`` painters shared by the tabs and the exporters.
@@ -12058,11 +18546,18 @@ def plot_hist256(ax: Axes, img: np.ndarray, title: str, *, color: str = HIST_COL
     _style_axes(ax)
 
 
-def draw_triple_histograms(fig: Figure, cover: np.ndarray, encrypted_view: np.ndarray,
+def draw_triple_histograms(fig: Figure, cover: np.ndarray, ciphertext: np.ndarray,
                            stego: np.ndarray) -> None:
+    """Cover / ciphertext / stego histograms.
+
+    ``ciphertext`` should be the 1D ciphertext bytes (``EncryptWorkflowResult.ciphertext_1d``,
+    exactly ``ct_len`` values), not the 2D display view, which is zero-padded when a
+    compressed ciphertext is shorter than H·W.
+    """
     axes = fig.subplots(1, 3)
+    n = int(np.asarray(ciphertext).size)
     plot_hist256(axes[0], cover, "Cover Histogram")
-    plot_hist256(axes[1], encrypted_view, "Encrypted Secret Histogram")
+    plot_hist256(axes[1], ciphertext, f"Ciphertext Histogram ({n:,} B)")
     plot_hist256(axes[2], stego, "Stego Histogram")
     fig.tight_layout()
 
@@ -12083,21 +18578,28 @@ def draw_figure4(fig: Figure, cover: np.ndarray, secret: np.ndarray) -> None:
     fig.tight_layout()
 
 
-def draw_figure5(fig: Figure, panels: Mapping[str, tuple[np.ndarray, np.ndarray]]) -> None:
+def draw_figure5(fig: Figure, panels: Mapping[str, Sequence[np.ndarray]]) -> None:
     """Paper Figure 5: columns = ciphers; rows = encrypted image, its histogram, stego histogram.
 
-    ``panels`` maps cipher name -> ``(encrypted_view, stego_rgb)``.
+    ``panels`` maps cipher name -> ``(encrypted_view, ciphertext_1d, stego_rgb)``; the
+    histogram row uses ``ciphertext_1d`` (exactly ``ct_len`` bytes, no zero padding). The
+    legacy 2-tuple ``(encrypted_view, stego_rgb)`` is still accepted.
     """
     names = list(panels)
     axes = fig.subplots(3, len(names), squeeze=False)
     for col, name in enumerate(names):
-        enc, stego = panels[name]
+        panel = tuple(panels[name])
+        if len(panel) == 3:
+            enc, ct_bytes, stego = panel
+        else:
+            enc, stego = panel
+            ct_bytes = enc
         title = CIPHER_TITLES.get(name, name.upper())
         axes[0, col].imshow(enc, cmap="gray", vmin=0, vmax=255, interpolation="nearest")
         axes[0, col].set_title(f"{title}\nEncrypted Secret Image", fontsize=9, fontweight="bold",
                                color=COLORS["navy"])
         axes[0, col].axis("off")
-        plot_hist256(axes[1, col], enc, "Histogram of Encrypted Secret")
+        plot_hist256(axes[1, col], ct_bytes, "Histogram of Encrypted Secret")
         plot_hist256(axes[2, col], stego, "Stego Histogram")
     fig.tight_layout()
 
@@ -12222,7 +18724,7 @@ def draw_enctime_distribution(fig: Figure, details: pd.DataFrame) -> None:
 
 ### SOURCES/src/ui/resources.py
 
-- **Vị trí:** `SOURCES/src/ui/resources.py`  |  **Ngôn ngữ:** python  |  **Dòng:** 68  |  **File 74/88**
+- **Vị trí:** `SOURCES/src/ui/resources.py`  |  **Ngôn ngữ:** python  |  **Dòng:** 68  |  **File 108/128**
 
 ```python
 """Resource path resolution that works both from source and from a PyInstaller bundle.
@@ -12297,7 +18799,7 @@ def _resolve(value: str | Path, root: Path) -> Path:
 
 ### SOURCES/src/ui/tabs/__init__.py
 
-- **Vị trí:** `SOURCES/src/ui/tabs/__init__.py`  |  **Ngôn ngữ:** python  |  **Dòng:** 1  |  **File 75/88**
+- **Vị trí:** `SOURCES/src/ui/tabs/__init__.py`  |  **Ngôn ngữ:** python  |  **Dòng:** 1  |  **File 109/128**
 
 ```python
 """The four notebook tabs of the CT204 desktop app."""
@@ -12305,7 +18807,7 @@ def _resolve(value: str | Path, root: Path) -> Path:
 
 ### SOURCES/src/ui/tabs/common.py
 
-- **Vị trí:** `SOURCES/src/ui/tabs/common.py`  |  **Ngôn ngữ:** python  |  **Dòng:** 136  |  **File 76/88**
+- **Vị trí:** `SOURCES/src/ui/tabs/common.py`  |  **Ngôn ngữ:** python  |  **Dòng:** 136  |  **File 110/128**
 
 ```python
 """Shared building blocks for the four tabs."""
@@ -12448,7 +18950,7 @@ def existing_dir(*candidates) -> str | None:
 
 ### SOURCES/src/ui/tabs/tab_benchmark.py
 
-- **Vị trí:** `SOURCES/src/ui/tabs/tab_benchmark.py`  |  **Ngôn ngữ:** python  |  **Dòng:** 202  |  **File 77/88**
+- **Vị trí:** `SOURCES/src/ui/tabs/tab_benchmark.py`  |  **Ngôn ngữ:** python  |  **Dòng:** 263  |  **File 111/128**
 
 ```python
 """Tab 4 — Dashboard 8.000 ảnh Linnaeus 5 & đối chiếu Bảng 2 bài báo (offline từ CSV)."""
@@ -12474,6 +18976,7 @@ if TYPE_CHECKING:
     from src.ui.app_window import CT204App
 
 ALL = "Tất cả"
+NO_VARIANT = "— (CSV gốc)"
 CHART_PAPER = "Đối chiếu Bài báo vs Thực nghiệm (PSNR, NPCR, UACI, EncTime log)"
 CHART_CLASSES = "Phân bố PSNR / SSIM / Entropy Stego theo 5 lớp ảnh"
 CHART_TIME = "Phân bố thời gian mã hóa EncTime (µs) của 3 thuật toán"
@@ -12495,6 +18998,9 @@ class BenchmarkTab(ttk.Frame):
         self.source_label = ttk.Label(bar, text="Chưa nạp dữ liệu benchmark.", style="Muted.TLabel")
         self.source_label.pack(side="left")
         ttk.Button(bar, text="📂 Nạp file CSV khác...", command=self.choose_csv).pack(side="right")
+        self.improvements_btn = ttk.Button(bar, text="🧪 Nạp CSV cải tiến (results/improvements/)",
+                                           command=self.load_improvements)
+        self.improvements_btn.pack(side="right", padx=(0, 8))
         self.reload_btn = ttk.Button(bar, text="🔄 Nạp lại results/", command=self.load_default)
         self.reload_btn.pack(side="right", padx=(0, 8))
 
@@ -12541,10 +19047,26 @@ class BenchmarkTab(ttk.Frame):
         self.chart_combo = ttk.Combobox(filters, textvariable=self.chart_var, state="readonly",
                                         width=58, values=[CHART_PAPER, CHART_CLASSES, CHART_TIME])
         self.chart_combo.grid(row=0, column=5, padx=(6, 0))
+        # Phase 7 CSVs hold one row per (cipher, codec, stego_mode): pick ONE variant (R-UI-7).
+        ttk.Label(filters, text="Codec (C1):").grid(row=1, column=0, sticky="w", pady=(6, 0))
+        self.codec_var = tk.StringVar(value=NO_VARIANT)
+        self.codec_combo = ttk.Combobox(filters, textvariable=self.codec_var, state="disabled",
+                                        width=10, values=[NO_VARIANT])
+        self.codec_combo.grid(row=1, column=1, padx=(6, 16), pady=(6, 0))
+        ttk.Label(filters, text="Kiểu nhúng (C2):").grid(row=1, column=2, sticky="w", pady=(6, 0))
+        self.mode_var = tk.StringVar(value=NO_VARIANT)
+        self.mode_combo = ttk.Combobox(filters, textvariable=self.mode_var, state="disabled",
+                                       width=12, values=[NO_VARIANT])
+        self.mode_combo.grid(row=1, column=3, padx=(6, 16), pady=(6, 0))
+        self.variant_info = ttk.Label(filters, text="Bộ lọc codec / kiểu nhúng chỉ dùng cho CSV cải tiến.",
+                                      style="Muted.TLabel")
+        self.variant_info.grid(row=1, column=4, columnspan=2, sticky="w", pady=(6, 0))
         self.filter_info = ttk.Label(filters, text="", style="Muted.TLabel")
-        self.filter_info.grid(row=1, column=0, columnspan=6, sticky="w", pady=(6, 0))
+        self.filter_info.grid(row=2, column=0, columnspan=6, sticky="w", pady=(6, 0))
         for combo in (self.split_combo, self.class_combo, self.chart_combo):
             combo.bind("<<ComboboxSelected>>", lambda _e: self.refresh())
+        for combo in (self.codec_combo, self.mode_combo):
+            combo.bind("<<ComboboxSelected>>", lambda _e: self._variant_changed())
 
         self.chart = MatplotlibCard(body, figsize=(11.5, 3.9), toolbar=True)
         self.chart.pack(fill="x")
@@ -12558,9 +19080,12 @@ class BenchmarkTab(ttk.Frame):
     def load_default(self) -> None:
         self._load(results_dir=Path(self.cfg["paths"]["results_dir"]))
 
+    def load_improvements(self) -> None:
+        self._load(results_dir=Path(self.cfg["paths"]["results_dir"]), improvements=True)
+
     def choose_csv(self) -> None:
         path = filedialog.askopenfilename(
-            parent=self, title="Chọn benchmark_summary_table2.csv (file chi tiết cùng thư mục sẽ tự nạp)",
+            parent=self, title="Chọn file *_summary_table2.csv (file chi tiết cùng thư mục sẽ tự nạp)",
             initialdir=existing_dir(self.cfg["paths"]["results_dir"]),
             filetypes=[("CSV", "*.csv")])
         if path:
@@ -12586,9 +19111,20 @@ class BenchmarkTab(ttk.Frame):
         self._loaded_once = True
         self.reload_btn.configure(state="normal")
         self.bundle = bundle
-        ov = bundle.overview()
         details = "" if bundle.details_path is None else f" + {bundle.details_path.name}"
         self.source_label.configure(text=f"Nguồn: {bundle.summary_path}{details}")
+        has_details = bundle.details is not None
+        for combo in (self.split_combo, self.class_combo):
+            combo.configure(state="readonly" if has_details else "disabled")
+        self._sync_variant_filters()
+        ov = self._update_kpis()
+        self.refresh()
+        kind = "cải tiến" if bundle.is_improvement else "gốc"
+        self.app.set_status(f"Đã nạp benchmark {kind}: {ov['n_runs']:,} lượt trên "
+                            f"{ov['n_images']:,} ảnh.", tone="ok")
+
+    def _update_kpis(self) -> dict:
+        ov = self.bundle.overview()
         exact = ov["exact_rate"]
         self.kpis.set_items([
             ("Tổng số ảnh", f"{ov['n_images']:,}", "info"),
@@ -12597,12 +19133,38 @@ class BenchmarkTab(ttk.Frame):
              "ok" if exact == 1.0 else "bad"),
             ("Cấu hình", ov["config"], "neutral"),
         ])
-        has_details = bundle.details is not None
-        for combo in (self.split_combo, self.class_combo):
-            combo.configure(state="readonly" if has_details else "disabled")
+        return ov
+
+    def _sync_variant_filters(self) -> None:
+        """Enable the codec / stego_mode filters only for an improvement CSV."""
+        bundle = self.bundle
+        if bundle is None or not bundle.is_improvement:
+            for combo, var in ((self.codec_combo, self.codec_var), (self.mode_combo, self.mode_var)):
+                combo.configure(values=[NO_VARIANT], state="disabled")
+                var.set(NO_VARIANT)
+            self.variant_info.configure(text="CSV gốc (Bảng 2) — bộ lọc codec / kiểu nhúng bị tắt.")
+            return
+        codec, mode = bundle.variant
+        self.codec_combo.configure(values=bundle.codecs, state="readonly")
+        self.mode_combo.configure(values=bundle.stego_modes, state="readonly")
+        self.codec_var.set(codec)
+        self.mode_var.set(mode)
+        self.variant_info.configure(
+            text=f"{len(bundle.variants)} cấu hình trong CSV — bảng & biểu đồ chỉ tính 1 cấu hình.")
+
+    def _variant_changed(self) -> None:
+        bundle = self.bundle
+        if bundle is None or not bundle.is_improvement:
+            return
+        try:
+            bundle.select_variant(self.codec_var.get(), self.mode_var.get())
+        except ValueError as exc:
+            self.app.set_status(str(exc), tone="warn")
+            self.codec_var.set(bundle.variant[0])
+            self.mode_var.set(bundle.variant[1])
+            return
+        self._update_kpis()
         self.refresh()
-        self.app.set_status(f"Đã nạp benchmark: {ov['n_runs']:,} lượt trên {ov['n_images']:,} ảnh.",
-                            tone="ok")
 
     # ------------------------------------------------------------------ rendering
     def _filtered(self):
@@ -12644,7 +19206,8 @@ class BenchmarkTab(ttk.Frame):
             ours = bundle.ours(details if details is not None and not details.empty else None)
             self.chart.draw(lambda fig: plots.draw_paper_vs_ours(fig, ours, bundle.paper_reference))
         elif details is None:
-            self.chart.show_message("Biểu đồ phân bố cần file benchmark_results.csv (chi tiết từng ảnh).")
+            self.chart.show_message("Biểu đồ phân bố cần file chi tiết từng ảnh "
+                                    "(benchmark_results.csv / improvements_results.csv).")
         elif chart == CHART_CLASSES:
             self.chart.draw(lambda fig: plots.draw_class_distributions(fig, details))
         else:
@@ -12657,7 +19220,7 @@ class BenchmarkTab(ttk.Frame):
 
 ### SOURCES/src/ui/tabs/tab_compare.py
 
-- **Vị trí:** `SOURCES/src/ui/tabs/tab_compare.py`  |  **Ngôn ngữ:** python  |  **Dòng:** 182  |  **File 78/88**
+- **Vị trí:** `SOURCES/src/ui/tabs/tab_compare.py`  |  **Ngôn ngữ:** python  |  **Dòng:** 224  |  **File 112/128**
 
 ```python
 """Tab 3 — So sánh trực tiếp 3 thuật toán & tái hiện Hình 4–5 (Live Comparison)."""
@@ -12670,8 +19233,15 @@ from typing import TYPE_CHECKING
 
 from src.ui import plots
 from src.ui.controller import (
+    CODEC_LABELS,
+    CODEC_NONE,
+    CODEC_ORDER,
     COMPARE_COLUMNS,
+    COMPARE_TEXT_COLUMNS,
     KEY_MODE_PAPER,
+    STEGO_MODE_LABELS,
+    STEGO_MODE_ORDER,
+    STEGO_MODE_REPLACEMENT,
     MATLAB_COINS_SHAPE,
     TABLE2_SECRET_SIZE,
     CompareWorkflowResult,
@@ -12694,7 +19264,7 @@ PRESET_FIG5 = "246×300 — Hình 5 (giữ nguyên gốc)"
 PRESET_TABLE2 = "156×156 — Bảng 2 (1-LSB)"
 
 _COL_WIDTHS = {"Thuật toán": 170, "Cover Used": 110, "Tăng tốc so với 3DES (×)": 150,
-               "Khôi phục (MSE=0)": 120}
+               "Khôi phục (MSE=0)": 120, "Nén": 95, "Kiểu nhúng": 95, "Change rate (%)": 110}
 
 
 class CompareTab(ttk.Frame):
@@ -12723,12 +19293,28 @@ class CompareTab(ttk.Frame):
             row=1, column=1, columnspan=2, sticky="w", pady=(6, 0), padx=(6, 0))
         ttk.Label(bar, text="Khóa: Chuẩn bài báo (Seed 2025)", style="Muted.TLabel").grid(
             row=1, column=3, columnspan=2, sticky="w", padx=(18, 0), pady=(6, 0))
+        # Phase 7: same improvement configuration applied to the three ciphers.
+        ttk.Label(bar, text="Cải tiến:").grid(row=2, column=0, sticky="w", pady=(6, 0))
+        self._codec_by_label = {CODEC_LABELS[CODEC_NONE]: None,
+                                **{CODEC_LABELS[c]: c for c in CODEC_ORDER}}
+        self.codec_var = tk.StringVar(value=CODEC_LABELS[CODEC_NONE])
+        self.codec_combo = ttk.Combobox(bar, textvariable=self.codec_var, state="readonly", width=16,
+                                        values=list(self._codec_by_label))
+        self.codec_combo.grid(row=2, column=1, sticky="w", padx=(6, 0), pady=(6, 0))
+        self._mode_by_label = {STEGO_MODE_LABELS[m]: m for m in STEGO_MODE_ORDER}
+        self.stego_mode_var = tk.StringVar(value=STEGO_MODE_LABELS[STEGO_MODE_REPLACEMENT])
+        self.stego_mode_combo = ttk.Combobox(bar, textvariable=self.stego_mode_var, state="readonly",
+                                             width=30, values=list(self._mode_by_label))
+        self.stego_mode_combo.grid(row=2, column=2, sticky="w", padx=(6, 0), pady=(6, 0))
+        ttk.Label(bar, text="Mặc định (Không nén + replacement) = đúng bài báo",
+                  style="Muted.TLabel").grid(row=2, column=3, columnspan=2, sticky="w",
+                                             padx=(18, 0), pady=(6, 0))
         self.run_btn = ttk.Button(bar, text="⚡ Chạy So sánh cả 3 Thuật toán",
                                   style="Primary.TButton", command=self.run)
-        self.run_btn.grid(row=0, column=5, rowspan=2, padx=(18, 0), sticky="ns")
+        self.run_btn.grid(row=0, column=5, rowspan=3, padx=(18, 0), sticky="ns")
         self.export_btn = ttk.Button(bar, text="📤 Xuất bộ ảnh Hình 4, Hình 5 & CSV...",
                                      command=self.export, state="disabled")
-        self.export_btn.grid(row=0, column=6, rowspan=2, padx=(8, 0), sticky="ns")
+        self.export_btn.grid(row=0, column=6, rowspan=3, padx=(8, 0), sticky="ns")
 
         self.scroll = ScrollableFrame(self)
         self.scroll.pack(fill="both", expand=True)
@@ -12758,6 +19344,18 @@ class CompareTab(ttk.Frame):
         self.chart.show_message("Bấm “⚡ Chạy So sánh cả 3 Thuật toán” để tái hiện Hình 5 bài báo.")
 
     # ------------------------------------------------------------------ actions
+    @property
+    def compression(self) -> str | None:
+        return self._codec_by_label.get(self.codec_var.get())
+
+    @property
+    def stego_mode(self) -> str:
+        return self._mode_by_label.get(self.stego_mode_var.get(), STEGO_MODE_REPLACEMENT)
+
+    def set_improvements(self, compression: str | None, stego_mode: str) -> None:
+        self.codec_var.set(CODEC_LABELS[compression or CODEC_NONE])
+        self.stego_mode_var.set(STEGO_MODE_LABELS[stego_mode])
+
     def _inputs(self):
         if self.source_var.get() == SOURCE_TAB1:
             tab = self.app.tab_encrypt
@@ -12774,11 +19372,14 @@ class CompareTab(ttk.Frame):
             return
         size = TABLE2_SECRET_SIZE if self.preset_var.get() == PRESET_TABLE2 else (
             MATLAB_COINS_SHAPE if self.source_var.get() == SOURCE_SAMPLE else None)
+        compression, stego_mode = self.compression, self.stego_mode
         self.run_btn.configure(state="disabled")
-        self.app.set_status("Đang chạy 3DES → AES → Chaotic trên cùng cặp ảnh...")
+        self.app.set_status("Đang chạy 3DES → AES → Chaotic trên cùng cặp ảnh"
+                            f" ({compression or 'không nén'} · {stego_mode})...")
         self.app.runner.submit(run_compare_workflow, cover, secret, self.cfg,
                                key_mode=KEY_MODE_PAPER, cache_chaotic_mask=bool(self.cache_var.get()),
-                               secret_size=size, on_success=self.show_result, on_error=self._on_error)
+                               secret_size=size, compression=compression, stego_mode=stego_mode,
+                               on_success=self.show_result, on_error=self._on_error)
 
     def _on_error(self, exc: BaseException, _tb: str) -> None:
         self.run_btn.configure(state="normal")
@@ -12794,10 +19395,14 @@ class CompareTab(ttk.Frame):
             values = []
             for col in COMPARE_COLUMNS:
                 v = row[col]
-                if col in ("Thuật toán", "Cover Used", "Khôi phục (MSE=0)", "num_lsb"):
+                if col in COMPARE_TEXT_COLUMNS:
                     values.append(v)
                 elif col == "EncTime (µs)":
                     values.append(f"{v:,.1f}")
+                elif col == "ct_len (B)":
+                    values.append(f"{int(v):,}")
+                elif col in ("Change rate (%)", "χ² p"):
+                    values.append(fmt_num(v, 3))
                 elif col == "Tăng tốc so với 3DES (×)":
                     values.append(f"×{v:,.1f}")
                 else:
@@ -12846,7 +19451,7 @@ class CompareTab(ttk.Frame):
 
 ### SOURCES/src/ui/tabs/tab_decrypt.py
 
-- **Vị trí:** `SOURCES/src/ui/tabs/tab_decrypt.py`  |  **Ngôn ngữ:** python  |  **Dòng:** 439  |  **File 79/88**
+- **Vị trí:** `SOURCES/src/ui/tabs/tab_decrypt.py`  |  **Ngôn ngữ:** python  |  **Dòng:** 454  |  **File 113/128**
 
 ```python
 """Tab 2 — Trích xuất, Giải mã & Phòng thí nghiệm Tấn công (Decrypt & Tamper Lab)."""
@@ -12982,6 +19587,9 @@ class DecryptTab(TwoPaneTab):
         details = ttk.Frame(self.right, style="Card.TFrame", padding=10)
         details.pack(fill="x")
         ttk.Label(details, text="Chi tiết kỹ thuật", style="CardTitle.TLabel").pack(anchor="w")
+        # Compression is detected automatically from the plaintext length (no option here).
+        self.compress_label = ttk.Label(details, text="Phát hiện nén: —", style="Mono.TLabel")
+        self.compress_label.pack(anchor="w", pady=(4, 0))
         self.details_label = ttk.Label(details, text="—", style="Mono.TLabel", justify="left",
                                        wraplength=800)
         self.details_label.pack(anchor="w", pady=(4, 0))
@@ -13018,6 +19626,7 @@ class DecryptTab(TwoPaneTab):
         self._refresh_stego()
         self.banner.set("Đã nạp ảnh Stego — bấm “🔓 Trích xuất & Giải mã”.", "info")
         self.details_label.configure(text="—")
+        self.compress_label.configure(text="Phát hiện nén: —", style="Mono.TLabel")
         self._update_buttons()
 
     def receive_from_encrypt(self, res: EncryptWorkflowResult, *, key_mode: str,
@@ -13214,6 +19823,7 @@ class DecryptTab(TwoPaneTab):
         self._refresh_stego()
         self.banner.set("Đã khôi phục ảnh Stego gốc ban đầu (trạng thái sạch).", "info")
         self.details_label.configure(text="—")
+        self.compress_label.configure(text="Phát hiện nén: —", style="Mono.TLabel")
         self._update_buttons()
         self.app.set_status("Đã khôi phục ảnh Stego gốc.", tone="info")
 
@@ -13237,7 +19847,11 @@ class DecryptTab(TwoPaneTab):
             self.card_recovered.set_image(image, "Giải mã CBC thô — sai khóa ⇒ nhiễu tuyết", tone="bad")
         else:
             self.card_recovered.set_title("Ảnh Secret khôi phục")
-            self.card_recovered.set_image(None, "Không trích xuất được payload", tone="bad")
+            empty = {
+                "decompress": "Giải nén thất bại — không có bản xem trước",
+                "decrypt": "Bản rõ ngắn hơn H×W — không có bản xem trước",
+            }.get(res.stage, "Không trích xuất được payload")
+            self.card_recovered.set_image(None, empty, tone="bad")
 
         prefix = f"{res.key_description}\n" if res.key_description else ""
         if res.success and res.is_exact:
@@ -13250,7 +19864,8 @@ class DecryptTab(TwoPaneTab):
             tone = "ok"
         else:
             reason = {"header": "Header bị hỏng", "extract": "Không trích xuất được payload",
-                      "decrypt": "Giải mã thất bại", "ok": "Ảnh khôi phục sai lệch"}[res.stage]
+                      "decrypt": "Giải mã thất bại", "decompress": "Giải nén thất bại",
+                      "ok": "Ảnh khôi phục sai lệch"}.get(res.stage, "Thất bại")
             text = f"❌ {reason}: {res.message}"
             tone = "bad"
         self.banner.set(prefix + text, tone)
@@ -13261,6 +19876,8 @@ class DecryptTab(TwoPaneTab):
                          f"{res.ciphertext_len:,} byte bản mã ở {res.num_lsb}-LSB")
         if res.dec_time_s is not None:
             lines.append(f"Thời gian giải mã: {res.dec_time_s * 1e6:,.1f} µs")
+        if res.was_compressed and "decompress_time_s" in res.extra:
+            lines.append(f"Thời gian giải nén: {res.extra['decompress_time_s'] * 1e6:,.1f} µs")
         if res.recovery_mse is not None:
             lines.append(f"So với ảnh gốc: MSE = {fmt_num(res.recovery_mse, 6)}, "
                          f"PSNR = {fmt_num(res.recovery_psnr, 3)} dB, BER = {res.bit_error_rate:.4%}")
@@ -13270,6 +19887,9 @@ class DecryptTab(TwoPaneTab):
         if self.tamper_note:
             lines.append(f"Ảnh đang bị tấn công: {self.tamper_note}")
         self.details_label.configure(text="\n".join(lines))
+        bad = res.stage == "decompress"
+        self.compress_label.configure(text=res.compression_text,
+                                      style="Bad.TLabel" if bad else "Mono.TLabel")
         self.app.set_status(text.splitlines()[0][:160], tone=tone)
 
     def save_recovered(self) -> None:
@@ -13292,7 +19912,7 @@ class DecryptTab(TwoPaneTab):
 
 ### SOURCES/src/ui/tabs/tab_encrypt.py
 
-- **Vị trí:** `SOURCES/src/ui/tabs/tab_encrypt.py`  |  **Ngôn ngữ:** python  |  **Dòng:** 328  |  **File 80/88**
+- **Vị trí:** `SOURCES/src/ui/tabs/tab_encrypt.py`  |  **Ngôn ngữ:** python  |  **Dòng:** 413  |  **File 114/128**
 
 ```python
 """Tab 1 — Mã hóa & Giấu tin (Encrypt & Embed)."""
@@ -13310,11 +19930,17 @@ from src.pipeline import read_gray, read_rgb, save_stego_png
 from src.ui import plots
 from src.ui.controller import (
     CIPHER_LABELS,
+    CODEC_ORDER,
     KEY_MODE_LABELS,
+    STEGO_MODE_LABELS,
+    STEGO_MODE_MATCHING,
+    STEGO_MODE_ORDER,
+    STEGO_MODE_REPLACEMENT,
     TABLE2_SECRET_SIZE,
     EncryptWorkflowResult,
     fmt_num,
     fmt_time_us,
+    improvement_defaults,
     load_sample_cover,
     load_sample_secret,
     run_encrypt_workflow,
@@ -13400,7 +20026,9 @@ class EncryptTab(TwoPaneTab):
         ttk.Checkbutton(box, text="Pre-cache mặt nạ Chaotic (BM-10)",
                         variable=self.cache_var).pack(anchor="w", pady=(8, 0))
 
-        box = self.section("4. Hành động")
+        self._build_improvement_controls()
+
+        box = self.section("5. Hành động")
         self.run_btn = ttk.Button(box, text="▶ Mã hóa & Giấu tin", style="Primary.TButton",
                                   command=self.run)
         self.run_btn.pack(fill="x")
@@ -13410,6 +20038,51 @@ class EncryptTab(TwoPaneTab):
         self.send_btn = ttk.Button(box, text="➡ Chuyển sang Tab Giải mã", command=self.send_to_decrypt,
                                    state="disabled")
         self.send_btn.pack(fill="x", pady=(6, 0))
+
+    def _build_improvement_controls(self) -> None:
+        """Phase 7 options (C1 compression, C2 embedding), compact for 1366×768."""
+        defaults = improvement_defaults()
+        box = self.section("4. Cải tiến (tùy chọn — mặc định = bài báo)")
+        row = ttk.Frame(box, style="Plain.TFrame")
+        row.pack(fill="x")
+        self.compress_var = tk.BooleanVar(value=defaults["enabled"])
+        ttk.Checkbutton(row, text="Nén lossless trước mã hóa", variable=self.compress_var,
+                        command=self._compression_changed).pack(side="left")
+        self.codec_var = tk.StringVar(value=defaults["codec"])
+        self.codec_combo = ttk.Combobox(row, textvariable=self.codec_var, state="readonly",
+                                        width=6, values=list(CODEC_ORDER))
+        self.codec_combo.pack(side="right")
+        self._mode_by_label = {STEGO_MODE_LABELS[m]: m for m in STEGO_MODE_ORDER}
+        row = ttk.Frame(box, style="Plain.TFrame")
+        row.pack(fill="x", pady=(6, 0))
+        ttk.Label(row, text="Nhúng:").pack(side="left")
+        self.stego_mode_var = tk.StringVar(value=STEGO_MODE_LABELS[defaults["stego_mode"]])
+        self.stego_mode_combo = ttk.Combobox(row, textvariable=self.stego_mode_var, state="readonly",
+                                             values=list(self._mode_by_label))
+        self.stego_mode_combo.pack(side="left", fill="x", expand=True, padx=(6, 0))
+        # packed only once a result exists, to keep the column short on 1366×768 / High-DPI
+        self.improve_info = ttk.Label(box, text="", style="Muted.TLabel", wraplength=290,
+                                      justify="left")
+        self._compression_changed()
+
+    def _compression_changed(self) -> None:
+        self.codec_combo.configure(state="readonly" if self.compress_var.get() else "disabled")
+
+    @property
+    def compression(self) -> str | None:
+        return str(self.codec_var.get()) if self.compress_var.get() else None
+
+    @property
+    def stego_mode(self) -> str:
+        return self._mode_by_label.get(self.stego_mode_var.get(), STEGO_MODE_REPLACEMENT)
+
+    def set_improvements(self, compression: str | None, stego_mode: str) -> None:
+        """Programmatic setter (tests / scripted demos)."""
+        self.compress_var.set(compression is not None)
+        if compression is not None:
+            self.codec_var.set(compression)
+        self.stego_mode_var.set(STEGO_MODE_LABELS[stego_mode])
+        self._compression_changed()
 
     def _size_mode_changed(self) -> None:
         state = "normal" if self.size_var.get() == SIZE_CUSTOM else "disabled"
@@ -13526,6 +20199,7 @@ class EncryptTab(TwoPaneTab):
             cipher_name=self.key_selector.cipher_name, key_mode=self.key_selector.key_mode,
             passphrase=self.key_selector.passphrase, cache_chaotic_mask=bool(self.cache_var.get()),
             normalize=bool(self.normalize_var.get()), secret_size=self.selected_secret_size(),
+            compression=self.compression, stego_mode=self.stego_mode,
         )
 
     def run(self) -> None:
@@ -13561,20 +20235,40 @@ class EncryptTab(TwoPaneTab):
         self.card_cover.set_image(res.cover_used_rgb, cover_caption, tone="bad" if res.was_scaled_up else None)
         sh, sw = res.secret_gray.shape
         self.card_secret.set_image(res.secret_gray, f"{sh}×{sw}")
+        vh, vw = res.encrypted_view.shape[:2]
         self.card_cipher.set_image(res.encrypted_view,
-                                   f"{res.ciphertext_len:,} byte (hiển thị {sh * sw:,} — BM-05)")
+                                   f"{res.ciphertext_len:,} byte (hiển thị {vh * vw:,} — BM-05)")
         self._refresh_stego_card()
 
         exact = res.is_exact
-        self.kpis.set_items([
-            ("Số bit LSB", f"k = {res.num_lsb}", "info"),
-            ("Kích thước bản mã", f"{res.ciphertext_len:,} bytes", "neutral"),
+        if res.compressed:
+            size_value = f"{res.raw_len:,} → {res.ciphertext_len:,} B (×{res.compress_ratio:.2f})"
+        else:
+            size_value = f"{res.ciphertext_len:,} bytes"
+        items = [
+            ("Số bit LSB", f"k = {res.num_lsb}" + (" · phóng ảnh" if res.was_scaled_up else ""),
+             "bad" if res.was_scaled_up else "info"),
+            ("Bản rõ → bản mã" if res.compressed else "Kích thước bản mã", size_value,
+             "info" if res.compressed else "neutral"),
             ("MSE", fmt_num(m["mse"]), "neutral"),
             ("PSNR (dB)", fmt_num(m["psnr"], 3), "neutral"),
             ("SSIM", fmt_num(m["ssim"], 5), "neutral"),
             ("EncTime", fmt_time_us(res.enc_time_s), "neutral"),
-            ("Kiểm chứng vòng kín", "MSE = 0 ✅" if exact else "MSE ≠ 0 ❌", "ok" if exact else "bad"),
-        ])
+        ]
+        if res.is_improved:
+            items += [
+                ("Change rate", f"{res.change_rate:.2%}", "neutral"),
+                ("χ² p (PoV)", fmt_num(res.chi2_p, 3), "bad" if res.chi2_flagged else "ok"),
+            ]
+        items.append(("Kiểm chứng vòng kín", "MSE = 0 ✅" if exact else "MSE ≠ 0 ❌",
+                      "ok" if exact else "bad"))
+        self.kpis.set_items(items)
+        flagged = " (bị phát hiện)" if res.chi2_flagged else ""
+        if not self.improve_info.winfo_manager():
+            self.improve_info.pack(anchor="w", pady=(4, 0))
+        self.improve_info.configure(text=(
+            f"{res.summary_text}\n{res.stego_mode} · change rate {res.change_rate:.2%} · "
+            f"χ² p = {fmt_num(res.chi2_p, 3)}{flagged}"))
         self.table.set_rows([
             ("Bản mã (Secret vs Encrypted)", fmt_num(m["npcr_enc"]), fmt_num(m["uaci_enc"]),
              fmt_num(m["corr_enc"], 5), fmt_num(m["entropy_enc"])),
@@ -13582,9 +20276,11 @@ class EncryptTab(TwoPaneTab):
              fmt_num(m["corr_stego"], 5), fmt_num(m["entropy_stego"])),
         ])
         self.hist_card.draw(lambda fig: plots.draw_triple_histograms(
-            fig, res.cover_used_rgb, res.encrypted_view, res.stego_rgb))
+            fig, res.cover_used_rgb, res.ciphertext_1d, res.stego_rgb))
+        extra = f" [{res.codec or 'không nén'} · {res.stego_mode}]" if res.is_improved else ""
         self.app.set_status(
-            f"Hoàn tất {res.cipher_label} ({KEY_MODE_LABELS[res.key_mode]}): k = {res.num_lsb}, "
+            f"Hoàn tất {res.cipher_label}{extra} ({KEY_MODE_LABELS[res.key_mode]}): "
+            f"k = {res.num_lsb}, "
             f"PSNR = {fmt_num(m['psnr'], 3)} dB, khôi phục {'MSE = 0 ✅' if exact else 'LỖI ❌'}",
             tone="ok" if exact else "bad")
 
@@ -13598,14 +20294,15 @@ class EncryptTab(TwoPaneTab):
             self.card_stego.set_image(res.diff_heatmap,
                                       f"|Cover − Stego| × {res.diff_gain:g} — {changed:,} kênh đổi")
         else:
-            self.card_stego.set_image(res.stego_rgb, f"{h}×{w} — {res.num_lsb}-LSB")
+            mode = " · matching" if res.stego_mode == STEGO_MODE_MATCHING else ""
+            self.card_stego.set_image(res.stego_rgb, f"{h}×{w} — {res.num_lsb}-LSB{mode}")
 
     def save_stego(self) -> None:
         if self.result is None:
             return
         path = filedialog.asksaveasfilename(
             parent=self, title="Lưu ảnh Stego (PNG lossless)", defaultextension=".png",
-            filetypes=PNG_FILETYPES, initialfile=f"{self.result.cipher_name}_stego.png",
+            filetypes=PNG_FILETYPES, initialfile=self.default_stego_filename(),
             initialdir=existing_dir(get_default_export_dir()))
         if not path:
             return
@@ -13615,6 +20312,14 @@ class EncryptTab(TwoPaneTab):
             self.app.show_error("Không lưu được ảnh", str(exc))
             return
         self.app.set_status(f"Đã lưu ảnh Stego lossless: {saved}", tone="ok")
+
+    def default_stego_filename(self) -> str:
+        res = self.result
+        if res is None:
+            return "stego.png"
+        if not res.is_improved:
+            return f"{res.cipher_name}_stego.png"
+        return f"{res.cipher_name}_{res.codec or 'none'}_{res.stego_mode}_stego.png"
 
     def send_to_decrypt(self) -> None:
         if self.result is None:
@@ -13627,7 +20332,7 @@ class EncryptTab(TwoPaneTab):
 
 ### SOURCES/src/ui/theme.py
 
-- **Vị trí:** `SOURCES/src/ui/theme.py`  |  **Ngôn ngữ:** python  |  **Dòng:** 159  |  **File 81/88**
+- **Vị trí:** `SOURCES/src/ui/theme.py`  |  **Ngôn ngữ:** python  |  **Dòng:** 159  |  **File 115/128**
 
 ```python
 """Bright, high-contrast academic theme (readable on projectors) built on ``ttk`` 'clam'."""
@@ -13793,7 +20498,7 @@ def apply_theme(root: tk.Misc) -> ttk.Style:
 
 ### SOURCES/src/ui/widgets.py
 
-- **Vị trí:** `SOURCES/src/ui/widgets.py`  |  **Ngôn ngữ:** python  |  **Dòng:** 344  |  **File 82/88**
+- **Vị trí:** `SOURCES/src/ui/widgets.py`  |  **Ngôn ngữ:** python  |  **Dòng:** 344  |  **File 116/128**
 
 ```python
 """Reusable Tk widgets: scrollable frame, image cards, KPI badges, tables, matplotlib cards.
@@ -14144,7 +20849,7 @@ class Banner(tk.Label):
 
 ### SOURCES/src/ui/worker.py
 
-- **Vị trí:** `SOURCES/src/ui/worker.py`  |  **Ngôn ngữ:** python  |  **Dòng:** 128  |  **File 83/88**
+- **Vị trí:** `SOURCES/src/ui/worker.py`  |  **Ngôn ngữ:** python  |  **Dòng:** 128  |  **File 117/128**
 
 ```python
 """Background task runner: worker threads + ``queue.Queue`` + ``root.after`` polling.
@@ -14277,9 +20982,536 @@ class TaskRunner:
                 pass
 ```
 
+### SOURCES/tests/test_compression.py
+
+- **Vị trí:** `SOURCES/tests/test_compression.py`  |  **Ngôn ngữ:** python  |  **Dòng:** 520  |  **File 118/128**
+
+```python
+"""Phase 7 / I1 tests: src/improvements/compression.py + config_ext.py (05_TEST_RULES §R-COMP).
+
+Covers R-COMP-1 (round-trip), R-COMP-3 (raw fallback, codec level), R-COMP-4 (strictness of
+the length rule), R-COMP-5 (clear errors, PNG IHDR checks before imdecode), R-COMP-6
+(decompression bomb), R-COMP-8 (CompressingCipher name / .inner) and the improvements config
+loader. Pipeline-level rules (R-REG-1, R-COMP-2/3/7/8) live in tests/test_pipeline_ext.py.
+"""
+
+from __future__ import annotations
+
+import copy
+import lzma
+import shutil
+import sys
+import tracemalloc
+import zlib
+from pathlib import Path
+
+import cv2
+import numpy as np
+import pytest
+import yaml
+
+from src.config import PROJECT_ROOT, load_config
+from src.crypto import CIPHER_NAMES, create_cipher
+from src.improvements import compression as comp
+from src.improvements.compression import (
+    CODEC_IDS,
+    CODECS,
+    CompressingCipher,
+    CompressionError,
+    DecompressionError,
+    PayloadLengthError,
+    UnknownCodecError,
+    codec_of,
+    compress_secret,
+    decode_payload,
+    decompress_secret,
+    encode_payload,
+    normalize_codec,
+)
+from src.improvements.config_ext import (
+    DEFAULT_IMPROVEMENTS,
+    codec_level,
+    default_improvements_path,
+    load_improvements_config,
+    selected_codec,
+)
+from src.pipeline import read_gray
+
+
+# ------------------------------------------------------------------------------ fixtures
+@pytest.fixture(scope="module")
+def cfg():
+    return load_config()
+
+
+@pytest.fixture(scope="module")
+def coins(cfg) -> np.ndarray:
+    return read_gray(cfg["secret"]["path"])  # MATLAB coins 246x300 (BM-01)
+
+
+def _gradient(h: int, w: int) -> np.ndarray:
+    return (np.add.outer(np.arange(h) * 3, np.arange(w) * 2) % 256).astype(np.uint8)
+
+
+def _noise(h: int, w: int, seed: int = 0) -> np.ndarray:
+    return np.random.default_rng(seed).integers(0, 256, (h, w), dtype=np.uint8)
+
+
+def _structured(h: int = 40, w: int = 57) -> np.ndarray:
+    img = _gradient(h, w)
+    img[5:9, 3:30] = _noise(4, 27, seed=1)
+    return img
+
+
+@pytest.fixture(scope="module")
+def images(coins) -> dict[str, np.ndarray]:
+    """R-COMP-1 image set."""
+    coins_156 = cv2.resize(coins, (156, 156), interpolation=cv2.INTER_AREA)
+    return {
+        "coins_246x300": coins,
+        "coins_156x156": coins_156,
+        "constant_zero": np.zeros((64, 80), dtype=np.uint8),
+        "gradient": _gradient(96, 128),
+        "random_noise": _noise(64, 64, seed=7),
+        "one_by_one": np.array([[173]], dtype=np.uint8),
+        "odd_width": _gradient(31, 37),
+    }
+
+
+IMAGE_NAMES = [
+    "coins_246x300",
+    "coins_156x156",
+    "constant_zero",
+    "gradient",
+    "random_noise",
+    "one_by_one",
+    "odd_width",
+]
+
+
+# ------------------------------------------------------------------------------ R-COMP-1
+@pytest.mark.parametrize("codec", CODECS)
+@pytest.mark.parametrize("image_name", IMAGE_NAMES)
+def test_payload_round_trip(images, image_name, codec):
+    img = images[image_name]
+    raw = img.tobytes()
+    plaintext, compressed = encode_payload(raw, img.shape, codec, None)
+    out, was_compressed = decode_payload(plaintext, img.shape)
+    assert out == raw
+    assert was_compressed == compressed
+    if compressed:
+        assert plaintext[0] == CODEC_IDS[codec] and len(plaintext) < len(raw)
+    else:
+        assert plaintext == raw
+
+
+@pytest.mark.parametrize("codec", CODECS)
+@pytest.mark.parametrize("image_name", IMAGE_NAMES)
+def test_blob_round_trip_without_fallback(images, image_name, codec):
+    """compress_secret/decompress_secret round-trip even when the blob is not smaller."""
+    img = images[image_name]
+    blob = compress_secret(img.tobytes(), img.shape, codec)
+    assert blob[0] == CODEC_IDS[codec] and codec_of(blob) == codec
+    assert decompress_secret(blob, img.shape) == img.tobytes()
+
+
+@pytest.mark.parametrize("codec", CODECS)
+def test_compressible_images_are_compressed(images, codec):
+    for name in ("coins_246x300", "coins_156x156", "constant_zero", "gradient"):
+        img = images[name]
+        _, compressed = encode_payload(img.tobytes(), img.shape, codec, None)
+        assert compressed, f"{codec} did not shrink {name}"
+
+
+@pytest.mark.parametrize("codec", [None, "none", "", "NONE"])
+def test_codec_none_returns_raw(images, codec):
+    img = images["coins_156x156"]
+    assert encode_payload(img.tobytes(), img.shape, codec) == (img.tobytes(), False)
+
+
+def test_png_blob_is_8bit_gray_with_w_h_order(images):
+    img = images["odd_width"]  # 31 x 37, non-square
+    data = compress_secret(img.tobytes(), img.shape, "png")[1:]
+    comp.validate_png_header(data, img.shape)  # no error
+    width = int.from_bytes(data[16:20], "big")
+    height = int.from_bytes(data[20:24], "big")
+    assert (width, height) == (37, 31)
+    assert data[24] == 8 and data[25] == 0
+
+
+# ------------------------------------------------------------------------------ R-COMP-3 (unit)
+@pytest.mark.parametrize("codec", CODECS)
+def test_raw_fallback_on_incompressible_noise(images, codec):
+    img = images["random_noise"]
+    plaintext, compressed = encode_payload(img.tobytes(), img.shape, codec)
+    assert compressed is False
+    assert plaintext == img.tobytes()
+
+
+@pytest.mark.parametrize("codec", CODECS)
+def test_one_by_one_always_falls_back(codec):
+    raw = bytes([5])
+    assert encode_payload(raw, (1, 1), codec) == (raw, False)  # blob >= 2 bytes > H*W
+
+
+@pytest.mark.parametrize("codec", CODECS)
+def test_level_is_used(images, codec):
+    img = images["coins_156x156"]
+    fast = compress_secret(img.tobytes(), img.shape, codec, 0)
+    best = compress_secret(img.tobytes(), img.shape, codec, 9)
+    assert len(best) <= len(fast)
+    assert decompress_secret(fast, img.shape) == decompress_secret(best, img.shape)
+
+
+# ------------------------------------------------------------------------------ R-COMP-4
+def test_length_rule_is_strict_on_200_random_images():
+    rng = np.random.default_rng(2025)
+    seen = {True: 0, False: 0}
+    for i in range(200):
+        h, w = int(rng.integers(1, 25)), int(rng.integers(1, 25))
+        kind = i % 4
+        if kind == 0:
+            img = rng.integers(0, 256, (h, w), dtype=np.uint8)
+        elif kind == 1:
+            img = np.full((h, w), int(rng.integers(0, 256)), dtype=np.uint8)
+        elif kind == 2:
+            img = rng.integers(0, 4, (h, w), dtype=np.uint8)
+        else:
+            img = _gradient(h, w)
+        raw = img.tobytes()
+        for codec in CODECS:
+            plaintext, compressed = encode_payload(raw, (h, w), codec)
+            seen[compressed] += 1
+            if compressed:
+                assert len(plaintext) < h * w
+            else:
+                assert plaintext == raw and len(plaintext) == h * w
+            out, was = decode_payload(plaintext, (h, w))
+            assert out == raw and was == compressed
+    assert seen[True] > 0 and seen[False] > 0  # both branches exercised
+
+
+# ------------------------------------------------------------------------------ R-COMP-5
+@pytest.mark.parametrize("codec_id", [0x00, 0x04, 0x7F, 0xFF])
+def test_unknown_codec_id(codec_id):
+    with pytest.raises(UnknownCodecError):
+        decompress_secret(bytes([codec_id]) + b"\x00" * 20, (8, 8))
+    with pytest.raises(UnknownCodecError):  # also through decode_payload (len < H*W)
+        decode_payload(bytes([codec_id]) + b"\x00" * 20, (8, 8))
+
+
+@pytest.mark.parametrize("bad", ["gzip", "bz2", "webp", "ZLIB2"])
+def test_unknown_codec_name(bad):
+    with pytest.raises(UnknownCodecError):
+        normalize_codec(bad)
+    with pytest.raises(UnknownCodecError):
+        encode_payload(b"\x00" * 16, (4, 4), bad)
+
+
+def test_error_hierarchy():
+    assert issubclass(UnknownCodecError, CompressionError)
+    assert issubclass(DecompressionError, CompressionError)
+    assert issubclass(PayloadLengthError, CompressionError)
+    assert issubclass(CompressionError, ValueError)
+
+
+@pytest.mark.parametrize("codec", CODECS)
+def test_truncated_blob_raises(codec):
+    img = _structured()
+    blob = compress_secret(img.tobytes(), img.shape, codec)
+    for cut in range(0, len(blob)):
+        with pytest.raises(CompressionError):
+            decompress_secret(blob[:cut], img.shape)
+
+
+@pytest.mark.parametrize("codec", CODECS)
+def test_bit_flips_never_return_wrong_data(codec):
+    """Every single-bit flip raises CompressionError or (only for bits the format ignores:
+    deflate end padding, PNG IEND CRC) still yields the exact original. Never a wrong image."""
+    img = _structured()
+    raw = img.tobytes()
+    blob = compress_secret(raw, img.shape, codec)
+    detected = total = 0
+    for pos in range(len(blob)):
+        for bit in (0, 3, 7):
+            flipped = bytearray(blob)
+            flipped[pos] ^= 1 << bit
+            total += 1
+            try:
+                out = decompress_secret(bytes(flipped), img.shape)
+            except CompressionError:
+                detected += 1
+            else:
+                assert out == raw, f"silent corruption at byte {pos} bit {bit}"
+    assert detected / total >= 0.95
+
+
+@pytest.mark.parametrize("codec", CODECS)
+def test_flips_inside_compressed_body_raise(codec):
+    img = _structured()
+    blob = compress_secret(img.tobytes(), img.shape, codec)
+    for pos in range(1, len(blob) - 16, max(1, (len(blob) - 17) // 40)):
+        flipped = bytearray(blob)
+        flipped[pos] ^= 0x10
+        with pytest.raises(CompressionError):
+            decompress_secret(bytes(flipped), img.shape)
+
+
+@pytest.mark.parametrize("delta", [-1, +1, -50])
+def test_wrong_decompressed_length_zlib_lzma(delta):
+    h, w = 20, 30
+    raw = _gradient(h, w).tobytes()
+    other = (raw * 2)[: h * w + delta]
+    for blob in (
+        b"\x01" + zlib.compress(other, 9),
+        b"\x02" + lzma.compress(other, format=lzma.FORMAT_XZ),
+    ):
+        with pytest.raises(DecompressionError):
+            decompress_secret(blob, (h, w))
+
+
+def test_trailing_garbage_rejected():
+    h, w = 20, 30
+    raw = _gradient(h, w).tobytes()
+    for blob in (
+        b"\x01" + zlib.compress(raw, 9) + b"junk",
+        b"\x02" + lzma.compress(raw, format=lzma.FORMAT_XZ) + b"junk",
+    ):
+        with pytest.raises(DecompressionError):
+            decompress_secret(blob, (h, w))
+
+
+def test_decode_payload_longer_than_hw():
+    with pytest.raises(PayloadLengthError):
+        decode_payload(b"\x00" * 17, (4, 4))
+
+
+@pytest.fixture
+def no_imdecode(monkeypatch):
+    """Fail loudly if cv2.imdecode is reached (checks must run *before* decoding)."""
+    calls: list[int] = []
+
+    def _forbidden(*args, **kwargs):  # pragma: no cover - only hit on regression
+        calls.append(1)
+        raise AssertionError("cv2.imdecode must not be called for an invalid PNG header")
+
+    monkeypatch.setattr(comp.cv2, "imdecode", _forbidden)
+    return calls
+
+
+def _png_bytes(img: np.ndarray) -> bytes:
+    ok, buf = cv2.imencode(".png", img)
+    assert ok
+    return buf.tobytes()
+
+
+def test_png_ihdr_transposed_shape_rejected_before_imdecode(no_imdecode):
+    h, w = 31, 37
+    transposed = _gradient(w, h)  # PNG IHDR says (W, H) = (31, 37) instead of (37, 31)
+    blob = b"\x03" + _png_bytes(transposed)
+    with pytest.raises(DecompressionError, match="IHDR"):
+        decompress_secret(blob, (h, w))
+    assert not no_imdecode
+
+
+def test_png_ihdr_other_size_rejected_before_imdecode(no_imdecode):
+    blob = b"\x03" + _png_bytes(_gradient(64, 64))
+    with pytest.raises(DecompressionError):
+        decompress_secret(blob, (32, 32))
+    assert not no_imdecode
+
+
+def test_png_16bit_rejected_before_imdecode(no_imdecode):
+    img16 = (_gradient(20, 30).astype(np.uint16) * 257)
+    data = _png_bytes(img16)
+    assert data[24] == 16
+    with pytest.raises(DecompressionError, match="bit_depth"):
+        decompress_secret(b"\x03" + data, (20, 30))
+    assert not no_imdecode
+
+
+def test_png_color_rejected_before_imdecode(no_imdecode):
+    rgb = np.dstack([_gradient(20, 30)] * 3)
+    rgb[..., 1] = 255 - rgb[..., 1]
+    data = _png_bytes(rgb)
+    assert data[25] != 0
+    with pytest.raises(DecompressionError, match="color_type"):
+        decompress_secret(b"\x03" + data, (20, 30))
+    assert not no_imdecode
+
+
+def test_png_short_bad_signature_and_chunk_rejected_before_imdecode(no_imdecode):
+    good = compress_secret(_gradient(20, 30).tobytes(), (20, 30), "png")
+    data = good[1:]
+    cases = [
+        data[:32],  # shorter than 33 bytes
+        b"\x00" + data[1:],  # signature broken
+        data[:12] + b"IDAT" + data[16:],  # first chunk not IHDR
+    ]
+    for case in cases:
+        with pytest.raises(DecompressionError):
+            decompress_secret(b"\x03" + case, (20, 30))
+    assert not no_imdecode
+
+
+# ------------------------------------------------------------------------------ R-COMP-6
+_BOMB_BYTES = 50 * 1024 * 1024  # 50 MB of zeros
+
+
+@pytest.fixture(scope="module")
+def bombs() -> dict[str, bytes]:
+    zeros = bytes(_BOMB_BYTES)
+    out = {
+        "zlib": b"\x01" + zlib.compress(zeros, 9),
+        "lzma": b"\x02" + lzma.compress(zeros, format=lzma.FORMAT_XZ, preset=1),
+    }
+    del zeros
+    return out
+
+
+@pytest.mark.parametrize("codec", ["zlib", "lzma"])
+def test_decompression_bomb_is_capped(bombs, codec):
+    blob = bombs[codec]
+    assert len(blob) < 1024 * 1024  # tiny blob that expands to 50 MB
+    tracemalloc.start()
+    try:
+        with pytest.raises(DecompressionError, match="beyond"):
+            decompress_secret(blob, (100, 100))
+        _, peak = tracemalloc.get_traced_memory()
+    finally:
+        tracemalloc.stop()
+    assert peak < 16 * 1024 * 1024, f"peak {peak / 2**20:.1f} MiB: output was not capped"
+
+
+def test_bomb_cap_is_exactly_hw_plus_one(monkeypatch):
+    """The zlib/lzma decoders are asked for at most H*W + 1 bytes."""
+    h, w = 10, 10
+    requested: list[int] = []
+    real_obj = zlib.decompressobj
+
+    class _Spy:
+        def __init__(self):
+            self._d = real_obj()
+
+        def decompress(self, data, max_length=0):
+            requested.append(max_length)
+            return self._d.decompress(data, max_length)
+
+        def __getattr__(self, name):
+            return getattr(self._d, name)
+
+    monkeypatch.setattr(comp.zlib, "decompressobj", _Spy)
+    with pytest.raises(DecompressionError):
+        decompress_secret(b"\x01" + zlib.compress(bytes(1000)), (h, w))
+    assert requested == [h * w + 1]
+
+
+# ------------------------------------------------------------------------------ R-COMP-8 (unit)
+@pytest.mark.parametrize("name", CIPHER_NAMES)
+@pytest.mark.parametrize("codec", CODECS)
+def test_compressing_cipher_contract(cfg, coins, name, codec):
+    inner = create_cipher(name, cfg)
+    wrapped = CompressingCipher(inner, codec, coins.shape)
+    assert wrapped.inner is inner
+    assert wrapped.name == f"{inner.name}+{codec}"
+    assert wrapped.block_size == inner.block_size
+    assert wrapped.codec == codec and wrapped.secret_shape == coins.shape
+    wrapped.warmup()
+    ct = wrapped.encrypt(coins.tobytes())
+    assert len(ct) < coins.size  # coins compress well with every codec
+    assert wrapped.decrypt(ct) == coins.tobytes()
+    blob, _ = encode_payload(coins.tobytes(), coins.shape, codec)
+    assert ct == inner.encrypt(blob)  # decorator == explicit encode + inner.encrypt
+
+
+def test_compressing_cipher_name_example(cfg):
+    wrapped = CompressingCipher(create_cipher("aes", cfg), "zlib", (4, 4))
+    assert wrapped.name == "aes+zlib"
+
+
+def test_compressing_cipher_rejects_bad_args(cfg):
+    inner = create_cipher("aes", cfg)
+    with pytest.raises(UnknownCodecError):
+        CompressingCipher(inner, "none", (4, 4))
+    with pytest.raises(ValueError):
+        CompressingCipher(inner, "zlib", None)
+    with pytest.raises(TypeError):
+        CompressingCipher(object(), "zlib", (4, 4))
+
+
+# ------------------------------------------------------------------------------ config_ext
+def test_improvements_yaml_matches_defaults():
+    path = PROJECT_ROOT / "configs" / "improvements.yaml"
+    assert path.is_file()
+    with open(path, encoding="utf-8") as f:
+        assert yaml.safe_load(f) == DEFAULT_IMPROVEMENTS
+
+
+def test_load_default_config_everything_off():
+    cfg = load_improvements_config()
+    assert cfg == DEFAULT_IMPROVEMENTS
+    assert cfg["compression"]["enabled"] is False
+    assert cfg["stego_ext"]["mode"] == "replacement"
+    assert selected_codec(cfg) is None
+    assert codec_level(cfg, "zlib") == 9 and codec_level(cfg, "lzma") == 9
+
+
+def test_explicit_missing_path_raises(tmp_path):
+    with pytest.raises(FileNotFoundError):
+        load_improvements_config(tmp_path / "nope.yaml")
+
+
+def test_partial_yaml_is_filled_with_defaults(tmp_path):
+    path = tmp_path / "improvements.yaml"
+    path.write_text("compression:\n  enabled: true\n  codec: png\n", encoding="utf-8")
+    cfg = load_improvements_config(path)
+    assert cfg["compression"]["enabled"] is True and cfg["compression"]["codec"] == "png"
+    assert cfg["compression"]["png_level"] == 9
+    assert cfg["stego_ext"] == DEFAULT_IMPROVEMENTS["stego_ext"]
+    assert selected_codec(cfg) == "png"
+
+
+def test_frozen_bundle_without_file_returns_default_copy(monkeypatch, tmp_path):
+    bundle = tmp_path / "bundle"
+    (bundle / "configs").mkdir(parents=True)
+    shutil.copy(PROJECT_ROOT / "configs" / "default.yaml", bundle / "configs" / "default.yaml")
+    monkeypatch.setattr(sys, "frozen", True, raising=False)
+    monkeypatch.setattr(sys, "_MEIPASS", str(bundle), raising=False)
+    assert default_improvements_path() == bundle.resolve() / "configs" / "improvements.yaml"
+    before = copy.deepcopy(DEFAULT_IMPROVEMENTS)
+    cfg = load_improvements_config()
+    assert cfg == DEFAULT_IMPROVEMENTS and cfg is not DEFAULT_IMPROVEMENTS
+    cfg["compression"]["enabled"] = True  # deep copy: module defaults untouched
+    cfg["benchmark_ext"]["codecs"].append("webp")
+    assert DEFAULT_IMPROVEMENTS == before
+
+
+def test_frozen_bundle_reads_meipass_file(monkeypatch, tmp_path):
+    bundle = tmp_path / "bundle"
+    (bundle / "configs").mkdir(parents=True)
+    (bundle / "configs" / "improvements.yaml").write_text(
+        "compression:\n  enabled: true\n  codec: lzma\n  lzma_preset: 6\n", encoding="utf-8"
+    )
+    monkeypatch.setattr(sys, "frozen", True, raising=False)
+    monkeypatch.setattr(sys, "_MEIPASS", str(bundle), raising=False)
+    cfg = load_improvements_config()
+    assert selected_codec(cfg) == "lzma" and codec_level(cfg, "lzma") == 6
+
+
+def test_not_frozen_ignores_meipass(monkeypatch, tmp_path):
+    monkeypatch.setattr(sys, "frozen", False, raising=False)
+    monkeypatch.setattr(sys, "_MEIPASS", str(tmp_path), raising=False)
+    assert default_improvements_path() == PROJECT_ROOT / "configs" / "improvements.yaml"
+
+
+def test_codec_level_unknown_codec():
+    with pytest.raises(ValueError):
+        codec_level(DEFAULT_IMPROVEMENTS, "webp")
+```
+
 ### SOURCES/tests/test_crypto.py
 
-- **Vị trí:** `SOURCES/tests/test_crypto.py`  |  **Ngôn ngữ:** python  |  **Dòng:** 377  |  **File 84/88**
+- **Vị trí:** `SOURCES/tests/test_crypto.py`  |  **Ngôn ngữ:** python  |  **Dòng:** 377  |  **File 119/128**
 
 ```python
 """Phase 2 tests: src/crypto (BM-03, BM-04, BM-05, BM-10)."""
@@ -14661,9 +21893,296 @@ class TestFactory:
             create_cipher(name, cfg)
 ```
 
+### SOURCES/tests/test_improvements_scripts.py
+
+- **Vị trí:** `SOURCES/tests/test_improvements_scripts.py`  |  **Ngôn ngữ:** python  |  **Dòng:** 280  |  **File 120/128**
+
+```python
+"""Phase 7 / I3 tests: scripts/run_improvements_benchmark.py and run_improvements_single.py.
+
+Uses a tiny synthetic Linnaeus-like dataset in ``tmp_path`` (no real dataset needed) and
+small secrets so the tests stay fast. The real R-INT-1/R-INT-2 runs are manual (05 §7).
+"""
+
+from __future__ import annotations
+
+import json
+
+import cv2
+import numpy as np
+import pandas as pd
+import pytest
+
+from scripts import run_improvements_benchmark as bench
+from scripts import run_improvements_single as single
+from src.config import PROJECT_ROOT
+
+NEW_COLUMNS = (
+    "codec, compressed, stego_mode, raw_len, blob_len, ct_len, compress_ratio, bpp, "
+    "change_rate, compress_time_s, total_time_s, enc_overlap_n, npcr_ps, uaci_ps, chi2_p, "
+    "chi2_flagged, chi2_p_cover"
+).split(", ")
+
+
+@pytest.fixture(scope="module")
+def tiny_dataset(tmp_path_factory):
+    root = tmp_path_factory.mktemp("linnaeus_tiny")
+    rng = np.random.default_rng(0)
+    y, x = np.mgrid[0:96, 0:96]
+    for split in ("train", "test"):
+        for cls in ("berry", "bird"):
+            d = root / split / cls
+            d.mkdir(parents=True)
+            for i in range(2):
+                base = ((x * (i + 2) + y * 3) % 256).astype(np.uint8)
+                img = np.dstack([base, np.flipud(base), rng.integers(0, 256, (96, 96), dtype=np.uint8)])
+                cv2.imencode(".jpg", img)[1].tofile(d / f"{i}_256.jpg")
+    return root
+
+
+def _base_columns() -> list[str]:
+    official = PROJECT_ROOT / "results" / "benchmark_results.csv"
+    if official.is_file():
+        return list(pd.read_csv(official, nrows=1).columns)
+    return list(bench.BASE_COLUMNS)
+
+
+def test_benchmark_fixed_secret(tiny_dataset, tmp_path):
+    detailed, summary, manifest = bench.main(
+        [
+            "--data-dir", str(tiny_dataset), "--limit", "3", "--secret-size", "48", "48",
+            "--codecs", "none", "png", "--modes", "replacement", "matching",
+            "--cache-chaotic-mask", "--out-dir", str(tmp_path), "--quiet",
+        ]
+    )
+    df = pd.read_csv(detailed)
+    assert list(df.columns) == bench.ALL_COLUMNS
+    assert set(_base_columns()) <= set(df.columns) and set(NEW_COLUMNS) <= set(df.columns)
+    assert len(df) == 3 * 3 * 2 * 2  # covers x ciphers x codecs x modes
+    assert df["exact_recovery"].all()
+    assert set(df["codec"]) == {"none", "png"} and set(df["stego_mode"]) == {"replacement", "matching"}
+    assert (df.loc[df.codec == "png", "compressed"]).all()
+    # cached npcr_ps/uaci_ps: identical for every cover of one (cipher, codec)
+    assert df.groupby(["cipher", "codec"])["npcr_ps"].nunique().eq(1).all()
+
+    s = pd.read_csv(summary)
+    assert summary.name == "improvements_summary_table2.csv"
+    assert list(s[["cipher", "codec", "stego_mode"]].itertuples(index=False, name=None))[:4] == [
+        ("3des", "none", "replacement"),
+        ("3des", "none", "matching"),
+        ("3des", "png", "replacement"),
+        ("3des", "png", "matching"),
+    ]
+    assert (s["n_images"] == 3).all() and (s["exact_recovery_rate"] == 1.0).all()
+    for col in ("chi2_flagged_rate", "avg_compress_ratio", "avg_bpp"):
+        assert col in s.columns
+
+    m = json.loads(manifest.read_text(encoding="utf-8"))
+    assert manifest.name == "improvements_manifest.json"
+    assert m["command"]["script"] == "scripts.run_improvements_benchmark"
+    assert "--limit" in m["command"]["args"]
+    assert m["extra"]["n_rows"] == len(df) and m["extra"]["plaintext_sensitivity_cached"] is True
+    assert set(m["files"]) == {str(detailed.as_posix()), str(summary.as_posix())}
+
+
+def test_benchmark_dataset_secret_mode(tiny_dataset, tmp_path):
+    detailed, _, manifest = bench.main(
+        [
+            "--data-dir", str(tiny_dataset), "--limit", "3", "--secret-size", "32", "40",
+            "--ciphers", "aes", "--codecs", "zlib", "--modes", "replacement",
+            "--secret-mode", "dataset", "--out-dir", str(tmp_path), "--csv-name", "c.csv", "--quiet",
+        ]
+    )
+    df = pd.read_csv(detailed)
+    assert len(df) == 3 and df["exact_recovery"].all()
+    assert (df["secret_h"] == 32).all() and (df["secret_w"] == 40).all()
+    # secret of cover i is dataset image (i + 1) mod N: never the cover itself here
+    assert df["secret_name"].tolist() == ["1_256.jpg", "0_256.jpg", "1_256.jpg"]
+    assert (df["secret_name"] != df["image_name"]).all()
+    assert json.loads(manifest.read_text(encoding="utf-8"))["extra"]["plaintext_sensitivity_cached"] is False
+    assert manifest.name == "c_manifest.json"
+
+
+def test_benchmark_rejects_dataset_mode_without_size(tiny_dataset, tmp_path):
+    with pytest.raises(ValueError):
+        bench.main(
+            ["--data-dir", str(tiny_dataset), "--limit", "1", "--secret-mode", "dataset",
+             "--out-dir", str(tmp_path), "--quiet", "--ciphers", "aes", "--codecs", "none",
+             "--modes", "replacement"]
+        )
+
+
+def test_single_script_outputs(tmp_path):
+    out = single.main(
+        [
+            "--secret-size", "40", "48", "--ciphers", "aes", "--codecs", "none", "lzma",
+            "--out-dir", str(tmp_path), "--quiet",
+        ]
+    )
+    df = pd.read_csv(out / "improvements_single.csv")
+    assert len(df) == 1 * 2 * 2 and df["exact_recovery"].all()
+    for name in ("cover.png", "secret.png", "fig_none_grid.png", "fig_lzma_grid.png",
+                 "aes_lzma_encrypted.png", "aes_none_matching_stego.png",
+                 "improvements_single_manifest.json"):
+        assert (out / name).is_file(), name
+    enc = cv2.imdecode(np.fromfile(out / "aes_lzma_encrypted.png", np.uint8), cv2.IMREAD_UNCHANGED)
+    ct_len = int(df[(df.cipher == "aes") & (df.codec == "lzma")]["ct_len"].iloc[0])
+    assert enc.shape == (-(-ct_len // 48), 48)  # (ceil(ct_len / W), W) display view
+
+
+def test_manifest_name():
+    assert bench.manifest_name("improvements_results.csv") == "improvements_manifest.json"
+    assert bench.manifest_name("run_a.csv") == "run_a_manifest.json"
+
+
+# ======================================================================================
+# I5 stratified subset: --stride (run_improvements_benchmark) + scripts/run_baseline_subset
+# ======================================================================================
+from pathlib import Path  # noqa: E402
+
+from scripts import run_baseline_subset as baseline  # noqa: E402
+from scripts import run_benchmark as core_bench  # noqa: E402
+
+LINNAEUS_CLASSES = ("berry", "bird", "dog", "flower", "other")
+#: deterministic columns of benchmark_results.csv (everything but the timing)
+DETERMINISTIC = [
+    "image_index", "split", "class_name", "image_name", "cipher", "secret_h", "secret_w",
+    "cover_used_h", "cover_used_w", "num_lsb", "was_scaled_up", "exact_recovery", "mse", "psnr",
+    "ssim", "npcr_enc", "uaci_enc", "corr_enc", "entropy_enc", "npcr_stego", "uaci_stego",
+    "corr_stego", "entropy_stego",
+]
+
+
+def _linnaeus_like_entries() -> list[tuple[str, str, Path]]:
+    """Same order as discover_dataset_images on Linnaeus 5: train (5 x 1200), test (5 x 400)."""
+    out = []
+    for split, n in (("train", 1200), ("test", 400)):
+        for cls in LINNAEUS_CLASSES:
+            out += [(split, cls, Path(split, cls, f"{i}_256.jpg")) for i in range(n)]
+    return out
+
+
+def _assert_same_deterministic(a: pd.DataFrame, b: pd.DataFrame) -> None:
+    a = a[DETERMINISTIC].sort_values(["image_index", "cipher"]).reset_index(drop=True)
+    b = b[DETERMINISTIC].sort_values(["image_index", "cipher"]).reset_index(drop=True)
+    assert len(a) == len(b) and len(a) > 0
+    for col in DETERMINISTIC:
+        if pd.api.types.is_float_dtype(a[col]):
+            assert np.allclose(a[col], b[col], rtol=0.0, atol=1e-12, equal_nan=True), col
+        else:
+            assert a[col].tolist() == b[col].tolist(), col
+
+
+def test_select_entries_stride8_is_stratified_1000():
+    entries = _linnaeus_like_entries()
+    assert len(entries) == 8000
+    strided, selected = bench.select_entries(entries, stride=8)
+    assert selected == strided and len(selected) == 1000
+    assert [e[0] for e in selected] == list(range(0, 8000, 8))  # original indices 0..7992
+    counts = pd.Series([(s, c) for _, s, c, _ in selected]).value_counts()
+    for cls in LINNAEUS_CLASSES:
+        assert counts[("train", cls)] == 150 and counts[("test", cls)] == 50
+    # --limit is applied AFTER the stride; the secret pool (strided) is not truncated
+    strided, selected = bench.select_entries(entries, stride=8, limit=3)
+    assert [e[0] for e in selected] == [0, 8, 16] and len(strided) == 1000
+    assert bench.select_entries(entries)[1][5][0] == 5  # stride 1 = unchanged order
+    for bad in (0, -2):
+        with pytest.raises(ValueError):
+            bench.select_entries(entries, stride=bad)
+    with pytest.raises(ValueError):
+        bench.select_entries(entries, stride=8, limit=0)
+
+
+def test_benchmark_stride_keeps_original_index(tiny_dataset, tmp_path):
+    detailed, summary, manifest = bench.main(
+        [
+            "--data-dir", str(tiny_dataset), "--stride", "2", "--secret-size", "32", "40",
+            "--ciphers", "aes", "--codecs", "png", "--modes", "replacement",
+            "--secret-mode", "dataset", "--out-dir", str(tmp_path), "--quiet",
+        ]
+    )
+    df = pd.read_csv(detailed)
+    assert df["image_index"].tolist() == [0, 2, 4, 6] and df["exact_recovery"].all()
+    # one image per (split, class) of the tiny dataset
+    assert sorted(zip(df["split"], df["class_name"])) == [
+        ("test", "berry"), ("test", "bird"), ("train", "berry"), ("train", "bird")]
+    # secret of sample pos = strided[(pos + 1) % len(strided)] -> the next selected image
+    assert df["secret_name"].tolist() == df["image_name"].tolist()[1:] + df["image_name"].tolist()[:1]
+    assert pd.read_csv(summary)["n_images"].tolist() == [4]
+    extra = json.loads(manifest.read_text(encoding="utf-8"))["extra"]
+    assert extra["stride"] == 2 and extra["image_index_first_last"] == [0, 6]
+
+    detailed, _, _ = bench.main(
+        [
+            "--data-dir", str(tiny_dataset), "--stride", "2", "--limit", "3", "--secret-size", "32", "40",
+            "--ciphers", "aes", "--codecs", "none", "--modes", "matching",
+            "--out-dir", str(tmp_path / "lim"), "--quiet",
+        ]
+    )
+    assert pd.read_csv(detailed)["image_index"].tolist() == [0, 2, 4]
+    with pytest.raises(ValueError):
+        bench.main(["--data-dir", str(tiny_dataset), "--stride", "0", "--out-dir", str(tmp_path), "--quiet"])
+
+
+def test_baseline_subset_matches_run_benchmark_rows(tiny_dataset, tmp_path):
+    """Same deterministic rows as the core scripts.run_benchmark at the same image_index."""
+    detailed, summary, manifest = baseline.main(
+        [
+            "--data-dir", str(tiny_dataset), "--stride", "2", "--secret-size", "40", "48",
+            "--cache-chaotic-mask", "--out-dir", str(tmp_path / "sub"), "--quiet",
+        ]
+    )
+    df = pd.read_csv(detailed)
+    assert detailed.name == "benchmark_results.csv" and summary.name == "benchmark_summary_table2.csv"
+    assert manifest.name == "benchmark_manifest.json"
+    assert list(df.columns) == DETERMINISTIC[:15] + ["enc_time_s"] + DETERMINISTIC[15:]  # = official
+    assert sorted(df["image_index"].unique()) == [0, 2, 4, 6] and len(df) == 4 * 3
+    assert df["exact_recovery"].all()
+    s = pd.read_csv(summary)
+    assert s["cipher"].tolist() == ["3des", "aes", "chaotic"] and (s["n_images"] == 4).all()
+    m = json.loads(manifest.read_text(encoding="utf-8"))
+    assert m["command"]["script"] == "scripts.run_baseline_subset"
+    assert m["extra"]["stride"] == 2 and m["extra"]["n_cover_images"] == 4
+    assert m["extra"]["images_per_split_class"] == {
+        "test/berry": 1, "test/bird": 1, "train/berry": 1, "train/bird": 1}
+
+    full_csv, _ = core_bench.main(
+        ["--data-dir", str(tiny_dataset), "--secret-size", "40", "48",
+         "--out-dir", str(tmp_path / "full"), "--quiet"]
+    )
+    full = pd.read_csv(full_csv)
+    _assert_same_deterministic(df, full[full["image_index"] % 2 == 0])
+
+    with pytest.raises(ValueError):
+        baseline.main(["--data-dir", str(tiny_dataset), "--stride", "-1", "--out-dir", str(tmp_path), "--quiet"])
+
+
+def test_baseline_subset_stride400_matches_official_csv(tmp_path):
+    """--stride 400 on the real Linnaeus 5: 20 images (5 classes x (3 train + 1 test)), every
+    deterministic value identical to the matching row of results/benchmark_results.csv."""
+    from src.config import load_config
+
+    cfg = load_config()
+    official = PROJECT_ROOT / "results" / "benchmark_results.csv"
+    if not (Path(cfg["paths"]["data_dir"]) / "train").is_dir() or not official.is_file():
+        pytest.skip("Linnaeus 5 dataset or official benchmark CSV not present")
+    detailed, _, _ = baseline.main(
+        ["--stride", "400", "--secret-size", "156", "156", "--cache-chaotic-mask",
+         "--out-dir", str(tmp_path), "--quiet"]
+    )
+    df = pd.read_csv(detailed)
+    idx = sorted(df["image_index"].unique())
+    assert idx == list(range(0, 8000, 400))
+    per = df.drop_duplicates("image_index").groupby(["split", "class_name"]).size()
+    for cls in LINNAEUS_CLASSES:
+        assert per[("train", cls)] == 3 and per[("test", cls)] == 1
+    ref = pd.read_csv(official)
+    _assert_same_deterministic(df, ref[ref["image_index"].isin(idx)])
+```
+
 ### SOURCES/tests/test_lsb.py
 
-- **Vị trí:** `SOURCES/tests/test_lsb.py`  |  **Ngôn ngữ:** python  |  **Dòng:** 262  |  **File 85/88**
+- **Vị trí:** `SOURCES/tests/test_lsb.py`  |  **Ngôn ngữ:** python  |  **Dòng:** 262  |  **File 121/128**
 
 ```python
 """Phase 3 tests: src/stego/lsb.py (BM-02, BM-06, BM-07)."""
@@ -14930,9 +22449,355 @@ def test_lsb_module_has_no_python_loops():
     assert loops == []
 ```
 
+### SOURCES/tests/test_lsb_matching.py
+
+- **Vị trí:** `SOURCES/tests/test_lsb_matching.py`  |  **Ngôn ngữ:** python  |  **Dòng:** 281  |  **File 122/128**
+
+```python
+"""Phase 7 / I2 tests: src/improvements/lsb_matching.py (05_TEST_RULES §R-LSBM-1..7).
+
+Small covers and random ciphertexts keep these tests fast; one test uses the sample cover.
+Capacity of a 64x64x3 cover: (12288 - 128) bits per LSB = 1520 bytes per LSB.
+"""
+
+from __future__ import annotations
+
+import ast
+import copy
+import inspect
+
+import numpy as np
+import pytest
+
+from src.config import load_config
+from src.improvements import lsb_matching
+from src.improvements.lsb_matching import (
+    STEGO_MODES,
+    apply_matching,
+    change_rate,
+    embed_ext,
+    payload_extent,
+    resolve_rng,
+)
+from src.metrics import mse
+from src.pipeline import read_rgb
+from src.stego.lsb import HEADER_BITS, embed, extract
+
+SHAPE = (10, 10)  # secret shape written in the header (not checked against ct_len)
+
+# (label, ciphertext length) for a 64x64 cover: k=1, k=2, k=3, scaled up
+CASES = [("k1", 1000, 1, False), ("k2", 2500, 2, False), ("k3", 4000, 3, False), ("scaled", 5000, 3, True)]
+
+
+def _cover(h: int = 64, w: int = 64, seed: int = 0) -> np.ndarray:
+    return np.random.default_rng(seed).integers(0, 256, (h, w, 3), dtype=np.uint8)
+
+
+def _smooth_cover(h: int = 64, w: int = 64) -> np.ndarray:
+    y, x = np.mgrid[0:h, 0:w]
+    base = (x * 4 + y * 3) % 256
+    return np.dstack([base, (base + 85) % 256, (base + 170) % 256]).astype(np.uint8)
+
+
+def _ct(n: int, seed: int = 1) -> bytes:
+    return np.random.default_rng(seed).integers(0, 256, n, dtype=np.uint8).tobytes()
+
+
+def _pair(cover: np.ndarray, n: int, seed: int = 3):
+    rep = embed(cover, _ct(n), SHAPE)
+    mat = apply_matching(rep, np.random.default_rng(seed))
+    return rep, mat
+
+
+# ------------------------------------------------------------------------------ R-LSBM-1
+@pytest.mark.parametrize("cover_kind", ["random", "smooth"])
+@pytest.mark.parametrize("label,n,k,scaled", CASES)
+def test_lsbm1_extract_identical(label, n, k, scaled, cover_kind):
+    cover = _cover() if cover_kind == "random" else _smooth_cover()
+    rep, mat = _pair(cover, n)
+    assert rep.num_lsb == k and rep.was_scaled_up == scaled
+    assert extract(mat.stego_rgb) == extract(rep.stego_rgb)
+    assert extract(mat.stego_rgb)[0] == _ct(n)
+    # only stego_rgb differs between the two EmbedResults
+    for f in ("num_lsb", "secret_shape", "ciphertext_len", "was_scaled_up"):
+        assert getattr(mat, f) == getattr(rep, f)
+    assert np.array_equal(mat.cover_used_rgb, rep.cover_used_rgb)
+    assert mat.stego_rgb.shape == rep.stego_rgb.shape and mat.stego_rgb.dtype == np.uint8
+
+
+def test_lsbm1_real_cover_ciphertext_sizes():
+    cfg = load_config()
+    cover = read_rgb(cfg["paths"]["sample_dir"] / "cover.jpg", size=(256, 256))
+    for n, k in ((24344, 1), (40000, 2), (70000, 3)):
+        rep, mat = _pair(cover, n)
+        assert rep.num_lsb == k
+        assert extract(mat.stego_rgb) == extract(rep.stego_rgb)
+
+
+# ------------------------------------------------------------------------------ R-LSBM-2 / 3
+def test_lsbm2_k1_max_change_is_one():
+    rep, mat = _pair(_cover(), 1000)
+    diff = np.abs(mat.stego_rgb.astype(np.int16) - mat.cover_used_rgb.astype(np.int16))
+    assert diff.max() == 1
+
+
+@pytest.mark.parametrize("cover_kind", ["random", "smooth", "sample"])
+def test_lsbm3_k1_same_positions_rate_and_mse(cover_kind):
+    if cover_kind == "sample":
+        cover = read_rgb(load_config()["paths"]["sample_dir"] / "cover.jpg", size=(256, 256))
+        n = 24344
+    else:
+        cover = _cover() if cover_kind == "random" else _smooth_cover()
+        n = 1500
+    rep, mat = _pair(cover, n)
+    assert rep.num_lsb == 1
+    changed_rep = rep.stego_rgb != rep.cover_used_rgb
+    changed_mat = mat.stego_rgb != mat.cover_used_rgb
+    assert np.array_equal(changed_rep, changed_mat)
+    assert change_rate(mat.cover_used_rgb, mat.stego_rgb) == change_rate(
+        rep.cover_used_rgb, rep.stego_rgb
+    )
+    assert mse(mat.cover_used_rgb, mat.stego_rgb) == mse(rep.cover_used_rgb, rep.stego_rgb)
+    # it is really matching: some changed values went the "other" way (+1 on odd / -1 on even)
+    assert not np.array_equal(mat.stego_rgb, rep.stego_rgb)
+
+
+def test_header_region_is_pm1_even_when_payload_is_opap():
+    rep, mat = _pair(_cover(), 4000)  # k = 3 payload, header still 1 LSB
+    c = rep.cover_used_rgb.reshape(-1)[:HEADER_BITS].astype(np.int16)
+    m = mat.stego_rgb.reshape(-1)[:HEADER_BITS].astype(np.int16)
+    s = rep.stego_rgb.reshape(-1)[:HEADER_BITS].astype(np.int16)
+    assert np.abs(m - c).max() <= 1
+    assert np.array_equal(m != c, s != c)
+
+
+# ------------------------------------------------------------------------------ R-LSBM-4
+@pytest.mark.parametrize("cover_kind", ["random", "smooth", "extremes"])
+@pytest.mark.parametrize("label,n,k,scaled", [c for c in CASES if c[2] >= 2])
+def test_lsbm4_opap_bounds(label, n, k, scaled, cover_kind):
+    if cover_kind == "random":
+        cover = _cover()
+    elif cover_kind == "smooth":
+        cover = _smooth_cover()
+    else:  # many values next to 0 / 255 to exercise the clipped candidates
+        rng = np.random.default_rng(5)
+        cover = rng.choice(np.array([0, 1, 2, 3, 252, 253, 254, 255], np.uint8), (64, 64, 3))
+    rep, mat = _pair(cover, n)
+    assert rep.num_lsb == k
+    c = mat.cover_used_rgb.astype(np.int16)
+    d_mat = np.abs(mat.stego_rgb.astype(np.int16) - c)
+    d_rep = np.abs(rep.stego_rgb.astype(np.int16) - c)
+    half = 1 << (k - 1)
+    flat_c = c.reshape(-1)
+    payload = np.zeros(flat_c.size, dtype=bool)
+    payload[HEADER_BITS : HEADER_BITS + payload_extent(rep)] = True
+    interior = (flat_c >= half) & (flat_c <= 255 - half)
+    assert d_mat.reshape(-1)[payload & interior].max(initial=0) <= half
+    assert np.all(d_mat <= d_rep)
+    assert d_rep.max() <= (1 << k) - 1
+    assert mse(mat.cover_used_rgb, mat.stego_rgb) <= mse(rep.cover_used_rgb, rep.stego_rgb)
+
+
+def test_opap_tie_break_uses_rng():
+    """|s - c| = 2^(k-1) is a tie between s and s ± 2^k; both outcomes must appear."""
+    k, n = 2, 2500
+    cover = np.full((64, 64, 3), 130, dtype=np.uint8)
+    rep = embed(cover, _ct(n), SHAPE)
+    assert rep.num_lsb == k
+    outs = [apply_matching(rep, seed).stego_rgb for seed in (1, 2)]
+    c = rep.cover_used_rgb.reshape(-1).astype(np.int16)
+    s = rep.stego_rgb.reshape(-1).astype(np.int16)
+    region = slice(HEADER_BITS, HEADER_BITS + payload_extent(rep))
+    tie = np.abs(s[region] - c[region]) == 2
+    assert tie.any()
+    chosen = outs[0].reshape(-1)[region].astype(np.int16)[tie]
+    assert set(np.unique(chosen - c[region][tie])) == {-2, 2}
+    assert not np.array_equal(outs[0], outs[1])
+
+
+# ------------------------------------------------------------------------------ R-LSBM-5
+@pytest.mark.parametrize("fill", ["zeros", "full", "checker"])
+@pytest.mark.parametrize("label,n,k,scaled", CASES)
+def test_lsbm5_saturated_covers(fill, label, n, k, scaled):
+    if fill == "zeros":
+        cover = np.zeros((64, 64, 3), dtype=np.uint8)
+    elif fill == "full":
+        cover = np.full((64, 64, 3), 255, dtype=np.uint8)
+    else:
+        y, x = np.mgrid[0:64, 0:64]
+        cover = np.repeat((((x + y) % 2) * 255).astype(np.uint8)[..., None], 3, axis=2)
+    rep, mat = _pair(cover, n)
+    assert mat.stego_rgb.dtype == np.uint8
+    assert extract(mat.stego_rgb) == extract(rep.stego_rgb)
+    diff_mat = np.abs(mat.stego_rgb.astype(np.int16) - mat.cover_used_rgb.astype(np.int16))
+    diff_rep = np.abs(rep.stego_rgb.astype(np.int16) - rep.cover_used_rgb.astype(np.int16))
+    assert np.all(diff_mat <= diff_rep)  # no wrap-around (a wrap would be a jump of 255)
+    if not scaled:  # cubic up-scaling may create in-between values
+        cu = mat.cover_used_rgb
+        assert np.all(mat.stego_rgb[cu == 0] <= (1 << k) - 1)
+        assert np.all(mat.stego_rgb[cu == 255] >= 256 - (1 << k))
+
+
+# ------------------------------------------------------------------------------ R-LSBM-6
+@pytest.mark.parametrize("label,n,k,scaled", CASES)
+def test_lsbm6_determinism(label, n, k, scaled):
+    rep = embed(_cover(), _ct(n), SHAPE)
+    a = apply_matching(rep, np.random.default_rng(11))
+    b = apply_matching(rep, np.random.default_rng(11))
+    c = apply_matching(rep, 11)  # int seed == default_rng(seed)
+    d = apply_matching(rep, np.random.default_rng(12))
+    assert np.array_equal(a.stego_rgb, b.stego_rgb) and np.array_equal(a.stego_rgb, c.stego_rgb)
+    assert not np.array_equal(a.stego_rgb, d.stego_rgb)
+    assert extract(d.stego_rgb) == extract(a.stego_rgb) == extract(rep.stego_rgb)
+
+
+@pytest.mark.parametrize("label,n,k,scaled", CASES)
+def test_lsbm6_replacement_mode_equals_lsb_embed(label, n, k, scaled):
+    cover = _cover()
+    ref = embed(cover, _ct(n), SHAPE)
+    got = embed_ext(cover, _ct(n), SHAPE, mode="replacement", rng=99)
+    assert np.array_equal(got.stego_rgb, ref.stego_rgb)
+    for f in ("num_lsb", "secret_shape", "ciphertext_len", "was_scaled_up"):
+        assert getattr(got, f) == getattr(ref, f)
+    assert np.array_equal(got.cover_used_rgb, ref.cover_used_rgb)
+    mat = embed_ext(cover, _ct(n), SHAPE, mode="matching", rng=99)
+    assert np.array_equal(mat.stego_rgb, apply_matching(ref, 99).stego_rgb)
+
+
+def test_rng_none_uses_config_seed():
+    rep = embed(_cover(), _ct(1000), SHAPE)
+    from src.improvements.config_ext import load_improvements_config
+
+    cfg_seed = load_improvements_config()["stego_ext"]["matching_seed"]
+    assert np.array_equal(apply_matching(rep, None).stego_rgb, apply_matching(rep, cfg_seed).stego_rgb)
+
+
+def test_rng_order_header_first():
+    """The rng draws header signs first: the header part equals a manual ±1 with fresh draws."""
+    rep = embed(_cover(), _ct(1000), SHAPE)
+    mat = apply_matching(rep, np.random.default_rng(21))
+    c = rep.cover_used_rgb.reshape(-1)[:HEADER_BITS].astype(np.int16)
+    s = rep.stego_rgb.reshape(-1)[:HEADER_BITS].astype(np.int16)
+    changed = np.flatnonzero(s != c)
+    sign = np.random.default_rng(21).choice(np.array([-1, 1], np.int16), size=changed.size)
+    sign[c[changed] == 0] = 1
+    sign[c[changed] == 255] = -1
+    expected = s.copy()
+    expected[changed] = c[changed] + sign
+    assert np.array_equal(mat.stego_rgb.reshape(-1)[:HEADER_BITS], expected)
+
+
+@pytest.mark.parametrize("bad", ["7", 1.5, True, object()])
+def test_resolve_rng_rejects_bad_types(bad):
+    with pytest.raises(TypeError):
+        resolve_rng(bad)
+
+
+def test_embed_ext_unknown_mode():
+    with pytest.raises(ValueError):
+        embed_ext(_cover(), _ct(100), SHAPE, mode="opap")
+    assert STEGO_MODES == ("replacement", "matching")
+
+
+# ------------------------------------------------------------------------------ R-LSBM-7
+@pytest.mark.parametrize("label,n,k,scaled", CASES)
+def test_lsbm7_inputs_not_modified(label, n, k, scaled):
+    cover = _cover()
+    cover_copy = cover.copy()
+    rep = embed(cover, _ct(n), SHAPE)
+    snapshot = copy.deepcopy(rep)
+    mat = apply_matching(rep, 5)
+    assert np.array_equal(cover, cover_copy)
+    assert np.array_equal(rep.stego_rgb, snapshot.stego_rgb)
+    assert np.array_equal(rep.cover_used_rgb, snapshot.cover_used_rgb)
+    assert mat is not rep and mat.stego_rgb is not rep.stego_rgb
+    assert not np.shares_memory(mat.stego_rgb, rep.stego_rgb)
+
+
+def test_change_rate():
+    a = np.zeros((2, 2, 3), np.uint8)
+    b = a.copy()
+    b[0, 0, 0] = 1
+    b[1, 1, 2] = 255
+    assert change_rate(a, a) == 0.0
+    assert change_rate(a, b) == pytest.approx(2 / 12)
+    with pytest.raises(ValueError):
+        change_rate(a, b[:1])
+
+
+# ------------------------------------------------------------------------------ R2.6
+def test_lsb_matching_module_has_no_python_loops():
+    """R2.6: no Python loops over pixels/bits anywhere in lsb_matching.py (as test_lsb.py)."""
+    tree = ast.parse(inspect.getsource(lsb_matching))
+    loops = [
+        type(n).__name__
+        for n in ast.walk(tree)
+        if isinstance(n, (ast.For, ast.While, ast.AsyncFor, ast.comprehension))
+    ]
+    assert loops == []
+```
+
+### SOURCES/tests/test_make_manifest.py
+
+- **Vị trí:** `SOURCES/tests/test_make_manifest.py`  |  **Ngôn ngữ:** python  |  **Dòng:** 51  |  **File 123/128**
+
+```python
+"""Phase 7 / I0 tests: scripts/make_manifest.py (reproducibility manifest)."""
+
+from __future__ import annotations
+
+import json
+
+from scripts import make_manifest
+
+
+def test_manifest_contents(tmp_path):
+    result_file = tmp_path / "r.csv"
+    result_file.write_text("a,b\n1,2\n", encoding="utf-8")
+    out = make_manifest.main(
+        [
+            "--out",
+            str(tmp_path / "sub" / "m.json"),
+            "--files",
+            str(result_file),
+            "--note",
+            "unit test",
+            "--",
+            "--secret-size",
+            "156",
+            "156",
+            "--cache-chaotic-mask",
+        ]
+    )
+    data = json.loads(out.read_text(encoding="utf-8"))
+    assert data["manifest_version"] == 1
+    assert data["command"]["script"] == "scripts.run_benchmark"
+    assert data["command"]["args"] == ["--secret-size", "156", "156", "--cache-chaotic-mask"]
+    assert "-m scripts.run_benchmark --secret-size 156 156" in data["command"]["cmdline"]
+    assert set(data["git"]) >= {"commit", "dirty", "tags"}
+    assert "default.yaml" in data["configs"]
+    assert data["configs"]["default.yaml"]["content"]["crypto"]["key_seed"] == 2025
+    assert len(data["configs"]["default.yaml"]["sha256"]) == 64
+    for key in ("python", "numpy", "numba", "opencv", "scikit-image", "pycryptodome"):
+        assert key in data["libraries"]
+    assert data["libraries"]["numpy"]
+    assert data["machine"]["cpu"] and data["machine"]["os"]
+    assert data["created_utc"].endswith("+00:00")
+    (fp,) = data["files"].values()
+    assert fp["bytes"] == result_file.stat().st_size and len(fp["sha256"]) == 64
+    assert data["extra"] == {"note": "unit test"}
+
+
+def test_manifest_without_script_args(tmp_path):
+    m = make_manifest.build_manifest([], script="scripts.run_single")
+    assert m["command"]["args"] == [] and m["command"]["script"] == "scripts.run_single"
+    path = make_manifest.write_manifest(tmp_path / "m.json", m)
+    assert json.loads(path.read_text(encoding="utf-8"))["command"]["script"] == "scripts.run_single"
+```
+
 ### SOURCES/tests/test_metrics.py
 
-- **Vị trí:** `SOURCES/tests/test_metrics.py`  |  **Ngôn ngữ:** python  |  **Dòng:** 408  |  **File 86/88**
+- **Vị trí:** `SOURCES/tests/test_metrics.py`  |  **Ngôn ngữ:** python  |  **Dòng:** 408  |  **File 124/128**
 
 ```python
 """Phase 4 tests: visual metrics, dual security metrics, and CLI scripts (BM-08, BM-09, BM-10)."""
@@ -15347,7 +23212,7 @@ class TestAuditEdgeCases:
 
 ### SOURCES/tests/test_pipeline.py
 
-- **Vị trí:** `SOURCES/tests/test_pipeline.py`  |  **Ngôn ngữ:** python  |  **Dòng:** 210  |  **File 87/88**
+- **Vị trí:** `SOURCES/tests/test_pipeline.py`  |  **Ngôn ngữ:** python  |  **Dòng:** 210  |  **File 125/128**
 
 ```python
 """Phase 3 tests: src/pipeline.py end-to-end (exact recovery, MSE == 0)."""
@@ -15562,9 +23427,689 @@ def test_run_from_config_secret_resize(cfg, tmp_path):
     assert res2.is_exact and res2.secret.shape == (100, 120)
 ```
 
+### SOURCES/tests/test_pipeline_ext.py
+
+- **Vị trí:** `SOURCES/tests/test_pipeline_ext.py`  |  **Ngôn ngữ:** python  |  **Dòng:** 504  |  **File 126/128**
+
+```python
+"""Phase 7 / I1 tests: src/improvements/pipeline_ext.py (05_TEST_RULES §R-REG, §R-COMP).
+
+* R-REG-1  run_pipeline_ext(codec=None, "replacement") == run_pipeline (3 ciphers).
+* R-REG-2  (slow) baseline rerun with --limit 200 matches the official CSV.
+* R-REG-3  no Phase 1–4 core file differs from tag v1.0-baseline.
+* R-COMP-2 end-to-end 3 codecs × 3 ciphers × stego modes (incl. save_stego_png -> read_rgb).
+* R-COMP-3 raw fallback gives the baseline ciphertext.
+* R-COMP-7 wrong key with compression never returns a "successful" image.
+* R-COMP-8 validity of the new metrics, encrypted_view shape and entropy on ct_len bytes.
+"""
+
+from __future__ import annotations
+
+import math
+import shutil
+import subprocess
+from pathlib import Path
+
+import cv2
+import numpy as np
+import pandas as pd
+import pytest
+
+from src.config import PROJECT_ROOT, load_config
+from src.crypto import CIPHER_NAMES, ciphertext_to_image_view, create_cipher
+from src.improvements.compression import (
+    CODECS,
+    CompressingCipher,
+    CompressionError,
+    encode_payload,
+)
+from src.improvements.pipeline_ext import (
+    STEGO_MODES,
+    SUPPORTED_STEGO_MODES,
+    PipelineExtResult,
+    change_rate,
+    ciphertext_bytes_1d,
+    encrypted_display_view,
+    hide_ext,
+    payload_bpp,
+    perturb_center_pixel,
+    plaintext_sensitivity,
+    reveal_ext,
+    run_pipeline_ext,
+)
+from src.metrics import npcr, shannon_entropy, uaci
+from src.pipeline import (
+    PipelineResult,
+    hide,
+    read_gray,
+    read_rgb,
+    reveal,
+    run_pipeline,
+    save_stego_png,
+)
+
+BASELINE_METRIC_KEYS = (
+    "mse",
+    "psnr",
+    "ssim",
+    "npcr_enc",
+    "uaci_enc",
+    "corr_enc",
+    "entropy_enc",
+    "npcr_stego",
+    "uaci_stego",
+    "corr_stego",
+    "entropy_stego",
+)
+NEW_METRIC_KEYS = ("enc_overlap_n", "npcr_ps", "uaci_ps", "chi2_p", "chi2_p_cover")
+
+
+@pytest.fixture(scope="module")
+def cfg():
+    return load_config()
+
+
+@pytest.fixture(scope="module")
+def coins(cfg) -> np.ndarray:
+    return read_gray(cfg["secret"]["path"])  # 246x300
+
+
+@pytest.fixture(scope="module")
+def coins_156(coins) -> np.ndarray:
+    return cv2.resize(coins, (156, 156), interpolation=cv2.INTER_AREA)
+
+
+@pytest.fixture(scope="module")
+def cover(cfg) -> np.ndarray:
+    return read_rgb(cfg["paths"]["sample_dir"] / "cover.jpg", size=tuple(cfg["stego"]["cover_size"]))
+
+
+def _stego_mode_params():
+    return list(STEGO_MODES)  # every mode runs since I2 (no skip left)
+
+
+def test_all_stego_modes_supported():
+    assert SUPPORTED_STEGO_MODES == STEGO_MODES == ("replacement", "matching")
+
+
+# ------------------------------------------------------------------------------ R-REG-1
+@pytest.mark.parametrize("secret_name", ["coins", "coins_156"])
+@pytest.mark.parametrize("name", CIPHER_NAMES)
+def test_reg1_ext_equals_baseline(request, cfg, cover, name, secret_name, tmp_path):
+    secret = request.getfixturevalue(secret_name)
+    base = run_pipeline(
+        secret, cover, create_cipher(name, cfg), stego_path=tmp_path / "base.png"
+    )
+    ext = run_pipeline_ext(
+        secret,
+        cover,
+        create_cipher(name, cfg),
+        codec=None,
+        stego_mode="replacement",
+        stego_path=tmp_path / "ext.png",
+    )
+    assert isinstance(ext, PipelineResult) and isinstance(ext, PipelineExtResult)
+    assert ext.cipher_name == base.cipher_name
+    assert ext.ciphertext == base.ciphertext
+    assert np.array_equal(ext.stego_rgb, base.stego_rgb)
+    assert np.array_equal(ext.embed.stego_rgb, base.embed.stego_rgb)
+    assert np.array_equal(ext.cover_used_rgb, base.cover_used_rgb)
+    assert np.array_equal(ext.encrypted_view, base.encrypted_view)
+    assert np.array_equal(ext.recovered, base.recovered) and ext.is_exact
+    assert ext.embed.num_lsb == base.embed.num_lsb
+    assert ext.embed.was_scaled_up == base.embed.was_scaled_up
+    assert (tmp_path / "ext.png").read_bytes() == (tmp_path / "base.png").read_bytes()
+    for key in BASELINE_METRIC_KEYS:
+        assert ext.metrics[key] == pytest.approx(base.metrics[key], abs=1e-12, rel=0), key
+    assert set(ext.metrics) == set(base.metrics) | set(NEW_METRIC_KEYS)
+    assert ext.codec is None and ext.compressed is False and ext.stego_mode == "replacement"
+    assert ext.raw_len == ext.blob_len == secret.size and ext.compress_ratio == 1.0
+    assert ext.metrics["enc_overlap_n"] == secret.size
+
+
+@pytest.mark.parametrize("name", CIPHER_NAMES)
+def test_reg1_hide_ext_and_core_are_interchangeable(cfg, coins_156, cover, name):
+    cipher = create_cipher(name, cfg)
+    ct_core, emb_core = hide(coins_156, cover, cipher)
+    res = hide_ext(coins_156, cover, cipher, codec=None)
+    assert res.ciphertext == ct_core
+    assert np.array_equal(res.embed.stego_rgb, emb_core.stego_rgb)
+    # old stego -> new reveal, new stego -> old reveal (backward compatibility)
+    assert np.array_equal(reveal_ext(emb_core.stego_rgb, cipher).recovered, coins_156)
+    assert np.array_equal(reveal(res.embed.stego_rgb, cipher), coins_156)
+
+
+def test_reg1_old_stego_png_still_decodes(cfg):
+    path = PROJECT_ROOT / "results" / "single" / "aes_stego.png"
+    if not path.is_file():
+        pytest.skip("results/single/aes_stego.png not present")
+    out = reveal_ext(read_rgb(path), create_cipher("aes", cfg))
+    assert out.was_compressed is False and out.codec is None
+    assert np.array_equal(out.recovered, reveal(read_rgb(path), create_cipher("aes", cfg)))
+
+
+# ------------------------------------------------------------------------------ R-COMP-2
+@pytest.mark.parametrize("stego_mode", _stego_mode_params())
+@pytest.mark.parametrize("codec", CODECS)
+@pytest.mark.parametrize("name", CIPHER_NAMES)
+def test_comp2_end_to_end_via_png(cfg, coins, cover, name, codec, stego_mode, tmp_path):
+    cipher = create_cipher(name, cfg)
+    res = hide_ext(coins, cover, cipher, codec=codec, stego_mode=stego_mode, rng=7)
+    assert res.compressed is True and res.codec == codec
+    path = save_stego_png(tmp_path / f"{name}_{codec}.png", res.embed.stego_rgb)
+    stego = read_rgb(path)
+    assert np.array_equal(stego, res.embed.stego_rgb)
+    # receiver: a fresh cipher object with the same key, no compression option given
+    out = reveal_ext(stego, create_cipher(name, cfg))
+    assert np.array_equal(out.recovered, coins)
+    assert out.was_compressed is True and out.codec == codec
+    assert out.secret_shape == coins.shape and out.ct_len == len(res.ciphertext)
+    assert out.plaintext_len == res.blob_len < coins.size
+
+
+@pytest.mark.parametrize("stego_mode", _stego_mode_params())
+@pytest.mark.parametrize("codec", CODECS)
+@pytest.mark.parametrize("name", CIPHER_NAMES)
+def test_comp2_run_pipeline_ext_exact(cfg, coins_156, cover, name, codec, stego_mode, tmp_path):
+    res = run_pipeline_ext(
+        coins_156,
+        cover,
+        create_cipher(name, cfg),
+        codec=codec,
+        stego_mode=stego_mode,
+        stego_path=tmp_path / "stego.png",
+    )
+    assert res.is_exact and res.was_compressed_detected and res.compressed
+    assert res.stego_path.is_file()
+
+
+def test_coins_with_compression_avoids_scale_up(cfg, coins, cover):
+    """01 §9: baseline coins 246x300 needs a 257x257 cover; with compression it does not."""
+    base = run_pipeline_ext(coins, cover, create_cipher("aes", cfg), codec=None)
+    assert base.embed.was_scaled_up and base.embed.num_lsb == 3
+    for codec in CODECS:
+        res = run_pipeline_ext(coins, cover, create_cipher("aes", cfg), codec=codec)
+        assert res.is_exact
+        assert not res.embed.was_scaled_up
+        assert res.cover_used_rgb.shape == cover.shape
+        assert res.embed.num_lsb <= 3 and res.bpp < base.bpp
+
+
+def test_unknown_stego_mode(cfg, coins_156, cover):
+    cipher = create_cipher("aes", cfg)
+    with pytest.raises(ValueError):
+        hide_ext(coins_156, cover, cipher, stego_mode="spread-spectrum")
+    with pytest.raises(ValueError):
+        run_pipeline_ext(coins_156, cover, cipher, stego_mode="")
+
+
+@pytest.mark.parametrize("codec", [None, "png"])
+def test_matching_pipeline_fields(cfg, coins_156, cover, codec):
+    """C2 in pipeline_ext: same ciphertext/extraction as replacement, chi2 fields, seed rules."""
+    rep = run_pipeline_ext(coins_156, cover, create_cipher("aes", cfg), codec=codec)
+    mat = run_pipeline_ext(
+        coins_156, cover, create_cipher("aes", cfg), codec=codec, stego_mode="matching", rng=7
+    )
+    assert mat.is_exact and mat.stego_mode == "matching"
+    assert mat.ciphertext == rep.ciphertext
+    assert not np.array_equal(mat.stego_rgb, rep.stego_rgb)
+    assert mat.change_rate == pytest.approx(rep.change_rate)  # k = 1 here: same positions
+    assert mat.metrics["mse"] == rep.metrics["mse"]
+    for res in (rep, mat):
+        assert 0.0 <= res.chi2_p <= 1.0 and 0.0 <= res.chi2_p_cover <= 1.0
+        assert res.chi2_flagged == (res.chi2_p > 0.95)
+        assert res.metrics["chi2_p"] == res.chi2_p
+    assert rep.chi2_p_cover == mat.chi2_p_cover
+    # rng: None -> matching_seed (7) from improvements.yaml; Generator / int seed accepted
+    by_none = run_pipeline_ext(
+        coins_156, cover, create_cipher("aes", cfg), codec=codec, stego_mode="matching",
+        compute_metrics=False,
+    )
+    by_gen = run_pipeline_ext(
+        coins_156, cover, create_cipher("aes", cfg), codec=codec, stego_mode="matching",
+        rng=np.random.default_rng(7), compute_metrics=False,
+    )
+    assert np.array_equal(by_none.stego_rgb, mat.stego_rgb)
+    assert np.array_equal(by_gen.stego_rgb, mat.stego_rgb)
+    assert by_none.chi2_p is None and by_none.chi2_flagged is None
+
+
+def test_compressing_cipher_is_rejected_by_pipeline(cfg, coins_156, cover):
+    wrapped = CompressingCipher(create_cipher("aes", cfg), "zlib", coins_156.shape)
+    with pytest.raises(TypeError):
+        run_pipeline_ext(coins_156, cover, wrapped, codec="zlib")
+
+
+# ------------------------------------------------------------------------------ R-COMP-3
+@pytest.mark.parametrize("codec", CODECS)
+@pytest.mark.parametrize("name", CIPHER_NAMES)
+def test_comp3_raw_fallback_equals_baseline(cfg, cover, name, codec):
+    noise = np.random.default_rng(11).integers(0, 256, (120, 150), dtype=np.uint8)
+    off = run_pipeline_ext(noise, cover, create_cipher(name, cfg), codec=None)
+    on = run_pipeline_ext(noise, cover, create_cipher(name, cfg), codec=codec)
+    assert on.compressed is False and on.was_compressed_detected is False
+    assert on.ciphertext == off.ciphertext
+    assert np.array_equal(on.stego_rgb, off.stego_rgb)
+    assert np.array_equal(on.encrypted_view, off.encrypted_view)
+    assert on.is_exact and on.codec == codec
+    assert on.blob_len == on.raw_len and on.compress_ratio == 1.0
+    for key in BASELINE_METRIC_KEYS:
+        assert on.metrics[key] == off.metrics[key], key
+
+
+# ------------------------------------------------------------------------------ R-COMP-7
+@pytest.mark.parametrize("codec", CODECS)
+@pytest.mark.parametrize("name", ["3des", "aes"])
+def test_comp7_wrong_key_block_ciphers(cfg, coins_156, cover, name, codec):
+    res = hide_ext(coins_156, cover, create_cipher(name, cfg), codec=codec)
+    wrong = create_cipher(name, cfg, seed_offset=1)
+    with pytest.raises(ValueError):  # PKCS#7 padding error or CompressionError
+        reveal_ext(res.embed.stego_rgb, wrong)
+
+
+@pytest.mark.parametrize("seed_offset", [1, 2, 3])
+@pytest.mark.parametrize("codec", CODECS)
+def test_comp7_wrong_key_chaotic(cfg, coins_156, cover, codec, seed_offset):
+    res = hide_ext(coins_156, cover, create_cipher("chaotic", cfg), codec=codec)
+    wrong = create_cipher("chaotic", cfg, seed_offset=seed_offset)
+    with pytest.raises(CompressionError):
+        reveal_ext(res.embed.stego_rgb, wrong)
+
+
+# ------------------------------------------------------------------------------ R-COMP-8
+@pytest.mark.parametrize("codec", CODECS)
+@pytest.mark.parametrize("name", CIPHER_NAMES)
+def test_comp8_new_metrics_are_valid(cfg, coins, cover, name, codec):
+    res = run_pipeline_ext(coins, cover, create_cipher(name, cfg), codec=codec)
+    h, w = coins.shape
+    m = res.metrics
+    assert res.compressed and res.ct_len < h * w
+    assert res.raw_len == h * w and res.blob_len < res.raw_len
+    assert res.compress_ratio == pytest.approx(res.raw_len / res.blob_len) and res.compress_ratio > 0
+    h_c, w_c = res.cover_used_rgb.shape[:2]
+    assert res.bpp == pytest.approx(8 * res.ct_len / (3 * h_c * w_c), abs=1e-12)
+    assert m["enc_overlap_n"] == min(res.ct_len, h * w) == res.ct_len
+    for key in ("npcr_ps", "uaci_ps", "npcr_enc", "uaci_enc", "npcr_stego", "uaci_stego"):
+        assert 0.0 <= m[key] <= 100.0, key
+    assert res.total_time_s >= res.enc_time_s >= 0.0 and res.compress_time_s >= 0.0
+    assert res.total_time_s == pytest.approx(res.compress_time_s + res.enc_time_s)
+    assert 0.0 <= res.change_rate <= 1.0
+    assert res.change_rate == change_rate(res.cover_used_rgb, res.stego_rgb)
+    # encrypted_view: (ceil(ct_len / W), W), ciphertext then at most W-1 zero pad bytes
+    assert res.encrypted_view.shape == (math.ceil(res.ct_len / w), w)
+    flat = res.encrypted_view.reshape(-1)
+    assert flat[: res.ct_len].tobytes() == res.ciphertext
+    assert flat.size - res.ct_len <= w - 1 and not flat[res.ct_len :].any()
+    # entropy_enc uses exactly the ct_len ciphertext bytes, never the zero padding
+    ct_1d = ciphertext_bytes_1d(res.ciphertext)
+    assert ct_1d.shape == (res.ct_len,) and np.array_equal(res.ciphertext_1d, ct_1d)
+    assert m["entropy_enc"] == pytest.approx(shannon_entropy(ct_1d.reshape(1, -1)), abs=1e-12)
+    # enc metrics on the common prefix
+    sec = coins.reshape(1, -1)[:, : res.ct_len]
+    ct = ct_1d.reshape(1, -1)
+    assert m["npcr_enc"] == pytest.approx(npcr(sec, ct), abs=1e-12)
+    assert m["uaci_enc"] == pytest.approx(uaci(sec, ct), abs=1e-12)
+
+
+def test_comp8_entropy_ignores_padding():
+    """Padded view would add a fake spike at 0; entropy_enc must not see it."""
+    rng = np.random.default_rng(3)
+    w = 300
+    ct = rng.integers(1, 256, 301, dtype=np.uint8).tobytes()  # 301 bytes -> 299 pad zeros
+    view = encrypted_display_view(ct, (246, w))
+    assert view.shape == (2, w)
+    padded_entropy = shannon_entropy(view)
+    true_entropy = shannon_entropy(ciphertext_bytes_1d(ct).reshape(1, -1))
+    assert padded_entropy != pytest.approx(true_entropy)
+    assert np.count_nonzero(view == 0) == 2 * w - 301
+
+
+def test_encrypted_display_view_baseline_branch():
+    ct = bytes(range(256)) * 3  # 768 >= 16*16 + extra (e.g. PKCS#7)
+    assert np.array_equal(encrypted_display_view(ct, (16, 16)), ciphertext_to_image_view(ct, (16, 16)))
+    exact = bytes(range(64))
+    assert encrypted_display_view(exact, (8, 8)).shape == (8, 8)
+    small = bytes(range(9))
+    v = encrypted_display_view(small, (8, 8))  # 9 bytes -> 2 rows of 8
+    assert v.shape == (2, 8) and v.reshape(-1)[:9].tobytes() == small
+
+
+@pytest.mark.parametrize("shape", [(1, 1), (5, 7), (156, 156), (246, 300)])
+def test_perturb_center_pixel(shape):
+    img = np.full(shape, 255, dtype=np.uint8)
+    out = perturb_center_pixel(img)
+    h, w = shape
+    diff = np.argwhere(out != img)
+    assert diff.tolist() == [[h // 2, w // 2]]
+    assert out[h // 2, w // 2] == 0  # +1 mod 256
+    assert np.all(img == 255)  # input untouched
+
+
+@pytest.mark.parametrize("codec", [None, *CODECS])
+@pytest.mark.parametrize("name", CIPHER_NAMES)
+def test_plaintext_sensitivity_definition(cfg, coins_156, name, codec):
+    cipher = create_cipher(name, cfg)
+    ps = plaintext_sensitivity(coins_156, cipher, codec)
+    shape = coins_156.shape
+    p1, _ = encode_payload(coins_156.tobytes(), shape, codec)
+    p2, _ = encode_payload(perturb_center_pixel(coins_156).tobytes(), shape, codec)
+    c1, c2 = cipher.encrypt(p1), cipher.encrypt(p2)
+    m = min(len(c1), len(c2))
+    a = np.frombuffer(c1, np.uint8, m).reshape(1, m)
+    b = np.frombuffer(c2, np.uint8, m).reshape(1, m)
+    assert ps == {"npcr_ps": npcr(a, b), "uaci_ps": uaci(a, b)}
+    assert 0.0 <= ps["npcr_ps"] <= 100.0 and 0.0 <= ps["uaci_ps"] <= 100.0
+    if name == "chaotic" and codec is None:
+        assert ps["npcr_ps"] == pytest.approx(100.0 / coins_156.size)  # XOR: 1 byte changes
+
+
+def test_precomputed_sensitivity_is_reused(cfg, coins_156, cover):
+    cipher = create_cipher("aes", cfg)
+    ps = plaintext_sensitivity(coins_156, cipher, "zlib")
+    a = run_pipeline_ext(coins_156, cover, cipher, codec="zlib")
+    b = run_pipeline_ext(coins_156, cover, cipher, codec="zlib", sensitivity=ps)
+    assert a.metrics["npcr_ps"] == b.metrics["npcr_ps"] == ps["npcr_ps"]
+    assert a.metrics["uaci_ps"] == b.metrics["uaci_ps"] == ps["uaci_ps"]
+    fake = run_pipeline_ext(
+        coins_156, cover, cipher, codec="zlib", sensitivity={"npcr_ps": 1.5, "uaci_ps": 2.5}
+    )
+    assert fake.metrics["npcr_ps"] == 1.5 and fake.metrics["uaci_ps"] == 2.5
+
+
+def test_chaotic_cache_mask_reprimed_after_sensitivity(cfg, coins_156, cover):
+    cipher = create_cipher("chaotic", cfg, cache_chaotic_mask=True)
+    res = run_pipeline_ext(coins_156, cover, cipher, codec="lzma")
+    assert res.is_exact
+    assert cipher._cached is not None and cipher._cached[0] == res.blob_len
+
+
+def test_compute_metrics_can_be_disabled(cfg, coins_156, cover):
+    res = run_pipeline_ext(coins_156, cover, create_cipher("aes", cfg), codec="png", compute_metrics=False)
+    assert res.metrics == {} and res.is_exact
+
+
+def test_payload_bpp_formula():
+    assert payload_bpp(24336 + 8, (256, 256, 3)) == pytest.approx(8 * 24344 / (3 * 256 * 256))
+
+
+# ------------------------------------------------------------------------------ R-REG-3
+CORE_PATHS = (
+    "SOURCES/src/crypto",
+    "SOURCES/src/stego",
+    "SOURCES/src/pipeline.py",
+    "SOURCES/src/metrics",
+    "SOURCES/scripts/run_single.py",
+    "SOURCES/scripts/run_benchmark.py",
+    "SOURCES/configs/default.yaml",
+)
+
+
+def test_reg3_core_files_unchanged_since_baseline_tag():
+    git = shutil.which("git")
+    repo = PROJECT_ROOT.parent
+    if git is None or not (repo / ".git").exists():
+        pytest.skip("git repository not available")
+    tag = subprocess.run(
+        [git, "rev-parse", "--verify", "--quiet", "v1.0-baseline^{commit}"],
+        cwd=repo,
+        capture_output=True,
+        text=True,
+    )
+    if tag.returncode != 0:
+        pytest.skip("tag v1.0-baseline not found")
+    # working tree vs tag (covers committed and uncommitted changes)
+    diff = subprocess.run(
+        [git, "diff", "--stat", "v1.0-baseline", "--", *CORE_PATHS],
+        cwd=repo,
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    assert diff.stdout.strip() == ""
+    untracked = subprocess.run(
+        [git, "ls-files", "--others", "--exclude-standard", "--", *CORE_PATHS],
+        cwd=repo,
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    assert untracked.stdout.strip() == ""
+
+
+# ------------------------------------------------------------------------------ R-REG-2 (slow)
+DETERMINISTIC_COLUMNS = [
+    "image_index",
+    "split",
+    "class_name",
+    "image_name",
+    "cipher",
+    "secret_h",
+    "secret_w",
+    "cover_used_h",
+    "cover_used_w",
+    "num_lsb",
+    "was_scaled_up",
+    "exact_recovery",
+    "mse",
+    "psnr",
+    "ssim",
+    "npcr_enc",
+    "uaci_enc",
+    "corr_enc",
+    "entropy_enc",
+    "npcr_stego",
+    "uaci_stego",
+    "corr_stego",
+    "entropy_stego",
+]
+
+
+@pytest.mark.slow
+def test_reg2_baseline_rerun_matches_official_csv(cfg, tmp_path):
+    official = PROJECT_ROOT / "results" / "benchmark_results.csv"
+    data_dir = Path(cfg["paths"]["data_dir"])
+    if not official.is_file():
+        pytest.skip("results/benchmark_results.csv not present")
+    if not (data_dir / "train").is_dir():
+        pytest.skip("Linnaeus 5 dataset not present")
+    from scripts import run_benchmark
+
+    detailed, _ = run_benchmark.main(
+        [
+            "--limit",
+            "200",
+            "--secret-size",
+            "156",
+            "156",
+            "--cache-chaotic-mask",
+            "--out-dir",
+            str(tmp_path),
+            "--quiet",
+        ]
+    )
+    rerun = pd.read_csv(detailed)
+    ref = pd.read_csv(official).head(600)
+    assert len(rerun) == 600
+    for col in DETERMINISTIC_COLUMNS:
+        a, b = rerun[col].to_numpy(), ref[col].to_numpy()
+        if np.issubdtype(a.dtype, np.floating):
+            assert np.allclose(a, b, rtol=0.0, atol=1e-12), col
+        else:
+            assert np.array_equal(a, b), col
+```
+
+### SOURCES/tests/test_steganalysis.py
+
+- **Vị trí:** `SOURCES/tests/test_steganalysis.py`  |  **Ngôn ngữ:** python  |  **Dòng:** 162  |  **File 127/128**
+
+```python
+"""Phase 7 / I2 tests: src/improvements/steganalysis.py (05_TEST_RULES §R-STEG-1..3)."""
+
+from __future__ import annotations
+
+import ast
+import shutil
+import subprocess
+from pathlib import Path
+
+import cv2
+import numpy as np
+import pytest
+from scipy.stats import chi2 as chi2_dist
+
+from src.config import PROJECT_ROOT, load_config
+from src.crypto import create_cipher
+from src.improvements.lsb_matching import apply_matching
+from src.improvements.steganalysis import DEFAULT_THRESHOLD, chi2_flagged, pov_chi_square_pvalue
+from src.pipeline import read_gray, read_rgb
+from src.stego.lsb import embed
+
+REPO = PROJECT_ROOT.parent
+RUN_EXPERIMENTS = REPO / "Reports" / "My_reports" / "Latex" / "tools" / "run_experiments.py"
+RUN_EXPERIMENTS_GIT = "Reports/My_reports/Latex/tools/run_experiments.py"
+
+
+def _reference_copy(img: np.ndarray) -> float:
+    """Verbatim copy of the function as it was in run_experiments.py before I2."""
+    h = np.bincount(img.reshape(-1), minlength=256).astype(np.float64)
+    even, odd = h[0::2], h[1::2]
+    expected = (even + odd) / 2.0
+    keep = expected > 0
+    stat = float(np.sum((even[keep] - expected[keep]) ** 2 / expected[keep]))
+    dof = int(keep.sum()) - 1
+    return float(chi2_dist.sf(stat, dof)) if dof > 0 else 0.0
+
+
+def _reference_from_git():
+    """``pov_chi_square_pvalue`` compiled from run_experiments.py at tag v1.0-baseline."""
+    git = shutil.which("git")
+    if git is None or not (REPO / ".git").exists():
+        return None
+    out = subprocess.run(
+        [git, "show", f"v1.0-baseline:{RUN_EXPERIMENTS_GIT}"],
+        cwd=REPO,
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+    )
+    if out.returncode != 0:
+        return None
+    tree = ast.parse(out.stdout)
+    fn = next(
+        (n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == "pov_chi_square_pvalue"),
+        None,
+    )
+    if fn is None:
+        return None
+    namespace = {"np": np, "chi2_dist": chi2_dist}
+    exec(compile(ast.Module(body=[fn], type_ignores=[]), "run_experiments_baseline", "exec"), namespace)
+    return namespace["pov_chi_square_pvalue"]
+
+
+@pytest.fixture(scope="module")
+def sample_images() -> dict[str, np.ndarray]:
+    cfg = load_config()
+    cover = read_rgb(cfg["paths"]["sample_dir"] / "cover.jpg", size=(256, 256))
+    secret = read_gray(cfg["secret"]["path"])
+    ct = create_cipher("aes", cfg).encrypt(cv2.resize(secret, (156, 156)).tobytes())
+    rep = embed(cover, ct, (156, 156))
+    return {
+        "cover": cover,
+        "secret_coins": secret,
+        "stego_replacement": rep.stego_rgb,
+        "stego_matching": apply_matching(rep, 7).stego_rgb,
+        "noise": np.random.default_rng(0).integers(0, 256, (128, 128, 3), dtype=np.uint8),
+    }
+
+
+# ------------------------------------------------------------------------------ R-STEG-1
+def test_steg1_equals_old_function_on_5_images(sample_images):
+    old_git = _reference_from_git()
+    for name, img in sample_images.items():
+        new = pov_chi_square_pvalue(img)
+        assert new == _reference_copy(img), name  # error 0
+        if old_git is not None:
+            assert new == old_git(img), name
+
+
+def test_steg1_run_experiments_uses_shared_function():
+    if not RUN_EXPERIMENTS.is_file():
+        pytest.skip("report tools not present")
+    tree = ast.parse(RUN_EXPERIMENTS.read_text(encoding="utf-8"))
+    defined = {n.name for n in tree.body if isinstance(n, ast.FunctionDef)}
+    assert "pov_chi_square_pvalue" not in defined
+    imports = [
+        n
+        for n in tree.body
+        if isinstance(n, ast.ImportFrom) and n.module == "src.improvements.steganalysis"
+    ]
+    assert any(a.name == "pov_chi_square_pvalue" for n in imports for a in n.names)
+
+
+# ------------------------------------------------------------------------------ R-STEG-2
+def test_steg2_balanced_pairs_are_flagged():
+    counts = np.random.default_rng(1).integers(50, 500, 128)
+    values = np.repeat(np.arange(256), np.repeat(counts, 2))  # h[2i] == h[2i+1]
+    img = values.astype(np.uint8).reshape(1, -1)
+    p = pov_chi_square_pvalue(img)
+    assert p == pytest.approx(1.0) and p > DEFAULT_THRESHOLD
+    assert chi2_flagged(img) is True
+
+
+def test_steg2_skewed_pairs_are_not_flagged():
+    even = np.repeat(np.arange(0, 256, 2), 300)
+    odd = np.repeat(np.arange(1, 256, 2), 30)  # 10:1 inside every pair
+    img = np.concatenate([even, odd]).astype(np.uint8).reshape(1, -1)
+    p = pov_chi_square_pvalue(img)
+    assert p == pytest.approx(0.0, abs=1e-12)
+    assert chi2_flagged(img) is False
+
+
+def test_steg2_threshold_and_degenerate_cases(sample_images):
+    assert pov_chi_square_pvalue(np.full((8, 8), 7, np.uint8)) == 0.0  # one pair -> dof 0
+    p = pov_chi_square_pvalue(sample_images["cover"])
+    assert chi2_flagged(sample_images["cover"], threshold=p - 1e-12) is True
+    assert chi2_flagged(sample_images["cover"], threshold=p) is False  # strict ">"
+    assert chi2_flagged(sample_images["stego_replacement"]) is True
+    assert chi2_flagged(sample_images["stego_matching"]) is False
+
+
+# ------------------------------------------------------------------------------ R-STEG-3 (slow)
+@pytest.mark.slow
+def test_steg3_matching_detected_much_less_than_replacement(capsys):
+    cfg = load_config()
+    data_dir = Path(cfg["paths"]["data_dir"])
+    if not (data_dir / "train").is_dir():
+        pytest.skip("Linnaeus 5 dataset not present")
+    from scripts.run_benchmark import discover_dataset_images
+
+    entries = discover_dataset_images(data_dir, [str(s) for s in cfg["benchmark"]["splits"]])[:50]
+    secret = read_gray(cfg["secret"]["path"], size=(156, 156))
+    aes = create_cipher("aes", cfg)
+    ct = aes.encrypt(secret.tobytes())
+    seed = 7
+    flagged = {"cover": 0, "replacement": 0, "matching": 0}
+    for idx, (_, _, path) in enumerate(entries):
+        cover = read_rgb(path, size=tuple(cfg["stego"]["cover_size"]))
+        rep = embed(cover, ct, secret.shape)
+        mat = apply_matching(rep, np.random.default_rng(seed + idx))
+        flagged["cover"] += chi2_flagged(rep.cover_used_rgb)
+        flagged["replacement"] += chi2_flagged(rep.stego_rgb)
+        flagged["matching"] += chi2_flagged(mat.stego_rgb)
+    n = len(entries)
+    rates = {k: v / n for k, v in flagged.items()}
+    with capsys.disabled():
+        print(
+            f"\n[R-STEG-3] n={n} chi2 flagged rate: cover={rates['cover']:.2%} "
+            f"replacement={rates['replacement']:.2%} matching={rates['matching']:.2%}"
+        )
+    assert rates["matching"] < rates["replacement"]
+    assert rates["matching"] <= 0.20
+```
+
 ### SOURCES/tests/test_ui_controller.py
 
-- **Vị trí:** `SOURCES/tests/test_ui_controller.py`  |  **Ngôn ngữ:** python  |  **Dòng:** 650  |  **File 88/88**
+- **Vị trí:** `SOURCES/tests/test_ui_controller.py`  |  **Ngôn ngữ:** python  |  **Dòng:** 1135  |  **File 128/128**
 
 ```python
 """Phase 6A tests: src/ui resources, controller (key modes, header inspector, tamper lab,
@@ -16217,6 +24762,491 @@ class TestAppSmoke:
                 root.update()
         finally:
             app.close()
+
+
+# ======================================================================================
+# Phase 7 / I4 — compression (C1) + LSB matching (C2) in the UI (05_TEST_RULES §R-UI)
+# ======================================================================================
+IMPROVED_COMBOS = (  # (compression, stego_mode) — every non-baseline family
+    ("zlib", "replacement"),
+    ("lzma", "matching"),
+    ("png", "replacement"),
+    ("png", "matching"),
+    (None, "matching"),
+)
+VALID_STAGES = {"header", "extract", "decrypt", "decompress", "ok"}
+
+
+def _key_kwargs(key_mode: str) -> dict:
+    return {"key_mode": key_mode,
+            "passphrase": "ct204-phase7" if key_mode == KEY_MODE_PASSPHRASE else None}
+
+
+@pytest.fixture(scope="module")
+def improved(cfg, cover, small_secret):
+    """(cipher, compression, stego_mode, key_mode) -> EncryptWorkflowResult."""
+    out = {}
+    for name in CIPHER_ORDER:
+        for compression, mode in IMPROVED_COMBOS:
+            for key_mode in (KEY_MODE_PAPER, KEY_MODE_PASSPHRASE):
+                out[(name, compression, mode, key_mode)] = run_encrypt_workflow(
+                    cover, small_secret, cfg, cipher_name=name, compression=compression,
+                    stego_mode=mode, **_key_kwargs(key_mode))
+    return out
+
+
+class TestPhase7EncryptDefaults:
+    """R-UI-1: default arguments keep the exact pre-improvement behaviour."""
+
+    @pytest.mark.parametrize("name", CIPHER_ORDER)
+    def test_rui1_defaults_identical_to_run_pipeline(self, cfg, cover, small_secret, name,
+                                                     monkeypatch):
+        from src.pipeline import run_pipeline
+
+        cipher = build_ui_cipher(name, cfg)
+        stego_cfg = cfg["stego"]
+        old = run_pipeline(small_secret, ctl.normalize_cover(cover, cfg), cipher,
+                           max_lsb=int(stego_cfg["max_lsb"]),
+                           interpolation=str(stego_cfg.get("scale_up_interpolation", "cubic")),
+                           compute_metrics=True, warmup=True)
+
+        def _forbidden(*_a, **_k):
+            raise AssertionError("run_pipeline_ext must not be used with default options")
+
+        monkeypatch.setattr(ctl, "run_pipeline_ext", _forbidden)
+        for kwargs in ({}, {"compression": None, "stego_mode": "replacement"},
+                       {"compression": "none"}):
+            res = run_encrypt_workflow(cover, small_secret, cfg, cipher_name=name, **kwargs)
+            assert type(res.pipeline) is type(old) and not res.is_improved
+            assert np.array_equal(res.stego_rgb, old.stego_rgb)
+            assert np.array_equal(res.cover_used_rgb, old.cover_used_rgb)
+            assert np.array_equal(res.encrypted_view, old.encrypted_view)
+            assert res.pipeline.ciphertext == old.ciphertext
+            assert set(res.metrics) == set(old.metrics)
+            for key, value in old.metrics.items():
+                if key != "enc_time_s":
+                    assert res.metrics[key] == pytest.approx(value, abs=1e-12), key
+
+    def test_rui1_new_properties_on_baseline(self, encrypted):
+        from src.improvements.steganalysis import pov_chi_square_pvalue
+
+        res = encrypted["aes"]
+        assert res.codec is None and res.compressed is False and res.stego_mode == "replacement"
+        assert res.compress_ratio == 1.0 and res.raw_len == res.blob_len == SMALL[0] * SMALL[1]
+        assert res.ciphertext_1d.dtype == np.uint8 and res.ciphertext_1d.size == res.ciphertext_len
+        assert res.ciphertext_bytes_1d is res.ciphertext_1d
+        assert res.bpp == pytest.approx(8 * res.ciphertext_len / res.cover_used_rgb.size)
+        diff = np.count_nonzero(res.cover_used_rgb != res.stego_rgb) / res.stego_rgb.size
+        assert res.change_rate == pytest.approx(diff, abs=1e-12)
+        assert res.chi2_p == pov_chi_square_pvalue(res.stego_rgb)
+        assert "không nén" in res.summary_text
+
+    def test_rui1_improvement_defaults_from_yaml(self):
+        d = ctl.improvement_defaults()
+        assert d == {"enabled": False, "codec": "zlib", "stego_mode": "replacement"}
+        d = ctl.improvement_defaults({"compression": {"enabled": True, "codec": "PNG"},
+                                      "stego_ext": {"mode": "matching"}})
+        assert d == {"enabled": True, "codec": "png", "stego_mode": "matching"}
+        bad = ctl.improvement_defaults({"compression": {"codec": "rar"}, "stego_ext": {"mode": "x"}})
+        assert bad["codec"] == "zlib" and bad["stego_mode"] == "replacement"
+
+    def test_invalid_options_rejected(self, cfg, cover, small_secret):
+        with pytest.raises(ValueError):
+            run_encrypt_workflow(cover, small_secret, cfg, compression="rar")
+        with pytest.raises(ValueError):
+            run_encrypt_workflow(cover, small_secret, cfg, stego_mode="pvd")
+
+
+class TestPhase7EncryptDecrypt:
+    @pytest.mark.parametrize("key_mode", (KEY_MODE_PAPER, KEY_MODE_PASSPHRASE))
+    @pytest.mark.parametrize("compression,mode", IMPROVED_COMBOS)
+    @pytest.mark.parametrize("name", CIPHER_ORDER)
+    def test_rui2_decrypt_needs_no_compression_option(self, cfg, improved, name, compression,
+                                                      mode, key_mode):
+        """R-UI-2: decrypt detects compression by itself (no option) and is bit-exact."""
+        res = improved[(name, compression, mode, key_mode)]
+        assert res.is_improved and res.is_exact
+        assert res.codec == compression and res.stego_mode == mode
+        assert res.ciphertext_1d.size == res.ciphertext_len  # histogram data, no zero padding
+        if res.compressed:
+            assert res.blob_len < res.raw_len and res.compress_ratio > 1.0
+            assert res.ciphertext_len < res.raw_len
+            vh, vw = res.encrypted_view.shape
+            assert vw == SMALL[1] and vh == -(-res.ciphertext_len // vw)
+        dec = run_decrypt_workflow(res.stego_rgb, cfg, cipher_name=name,
+                                   reference_secret_gray=res.secret_gray, **_key_kwargs(key_mode))
+        assert dec.success and dec.is_exact and dec.stage == "ok", dec.message
+        assert np.array_equal(dec.recovered, res.secret_gray)
+        assert dec.was_compressed is res.compressed
+        assert dec.codec == (compression if res.compressed else None)
+        expected = f"Có ({compression})" if res.compressed else "Không"
+        assert dec.compression_text == f"Phát hiện nén: {expected}"
+        if mode == "matching":
+            replacement = run_encrypt_workflow(
+                ctl.normalize_cover(res.cover_used_rgb, cfg), res.secret_gray, cfg,
+                cipher_name=name, compression=compression, **_key_kwargs(key_mode))
+            assert replacement.ciphertext_len == res.ciphertext_len
+
+    def test_rui2_png_compresses_coins_without_scale_up(self, cfg, cover, secret):
+        res = run_encrypt_workflow(cover, secret, cfg, cipher_name="aes", compression="png",
+                                   stego_mode="matching")
+        assert res.compressed and not res.was_scaled_up and res.num_lsb == 2
+        assert res.is_exact and "png ×" in res.summary_text and "không phóng" in res.summary_text
+        dec = run_decrypt_workflow(res.stego_rgb, cfg, cipher_name="aes",
+                                   reference_secret_gray=secret)
+        assert dec.success and dec.is_exact and dec.codec == "png"
+
+    def test_rui3_old_stego_images_still_decrypt(self, cfg):
+        """R-UI-3: PNGs from scripts/run_single.py (before Phase 7) decode with the new code."""
+        single = Path(cfg["paths"]["results_dir"]) / "single"
+        assert (single / "secret.png").is_file(), "results/single/ is part of the repository"
+        reference = read_gray(single / "secret.png")
+        for name in CIPHER_ORDER:
+            stego = read_rgb(single / f"{name}_stego.png")
+            dec = run_decrypt_workflow(stego, cfg, cipher_name=name, reference_secret_gray=reference)
+            assert dec.success and dec.is_exact and dec.stage == "ok", name
+            assert dec.was_compressed is False and dec.codec is None
+            assert dec.compression_text == "Phát hiện nén: Không"
+
+    @pytest.mark.parametrize("name", CIPHER_ORDER)
+    def test_rui4_invalid_compressed_stream_reports_decompress(self, cfg, cover, small_secret,
+                                                               name):
+        """R-UI-4: a correctly decrypted but invalid compressed blob -> stage 'decompress'."""
+        from src.stego.lsb import embed
+
+        cipher = build_ui_cipher(name, cfg)
+        bogus = b"\x01" + bytes(range(256)) * 4  # zlib id + garbage, shorter than H·W
+        stego = embed(ctl.normalize_cover(cover, cfg), cipher.encrypt(bogus), SMALL).stego_rgb
+        dec = run_decrypt_workflow(stego, cfg, cipher_name=name, reference_secret_gray=small_secret)
+        assert dec.success is False and dec.stage == "decompress"
+        assert "SAI KHÓA" in dec.message and "payload đã bị sửa đổi" in dec.message
+        assert dec.raw_corrupted_preview is None and dec.recovered is None
+        assert dec.was_compressed is True and dec.codec == "zlib"
+        assert dec.is_exact is None and dec.header.is_valid
+
+    def test_rui4_chaotic_wrong_key_on_compressed_payload(self, cfg, improved):
+        res = improved[("chaotic", "png", "replacement", KEY_MODE_PASSPHRASE)]
+        wrong, desc = build_wrong_key_cipher("chaotic", cfg, key_mode=KEY_MODE_PASSPHRASE,
+                                             passphrase="ct204-phase7")
+        dec = run_decrypt_workflow(res.stego_rgb, cfg, cipher=wrong, key_mode=KEY_MODE_PASSPHRASE,
+                                   reference_secret_gray=res.secret_gray, key_description=desc)
+        assert dec.success is False and dec.stage == "decompress"
+        assert ctl.DECOMPRESS_HINT in dec.message
+        assert dec.raw_corrupted_preview is None and dec.display_image is None
+
+    def test_rui4_longer_plaintext_is_a_decrypt_failure(self, cfg, cover):
+        from src.stego.lsb import embed
+
+        cipher = build_ui_cipher("chaotic", cfg)
+        stego = embed(ctl.normalize_cover(cover, cfg), cipher.encrypt(bytes(5000)), (40, 40)).stego_rgb
+        dec = run_decrypt_workflow(stego, cfg, cipher_name="chaotic")
+        assert dec.success is False and dec.stage == "decrypt" and "không khớp" in dec.message
+
+    @pytest.mark.parametrize("mode", list(TAMPER_MODES))
+    @pytest.mark.parametrize("name", CIPHER_ORDER)
+    def test_rui5_tamper_lab_on_compressed_images(self, cfg, improved, name, mode):
+        """R-UI-5: every tamper mode on a compressed + matching stego: no crash, valid stage."""
+        res = improved[(name, "png", "matching", KEY_MODE_PAPER)]
+        tampered, note = simulate_tamper(res.stego_rgb, mode)
+        assert note and not np.array_equal(tampered, res.stego_rgb)
+        dec = run_decrypt_workflow(tampered, cfg, cipher_name=name,
+                                   reference_secret_gray=res.secret_gray)
+        assert dec.stage in VALID_STAGES and dec.message
+        assert not (dec.success and dec.is_exact)
+        if dec.raw_corrupted_preview is not None:
+            assert dec.raw_corrupted_preview.shape == res.secret_gray.shape
+
+    @pytest.mark.parametrize("key_mode", (KEY_MODE_PAPER, KEY_MODE_PASSPHRASE))
+    @pytest.mark.parametrize("name", CIPHER_ORDER)
+    def test_rui5_wrong_key_on_compressed_images(self, cfg, improved, name, key_mode):
+        res = improved[(name, "zlib", "replacement", key_mode)]
+        assert res.compressed
+        kw = _key_kwargs(key_mode)
+        wrong, desc = build_wrong_key_cipher(name, cfg, **kw)
+        dec = run_decrypt_workflow(res.stego_rgb, cfg, cipher=wrong, key_mode=key_mode,
+                                   reference_secret_gray=res.secret_gray, key_description=desc)
+        assert dec.success is False and dec.stage in {"decrypt", "decompress"} and dec.message
+        assert dec.raw_corrupted_preview is None  # ct_len < H·W: no full-size noise preview
+        assert dec.is_exact in (None, False)
+
+    @pytest.mark.parametrize("compression,mode,size", (
+        ("png", "matching", None),  # coins 246×300 -> k = 2 (OPAP)
+        ("zlib", "matching", (156, 156)),  # k = 1 (±1)
+        (None, "matching", (200, 200)),  # no compression, k = 2
+    ))
+    def test_rui6_header_inspector_on_improved_stego(self, cfg, cover, secret, compression, mode,
+                                                     size):
+        res = run_encrypt_workflow(cover, secret, cfg, cipher_name="aes", compression=compression,
+                                   stego_mode=mode, secret_size=size)
+        info = inspect_stego_header(res.stego_rgb)
+        assert info.is_valid and info.crc_ok and info.error_message is None
+        assert info.ciphertext_len == res.ciphertext_len and info.num_lsb == res.num_lsb
+        assert info.secret_shape == res.secret_gray.shape
+
+
+class TestPhase7CompareAndPlots:
+    def test_compare_with_improvements(self, cfg, cover, secret, tmp_path):
+        res = run_compare_workflow(cover, secret, cfg, secret_size=SMALL, compression="png",
+                                   stego_mode="matching")
+        assert res.compression == "png" and res.stego_mode == "matching"
+        assert all(r.is_exact and r.compressed for r in res.results.values())
+        assert list(res.table.columns) == list(ctl.COMPARE_COLUMNS)
+        assert set(res.table["Nén"].str.startswith("png ×")) == {True}
+        assert set(res.table["Kiểu nhúng"]) == {"matching"}
+        frame = res.metrics_frame()
+        assert set(frame["codec"]) == {"png"} and frame["compressed"].all()
+        assert {"chi2_p", "change_rate", "bpp", "ct_len", "compress_ratio"} <= set(frame.columns)
+        panels = res.panels()
+        for name, (view, ct, stego) in panels.items():
+            assert ct.size == res.results[name].ciphertext_len < view.size
+        paths = ctl.export_compare_bundle(res, tmp_path / "exp")
+        assert (tmp_path / "exp" / "fig5_comparison_grid.png").is_file() and len(paths) == 14
+        assert pd.read_csv(tmp_path / "exp" / "compare_metrics.csv")["codec"].eq("png").all()
+
+    def test_compare_default_is_baseline(self, cfg, cover, small_secret):
+        res = run_compare_workflow(cover, small_secret, cfg, ciphers=("aes",))
+        r = res.results["aes"]
+        assert not r.is_improved and res.compression is None and res.stego_mode == "replacement"
+        assert res.table["Nén"].iloc[0] == "—"
+
+    def test_histograms_use_ciphertext_1d(self, improved):
+        """Histogram bars must sum to ct_len (never the zero-padded 2D view)."""
+        from src.ui import plots
+
+        res = improved[("aes", "png", "replacement", KEY_MODE_PAPER)]
+        assert res.compressed and res.encrypted_view.size > res.ciphertext_len
+        fig = plots.new_figure((9, 3))
+        plots.draw_triple_histograms(fig, res.cover_used_rgb, res.ciphertext_1d, res.stego_rgb)
+        assert sum(p.get_height() for p in fig.axes[1].patches) == res.ciphertext_len
+
+        fig5 = plots.new_figure((9, 7))
+        panels = {"aes": (res.encrypted_view, res.ciphertext_1d, res.stego_rgb)}
+        plots.draw_figure5(fig5, panels)
+        hist_ax = fig5.axes[1]  # rows: image, ciphertext histogram, stego histogram
+        assert sum(p.get_height() for p in hist_ax.patches) == res.ciphertext_len
+        legacy = plots.new_figure((9, 7))
+        plots.draw_figure5(legacy, {"aes": (res.encrypted_view, res.stego_rgb)})  # 2-tuple still OK
+        assert sum(p.get_height() for p in legacy.axes[1].patches) == res.encrypted_view.size
+
+
+# ----------------------------------------------------------------------- R-UI-7 bundle
+def _synthetic_improvement_csvs(folder: Path, n_images: int = 5) -> tuple[Path, Path]:
+    """Per-image + summary CSVs in the exact format of scripts.run_improvements_benchmark."""
+    from scripts import run_improvements_benchmark as bench
+
+    rng = np.random.default_rng(0)
+    variants = [(c, m) for c in ("none", "png") for m in ("replacement", "matching")]
+    text_cols = {"split", "class_name", "image_name", "cipher", "codec", "stego_mode", "secret_name"}
+    bool_cols = {"was_scaled_up", "exact_recovery", "compressed", "chi2_flagged"}
+    rows = []
+    for v_idx, (codec, mode) in enumerate(variants):
+        for c_idx, cipher in enumerate(CIPHER_ORDER):
+            for i in range(n_images):
+                row = {}
+                for col in bench.ALL_COLUMNS:
+                    if col in bool_cols:
+                        row[col] = True
+                    elif col not in text_cols:
+                        row[col] = float(rng.uniform(0.1, 1.0))
+                row.update(image_index=i, split="train" if i < 3 else "test",
+                           class_name="berry" if i % 2 else "bird", image_name=f"{i}.jpg",
+                           cipher=cipher, codec=codec, stego_mode=mode, secret_name="coins.png",
+                           secret_h=156, secret_w=156, num_lsb=1 + (codec == "png"),
+                           psnr=100.0 * v_idx + 10.0 * c_idx + i, mse=float(v_idx + 1))
+                rows.append(row)
+    details = pd.DataFrame(rows, columns=bench.ALL_COLUMNS)
+    folder.mkdir(parents=True, exist_ok=True)
+    d_path = folder / ctl.IMPROVEMENTS_DETAILS_CSV
+    details.to_csv(d_path, index=False)
+    summary = bench.build_ext_summary(details, list(CIPHER_ORDER), ["none", "png"],
+                                      ["replacement", "matching"])
+    s_path = folder / ctl.IMPROVEMENTS_SUMMARY_CSV
+    summary.to_csv(s_path, index=False)
+    return s_path, d_path
+
+
+class TestPhase7BenchmarkBundle:
+    def test_rui7_variant_filtering(self, tmp_path):
+        _synthetic_improvement_csvs(tmp_path / ctl.IMPROVEMENTS_DIR)
+        b = load_benchmark_bundle(tmp_path, improvements=True)
+        assert b.is_improvement and b.details is not None
+        assert b.details_path.name == ctl.IMPROVEMENTS_DETAILS_CSV
+        assert b.variants == [("none", "replacement"), ("none", "matching"),
+                              ("png", "replacement"), ("png", "matching")]
+        assert b.codecs == ["none", "png"] and b.stego_modes == ["replacement", "matching"]
+        assert b.variant == ("none", "replacement") and b.ciphers == list(CIPHER_ORDER)
+
+        # summary-based ours(): the selected variant's row, not the last row of the cipher
+        ours = b.ours()
+        assert ours["aes"]["psnr"] == pytest.approx(10.0 + 2.0)  # v=0, c=1, mean(i)=2
+        ov = b.overview()
+        assert ov["n_images"] == 5 and ov["n_runs"] == 15  # one variant: 5 images x 3 ciphers
+        assert ov["exact_rate"] == 1.0 and ov["config"].endswith("· none · replacement")
+
+        b.select_variant("png", "matching")  # v = 3
+        assert b.ours()["chaotic"]["psnr"] == pytest.approx(300.0 + 20.0 + 2.0)
+        assert b.overview()["n_images"] == 5 and b.overview()["n_runs"] == 15
+        assert "2-LSB" in b.overview()["config"]
+        comp = b.comparison_table()
+        assert len(comp) == 3 * len(ctl.TABLE2_METRICS)
+        assert comp[(comp.cipher == "aes") & (comp.metric == "mse")]["ours"].iloc[0] == 4.0
+
+        sub = b.filter_details("train", "bird")
+        assert set(sub["codec"]) == {"png"} and set(sub["stego_mode"]) == {"matching"}
+        assert set(sub["split"]) == {"train"} and set(sub["class_name"]) == {"bird"}
+        assert set(b.ours(sub)) == set(CIPHER_ORDER)
+        # passing the unfiltered details still never mixes variants
+        assert b.ours(b.details)["aes"]["psnr"] == pytest.approx(300.0 + 10.0 + 2.0)
+
+        with pytest.raises(ValueError):
+            b.select_variant("lzma", "matching")
+
+    def test_rui7_summary_only_and_choose_csv(self, tmp_path):
+        s_path, d_path = _synthetic_improvement_csvs(tmp_path)
+        b = load_benchmark_bundle(summary_path=s_path)  # details found next to the summary
+        assert b.details_path == d_path
+        d_path.unlink()
+        b = load_benchmark_bundle(summary_path=s_path)
+        assert b.details is None and b.is_improvement
+        ov = b.overview()
+        assert ov["n_images"] == 5 and ov["n_runs"] == 15
+        assert b.filter_details().empty
+
+    def test_rui7_baseline_details_ignored_for_improvement_summary(self, tmp_path):
+        s_path, d_path = _synthetic_improvement_csvs(tmp_path)
+        d_path.unlink()
+        pd.DataFrame({"cipher": ["aes"], "image_index": [0]}).to_csv(
+            tmp_path / "improvements.csv", index=False)  # no codec / stego_mode columns
+        b = load_benchmark_bundle(summary_path=s_path)
+        assert b.details is None and b.details_path is None
+
+    def test_rui7_baseline_bundle_unchanged(self):
+        b = load_benchmark_bundle()
+        assert not b.is_improvement and b.variant is None and b.variants == []
+        assert b.select_variant("png", "matching") is b and b.variant is None
+        assert b.ciphers == list(CIPHER_ORDER)
+        assert b.overview()["variant"] is None
+
+
+# ------------------------------------------------------------- widgets end-to-end (R-INT-4)
+class TestPhase7Widgets:
+    def test_tab1_compression_matching_png_tab2(self, cfg, tmp_path):
+        """Tab 1 (png + matching) -> save PNG -> Tab 2 opens it, no option -> 100 % match;
+        Tab 1 -> Tab 2 hand-off; Tab 3 with improvements; Tab 4 improvement CSV filters."""
+        from src.pipeline import save_stego_png
+        from src.ui.app_window import CT204App
+
+        root = _tk_root()
+        app = None
+        try:
+            app = CT204App(root, cfg, quiet_dialogs=True)
+            enc = app.tab_encrypt
+            assert enc.compression is None and enc.stego_mode == "replacement"  # yaml defaults
+            assert str(enc.codec_combo.cget("state")) == "disabled"
+            enc.set_improvements("png", "matching")
+            assert str(enc.codec_combo.cget("state")) == "readonly"
+            enc.key_selector.set_cipher("aes")
+            enc.key_selector.set_key(KEY_MODE_PASSPHRASE, "ct204-demo")
+            params = enc.collect_params()
+            assert params["compression"] == "png" and params["stego_mode"] == "matching"
+            enc.run()
+            _pump(root, app.runner)
+            res = enc.result
+            assert res is not None and res.is_exact and res.compressed and res.codec == "png"
+            assert res.stego_mode == "matching" and not res.was_scaled_up
+            values = enc.kpis.values()
+            assert any("→" in v and "×" in v for v in values)
+            assert any(v.endswith("%") for v in values)  # change rate badge
+            assert "png ×" in enc.improve_info.cget("text") and "χ² p" in enc.improve_info.cget("text")
+            assert enc.default_stego_filename() == "aes_png_matching_stego.png"
+
+            path = save_stego_png(tmp_path / enc.default_stego_filename(), res.stego_rgb)
+            dec = app.tab_decrypt
+            dec.key_selector.set_cipher("chaotic")  # filename guess must switch back to AES
+            dec.open_stego_path(path)
+            assert dec.key_selector.cipher_name == "aes"
+            dec.key_selector.set_key(KEY_MODE_PASSPHRASE, "ct204-demo")
+            dec.set_reference_secret(res.secret_gray)
+            assert dec.compress_label.cget("text") == "Phát hiện nén: —"
+            dec.decrypt()
+            _pump(root, app.runner)
+            out = dec.last_result
+            assert out.success and out.is_exact and out.recovery_mse == 0.0
+            assert dec.compress_label.cget("text") == "Phát hiện nén: Có (png)"
+            assert "KHÔI PHỤC HOÀN HẢO" in dec.banner.cget("text")
+
+            # wrong key on the compressed payload: friendly failure, no preview, no crash
+            dec.try_wrong_key()
+            _pump(root, app.runner)
+            assert dec.last_result.success is False and dec.banner.tone == "bad"
+            assert dec.last_result.stage in {"decrypt", "decompress"}
+
+            # Tab 1 -> Tab 2 hand-off with Chaotic + zlib (replacement)
+            enc.set_improvements("zlib", "replacement")
+            enc.key_selector.set_cipher("chaotic")
+            enc.key_selector.set_key(KEY_MODE_PAPER, None)
+            enc.run()
+            _pump(root, app.runner)
+            assert enc.result.codec == "zlib" and enc.result.is_exact
+            enc.send_to_decrypt()
+            dec.decrypt()
+            _pump(root, app.runner)
+            assert dec.last_result.success and dec.last_result.is_exact
+            assert dec.compress_label.cget("text") == "Phát hiện nén: Có (zlib)"
+            dec.try_wrong_key()  # chaotic wrong key -> decompress stage in the banner
+            _pump(root, app.runner)
+            assert dec.last_result.stage == "decompress"
+            assert "Giải nén thất bại" in dec.banner.cget("text")
+            assert "SAI KHÓA" in dec.banner.cget("text")
+
+            # back to the baseline: Tab 2 says "Không"
+            enc.set_improvements(None, "replacement")
+            enc.run()
+            _pump(root, app.runner)
+            assert not enc.result.is_improved
+            enc.send_to_decrypt()
+            dec.decrypt()
+            _pump(root, app.runner)
+            assert dec.compress_label.cget("text") == "Phát hiện nén: Không"
+
+            # Tab 3 with the improvement options
+            cmp_tab = app.tab_compare
+            cmp_tab.set_improvements("lzma", "matching")
+            assert cmp_tab.compression == "lzma" and cmp_tab.stego_mode == "matching"
+            cmp_tab.preset_var.set("156×156 — Bảng 2 (1-LSB)")
+            cmp_tab.run()
+            _pump(root, app.runner)
+            assert cmp_tab.result is not None and cmp_tab.result.compression == "lzma"
+            assert len(cmp_tab.table.rows()) == 3
+
+            # Tab 4: an improvement CSV enables the codec / stego_mode filters
+            s_path, _ = _synthetic_improvement_csvs(tmp_path / "bench")
+            bench = app.tab_benchmark
+            bench._load(summary_path=s_path)
+            _pump(root, app.runner)
+            assert bench.bundle.is_improvement
+            assert str(bench.codec_combo.cget("state")) == "readonly"
+            assert bench.codec_var.get() == "none" and bench.mode_var.get() == "replacement"
+            bench.codec_var.set("png")
+            bench.mode_var.set("matching")
+            bench._variant_changed()
+            assert bench.bundle.variant == ("png", "matching")
+            assert any("png · matching" in v for v in bench.kpis.values())
+            for chart in ("Phân bố PSNR / SSIM / Entropy Stego theo 5 lớp ảnh",
+                          "Phân bố thời gian mã hóa EncTime (µs) của 3 thuật toán"):
+                bench.chart_var.set(chart)
+                bench.refresh()
+            bench.load_default()  # baseline CSV: filters disabled neatly
+            _pump(root, app.runner, timeout=120)
+            assert not bench.bundle.is_improvement
+            assert str(bench.codec_combo.cget("state")) == "disabled"
+            assert bench.codec_var.get() == "— (CSV gốc)"
+            root.update()
+        finally:
+            if app is not None:
+                app.close()
+            else:
+                root.destroy()
 ```
 
 ---
