@@ -52,7 +52,7 @@ scikit-image \cite{vanderwalt2014} & 0.26.0 & SSIM cửa sổ Gauss; ảnh mẫu
 SciPy, pandas & 1.18.1, 2.3.3 & Thống kê, kiểm định $\chi^2$; tổng hợp kết quả benchmark ra CSV\\
 Matplotlib & 3.11.2 & Vẽ histogram và biểu đồ (giao diện OOP, không dùng \code{pyplot} trong GUI)\\
 Tkinter/ttk, Pillow & 8.6, 13.0.0 & Giao diện desktop; hiển thị ảnh\\
-pytest & 8.4.2 & Kiểm thử tự động (347 ca kiểm thử)\\
+pytest & 8.4.2 & Kiểm thử tự động (758 ca kiểm thử)\\
 PyInstaller & 6.22.3 & Đóng gói ứng dụng thành tệp \code{.exe}\\
 \bottomrule
 \end{tabularx}
@@ -177,7 +177,7 @@ nhất đến việc đối chiếu kết quả.
 \bottomrule
 \endfoot
 BM-01 & Không công bố kích thước ảnh ``coins''; mâu thuẫn giữa Hình~5 (3-LSB) và MSE $\approx 0.5$ ở Bảng~2 (1-LSB)
-      & Ảnh mẫu chuẩn hóa về $246\times300$ (đúng \code{coins.png} của MATLAB) để tái hiện Hình~4--5; hỗ trợ tham số \code{--secret-size 156 156} để tái hiện Bảng~2 ở chế độ 1-LSB\\
+      & Ảnh mẫu là \code{coins} của scikit-image thu về $246\times300$, tức chỉ trùng \emph{kích thước} với \code{coins.png} của MATLAB, không trùng nội dung; từ \muc{sec:phanhoi} dùng ảnh MATLAB thật. Hỗ trợ tham số \code{--secret-size 156 156} để tái hiện Bảng~2 ở chế độ 1-LSB\\
 BM-02 & Thứ tự trải phẳng byte (MATLAB theo cột, NumPy theo hàng)
       & Thống nhất thứ tự hàng (C-contiguous), kênh màu xen kẽ RGB $(H, W, 3)$ ở mọi bước\\
 BM-03 & Không công bố khóa, IV, seed; không rõ dùng một khóa hay khóa riêng cho mỗi ảnh
@@ -489,8 +489,10 @@ mục chương trình. Người dùng chỉ cần giải nén và chạy, không
 
 \section{Kiểm thử phần mềm}
 
-Hệ thống được kiểm thử tự động bằng pytest với tổng cộng \textbf{347 ca kiểm thử}
-(\bang{tab:tests}). Toàn bộ 347 ca đều đạt khi chạy trên môi trường ở \bang{tab:tech}. Các ca kiểm
+Hệ thống được kiểm thử tự động bằng pytest với tổng cộng \textbf{758 ca kiểm thử}
+(\bang{tab:tests}): 275 ca cho thư viện lõi của bản tái hiện, 144 ca cho giao diện, 293 ca cho hai cải
+tiến C1, C2 (\muc{sec:caitien}) và 46 ca cho phần đánh giá lại (\muc{sec:phanhoi}). Toàn bộ 758 ca
+đều đạt khi chạy trên môi trường ở \bang{tab:tech}. Các ca kiểm
 thử quan trọng nhất là kiểm thử khứ hồi (\tn{round-trip}): với mọi thuật toán, mọi kích thước ảnh
 (kể cả ảnh toàn 0, ảnh có kích thước là bội số của 8/16, ảnh lớn buộc phải phóng to ảnh phủ), ảnh
 khôi phục phải giống hệt ảnh gốc.
@@ -508,9 +510,18 @@ khôi phục phải giống hệt ảnh gốc.
 \code{test\_lsb.py}      & 71  & Đóng gói/kiểm tra header, CRC; chọn $k$; công thức phóng to; nhúng/trích khứ hồi; phát hiện ảnh hỏng; không có vòng lặp Python trên điểm ảnh\\
 \code{test\_metrics.py}  & 38  & MSE, PSNR, SSIM, NPCR, UACI, entropy, tương quan trên các ca đã biết đáp án; đo EncTime; chạy thử hai kịch bản \code{run\_single}, \code{run\_benchmark}\\
 \code{test\_pipeline.py} & 40  & Đầu -- cuối: ảnh khôi phục giống hệt (MSE $=0$); ghi/đọc PNG; từ chối lưu JPEG\\
-\code{test\_ui\_controller.py} & 72 & Nghiệp vụ giao diện: hai chế độ khóa, kiểm tra header, 4 kịch bản tấn công, xuất kết quả, luồng nền, chạy thử toàn bộ giao diện\\
+\code{test\_ui\_controller.py} & 144 & Nghiệp vụ giao diện: hai chế độ khóa, kiểm tra header, 4 kịch bản tấn công, xuất kết quả, luồng nền, chạy thử toàn bộ giao diện; các tùy chọn nén và kiểu nhúng\\
 \midrule
-\textbf{Tổng} & \textbf{347} & \textbf{Tất cả đều đạt}\\
+\multicolumn{3}{@{}l}{\textit{Cải tiến C1, C2 (\muc{sec:caitien})}}\\
+\code{test\_compression.py} & 110 & Nén/giải nén 3 codec, nhận biết blob theo độ dài, chống bom giải nén, kiểm tra PNG\\
+\code{test\_lsb\_matching.py} & 57 & LSB matching $\pm1$, OPAP; trích xuất không đổi; không có vòng lặp Python\\
+\code{test\_pipeline\_ext.py} & 109 & Đầu -- cuối với nén và kiểu nhúng; mặc định tắt cho kết quả trùng từng bit với bản tái hiện\\
+Các tệp khác & 17 & Kiểm định $\chi^2$, script khảo sát, manifest tái lập\\
+\midrule
+\multicolumn{3}{@{}l}{\textit{Đánh giá lại (\muc{sec:phanhoi})}}\\
+\code{test\_paper\_*.py} & 46 & RS/SPA/WS trên ảnh biết trước tải nhúng; KL, hiệu suất nhúng; AUC, $P_E$, bootstrap, Wilcoxon, Holm; hồi quy so với CSV cũ; chạy tiếp sau khi ngắt\\
+\midrule
+\textbf{Tổng} & \textbf{758} & \textbf{Tất cả đều đạt}\\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -518,3 +529,5 @@ khôi phục phải giống hệt ảnh gốc.
 \input{chapters/chuong3_ketqua}
 
 \input{chapters/chuong3_caitien}
+
+\input{chapters/chuong3_danhgialai}

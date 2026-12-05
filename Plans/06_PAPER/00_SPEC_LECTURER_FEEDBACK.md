@@ -126,21 +126,17 @@ Mỗi kịch bản (A và B) một bảng, tách riêng từng thuật toán; m�
 
    Mặc định giữ hành vi cũ.
 
-### F7 – Cập nhật báo cáo và slide
+### F7 – Cập nhật báo cáo
 - **Báo cáo LaTeX** (biên dịch trong bản sao tạm):
   - sửa câu BM-01 ("đúng `coins.png` của MATLAB" → mô tả trung thực ảnh thay thế, và ảnh MATLAB thật từ PF trở đi);
   - sửa số 347 test → 712 (hoặc ghi rõ phạm vi của từng số);
   - thêm bảng ablation (F4), mục chỉ số mới (F3), mục so sánh công bằng (F5), mục reshape (F6);
   - kết quả tái hiện cũ được giữ nguyên làm lịch sử, kết quả coins MATLAB đặt cạnh.
-- **Slide:**
-  - 1 slide bảng ablation (kịch bản B, AES, kèm phụ lục cho 3DES và Chaotic);
-  - 1 slide "Các chỉ số đánh giá";
-  - 1 slide "So sánh công bằng";
-  - 1 slide "Reshape/resize: R1–R4".
+- **Slide:** đã bỏ (2026-12-06, chủ dự án đã báo cáo xong, không làm slide mới).
 
 ## 4. Tiêu chí hoàn thành PF
 1. Đủ 4 ô ablation × 3 thuật toán × 8000 ảnh với coins MATLAB (AB-B) và kịch bản A (AB-A1); mọi lượt khôi phục chính xác.
 2. Các cột cũ của `run_ablation.py` **trùng** với CSV Phase 5/7 khi chạy lại bằng ảnh cũ (R-P8-FB-1).
 3. Có bảng ablation A và B, đủ khoảng tin cậy và kiểm định; cột BB có nhãn mức khớp.
-4. Báo cáo và slide có đủ 4 mục mới (F4–F6) và đã sửa câu BM-01.
+4. Báo cáo có đủ 4 mục mới (F4–F6) và đã sửa câu BM-01.
 5. Mọi số trong các mục mới truy được về CSV kèm manifest.

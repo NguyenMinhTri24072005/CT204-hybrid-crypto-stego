@@ -15,8 +15,8 @@ Python. Các kết quả chính gồm:
         đạt $\mathrm{MSE} \approx 0.5$ và PSNR $\approx \SI{51.15}{dB}$.
   \item \textbf{Về cài đặt}: xây dựng thư viện lõi gồm ba thuật toán mã hóa theo mẫu Strategy, lớp
         giấu tin LSB 1--3 bit vectơ hóa hoàn toàn bằng NumPy, header 16 byte tự mô tả cho phép bên
-        nhận giải mã chỉ từ ảnh stego và khóa, và bộ độ đo đánh giá kép. Hệ thống có 347 ca kiểm thử
-        tự động, tất cả đều đạt.
+        nhận giải mã chỉ từ ảnh stego và khóa, và bộ độ đo đánh giá kép. Hệ thống có 758 ca kiểm thử
+        tự động (275 ca cho thư viện lõi), tất cả đều đạt.
   \item \textbf{Về tái hiện}: xác định và giải quyết nhất quán mười điểm mù kỹ thuật của bài báo.
         Trên toàn bộ 8000 ảnh Linnaeus 5 (\num{24000} lượt chạy), \textbf{100\%} ảnh bí mật được khôi
         phục chính xác từng bit. MSE ($0.4956$), PSNR (\SI{51.18}{dB}) và NPCR ($\approx 99.6\%$) khớp
@@ -46,6 +46,13 @@ Python. Các kết quả chính gồm:
           \item Trên ảnh \code{coins} $246\times300$, cải tiến bỏ được bước phóng ảnh phủ, giảm từ 3-LSB
                 xuống 2-LSB và tăng PSNR thêm \SI{8.53}{dB}.
         \end{itemize}
+  \item \textbf{Về đánh giá lại theo góp ý} (\muc{sec:phanhoi}): dùng đúng ảnh \code{coins.png} của
+        MATLAB thay cho ảnh thay thế trước đây; lập bảng ablation bốn ô (gốc, + nén, + LSB matching,
+        + cả hai) cho hai kịch bản trên 8000 ảnh phủ, kèm khoảng tin cậy 95\% và kiểm định ghép cặp;
+        thêm các chỉ số tải nhúng, KL histogram, hiệu suất nhúng, PSNR quy về ảnh gốc và ba bộ phát
+        hiện RS, SPA, WS (AUC, $P_E$); liệt kê bốn chỗ đổi kích thước ảnh R1--R4. Kết quả: ở kịch bản B,
+        + Nén + matching tăng PSNR từ \SI{51.18}{dB} lên \SI{53.80}{dB} và đưa RS, SPA về mức đoán mò
+        ($P_E \approx 0.49$); nén giảm lượng tin phải giấu nhưng không tự che dấu vết LSB thay thế.
   \item \textbf{Về sản phẩm}: xây dựng ứng dụng desktop bốn tab chạy ngoại tuyến, gồm mã hóa và giấu
         tin, giải mã kèm phòng thí nghiệm tấn công, so sánh ba thuật toán, và bảng điều khiển kết quả
         8000 ảnh. Các tab đã hỗ trợ chọn codec, kiểu nhúng và xem kết quả khảo sát cải tiến. Ứng dụng
@@ -71,15 +78,18 @@ an toàn cho ứng dụng thực tế ở dạng hiện tại.
         phân tích.
   \item \textbf{Phạm vi khảo sát cải tiến}: do chi phí tính toán của nhiều tổ hợp, ma trận cải tiến
         (3 cipher $\times$ 4 codec $\times$ 2 kiểu nhúng) chỉ được đánh giá trên tập khảo sát đại diện
-        \textbf{N = 1000 ảnh phân tầng} (\code{--stride 8}). Em chưa chạy vét cạn trên 8000 ảnh cho
-        từng tổ hợp codec/kiểu nhúng; chỉ cấu hình được chọn \code{png + matching} được đối đầu trên
-        đủ 8000 ảnh.
+        \textbf{N = 1000 ảnh phân tầng} (\code{--stride 8}). Phần đánh giá lại đã chạy đủ bốn ô
+        \{\code{none}, \code{png}\} $\times$ \{thay thế, matching\} trên 8000 ảnh; \code{zlib} và
+        \code{lzma} vẫn chỉ có số liệu trên 1000 ảnh.
   \item C1 tạo ra các đánh đổi mới: rò rỉ độ dài bản mã theo độ phức tạp ảnh, mất khả năng khôi phục
         từng phần khi dữ liệu hỏng, và thêm $\approx$ \SI{2}{ms} mỗi ảnh cho bước nén.
-  \item Phần đánh giá phân tích giấu tin mới dùng kiểm định $\chi^2$, vốn chỉ nhạy với LSB thay thế. Sau
-        cải tiến, tỷ lệ bị phát hiện ($\approx 15\%$) vẫn cao hơn tỷ lệ báo nhầm của ảnh phủ sạch
-        ($4.58\%$). Em chưa thử các phương pháp mạnh hơn như phân tích RS \cite{fridrich2001}, bộ đặc
-        trưng SPAM/SRM \cite{pevny2010spam, fridrich2012rich} hay các bộ phân loại học sâu.
+  \item Các bộ phát hiện đã dùng ($\chi^2$, RS, SPA, WS) đều được thiết kế cho LSB thay thế. Em chưa
+        đánh giá C2 trước các bộ phát hiện dành riêng cho LSB matching \cite{ker2005}, bộ đặc trưng
+        SPAM/SRM \cite{pevny2010spam, fridrich2012rich} hay các bộ phân loại học sâu. RS, SPA, WS do em
+        tự cài đặt, đã kiểm tra trên ảnh biết trước tải nhúng nhưng chưa đối chiếu với một cài đặt tham
+        chiếu.
+  \item Thời gian ở phần đánh giá lại đo trên máy Colab, chỉ dùng để so các cấu hình với nhau. Kích
+        thước ảnh bí mật và đối tượng đo của Bảng~2 bài báo vẫn là suy luận, chưa được tác giả xác nhận.
 \end{itemize}
 
 \section{Hướng phát triển}
@@ -94,11 +104,12 @@ an toàn cho ứng dụng thực tế ở dạng hiện tại.
         trên toàn ảnh; sau đó đánh giá lại bằng phân tích vi sai đúng định nghĩa.
   \item \textbf{Cải tiến lớp giấu tin}: phát triển tiếp từ LSB matching đã cài đặt sang hoán vị vị
         trí nhúng bằng khóa và giấu tin thích nghi theo độ phức tạp vùng ảnh như S-UNIWARD
-        \cite{holub2014} và WOW \cite{holub2012wow}. Đánh giá bằng các bộ phát hiện bậc cao: phân tích
-        RS \cite{fridrich2001}, SPAM \cite{pevny2010spam}, SRM \cite{fridrich2012rich} và các bộ phân
-        loại học sâu.
-  \item \textbf{Mở rộng khảo sát}: chạy toàn bộ ma trận codec $\times$ kiểu nhúng trên đủ 8000 ảnh,
-        thay vì chỉ trên 1000 ảnh phân tầng, khi có đủ tài nguyên tính toán.
+        \cite{holub2014} và WOW \cite{holub2012wow}. Đánh giá bằng các bộ phát hiện bậc cao: SPAM
+        \cite{pevny2010spam}, SRM \cite{fridrich2012rich} và các bộ phân loại học sâu, theo đường cong
+        $P_E$ theo tải nhúng.
+  \item \textbf{Mở rộng khảo sát}: chạy các codec \code{zlib}, \code{lzma} trên đủ 8000 ảnh (bảng ablation
+        hiện chỉ có \code{png}); đánh giá trên ảnh phủ chưa từng nén (BOSSbase) để kiểm tra kết luận có
+        phụ thuộc bộ dữ liệu JPEG Linnaeus 5 hay không.
   \item \textbf{Tăng độ bền vững}: kết hợp mã sửa lỗi và nhúng trong miền DCT/DWT để thông điệp sống
         sót qua nén JPEG.
   \item \textbf{Mở rộng ứng dụng}: hỗ trợ ảnh bí mật màu, video và âm thanh như hướng phát triển mà

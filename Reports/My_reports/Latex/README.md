@@ -44,7 +44,12 @@ Chạy từ thư mục `SOURCES` (không sửa mã nguồn lõi):
 .\.venv\Scripts\python.exe ..\Reports\My_reports\Latex\tools\make_theory_figures.py
 .\.venv\Scripts\python.exe ..\Reports\My_reports\Latex\tools\run_experiments.py
 .\.venv\Scripts\python.exe ..\Reports\My_reports\Latex\tools\make_improvement_figures.py
+.\.venv\Scripts\python.exe ..\Reports\My_reports\Latex\tools\make_feedback_figures.py
 ```
+`make_feedback_figures.py` (Phase 8, góp ý N1–N4) chỉ đọc `SOURCES/results/paper/feedback/`, sinh
+`figures/generated/pf_*.png`, `tools/out/feedback.json` và chép nguyên văn các bảng `ablation_*.tex` vào
+`tables/generated/` cho mục "Đánh giá lại" (`chapters/chuong3_danhgialai.tex`) và Phụ lục B
+(`chapters/phuluc_ablation.tex`). Không sửa tay các bảng trong `tables/generated/`.
 `make_improvement_figures.py` (Phase 7) đọc `SOURCES/results/{benchmark_*, baseline_rerun/, improvements/}`
 và `tools/out/experiments.json`, rồi sinh `figures/generated/imp_*.png` cùng `tools/out/improvements.json`
 cho mục "Cải tiến đề xuất và đánh giá thực nghiệm" (`chapters/chuong3_caitien.tex`).

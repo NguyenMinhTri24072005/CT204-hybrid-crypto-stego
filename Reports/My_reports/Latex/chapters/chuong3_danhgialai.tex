@@ -1,0 +1,366 @@
+% =====================================================================
+%  Mục 3.x — Đánh giá lại theo nhận xét của giảng viên (Phase 8, giai đoạn PF)
+%  Số liệu: SOURCES/results/paper/feedback/ (Colab 8 vCPU, commit 4a6bdaf, 05/12/2026)
+%  Hình:    tools/make_feedback_figures.py → figures/generated/pf_*.png, tools/out/feedback.json
+%  Bảng:    tables/generated/ablation_*.tex (sinh bởi SOURCES/scripts/paper/build_ablation_tables.py)
+% =====================================================================
+\section{Đánh giá lại: từng đề xuất, chỉ số bổ sung và so sánh công bằng}
+\label{sec:phanhoi}
+
+Sau buổi báo cáo, giảng viên nhận xét đề tài và đề xuất tốt nhưng còn bốn điểm cần sửa
+(\bang{tab:pf-nhanxet}). Mục này trình bày cách em xử lý từng điểm. Phần mã nguồn mới chỉ \emph{đo}
+hệ thống (gói \code{SOURCES/evaluation/} và \code{SOURCES/scripts/paper/}); thuật toán mã hóa, giấu
+tin và hai cải tiến C1, C2 giữ nguyên.
+
+\begin{table}[H]
+\centering
+\caption{Bốn nhận xét của giảng viên và nơi xử lý}
+\label{tab:pf-nhanxet}
+\small
+\begin{tabularx}{\linewidth}{@{}P{0.8cm}LP{4.6cm}@{}}
+\toprule
+\thead{Mã} & \thead{Nhận xét} & \thead{Cách xử lý}\\
+\midrule
+N1 & Chưa có bảng so sánh \emph{từng đề xuất} với phương pháp gốc & Bảng ablation 4 ô (\muc{sec:pf-ablation})\\
+N2 & Chỉ số đánh giá còn ít, phần cuối chỉ có $\chi^2$ & 7 nhóm chỉ số mới (\muc{sec:pf-chiso})\\
+N3 & So sánh với tác giả chưa công bằng & Dùng đúng ảnh của tác giả (\muc{sec:pf-anhbimat}); nguyên tắc so sánh (\muc{sec:pf-congbang})\\
+N4 & Chưa nói rõ việc resize/reshape ảnh & Bảng R1--R4 và PSNR quy về ảnh gốc (\muc{sec:pf-resize})\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Trong mục này, bốn cấu hình được gọi ngắn như sau (cùng màu trên mọi hình):
+\begin{itemize}
+  \item \textbf{Gốc (TH)}: pipeline tái hiện bài báo, không nén, LSB thay thế;
+  \item \textbf{+ Nén png (+C1)}: thêm cải tiến C1, nén ảnh bí mật bằng \code{png} trước khi mã hóa;
+  \item \textbf{+ LSB matching (+C2)}: thêm cải tiến C2, nhúng bằng LSB matching (OPAP khi $k \ge 2$);
+  \item \textbf{+ Nén + matching (+C1+C2)}: dùng cả hai cải tiến.
+\end{itemize}
+Cột \textbf{BB} trong các bảng là số liệu Bảng~2 của bài báo gốc.
+
+% ---------------------------------------------------------------------
+\subsection{Dùng đúng ảnh bí mật của tác giả}
+\label{sec:pf-anhbimat}
+
+Khi rà soát lại, em phát hiện ảnh bí mật dùng trong các mục trước \textbf{không phải} ảnh của tác giả.
+Tệp \code{secret.png} được tạo bằng cách thu ảnh \code{coins} của scikit-image ($303\times384$) về
+$246\times300$. Ảnh này trùng \emph{kích thước} với \code{coins.png} của MATLAB nhưng khác nội dung:
+so với ảnh MATLAB thật, mỗi điểm ảnh lệch trung bình $60.4$ mức xám.
+
+Từ mục này, ảnh bí mật là \code{coins.png} thật của MATLAB Image Processing Toolbox
+($246\times300$, \code{uint8}, SHA-256 bắt đầu bằng \code{83b7c688}), lưu ở
+\path{SOURCES/data/sample/secret_matlab_coins.png}. Nguồn gốc và mã băm được ghi vào
+\code{secret\_provenance.json}. Hai kịch bản giữ như trước:
+\begin{itemize}
+  \item \textbf{Kịch bản A}: ảnh nguyên $246\times300$, \emph{không} resize (giống Hình~4--5 của bài báo);
+  \item \textbf{Kịch bản B}: ảnh thu về $156\times156$ bằng \code{INTER\_AREA} để bản mã vừa 1-LSB
+        (giống Bảng~2, xem BM-01). Đây là một phép resize có chủ đích và được ghi rõ ở R3
+        (\bang{tab:pf-resize}).
+\end{itemize}
+
+Với các chỉ số của bản tái hiện (TH), đổi ảnh gần như không đổi kết quả: bản mã là dữ liệu giả ngẫu
+nhiên nên MSE, PSNR và tải nhúng chỉ phụ thuộc độ dài bản mã. Nhưng với C1 thì khác hẳn, vì tỷ lệ nén
+phụ thuộc nội dung ảnh (\bang{tab:pf-tylenen}, \hinh{fig:pf-secret}). Ảnh MATLAB thật nén tốt hơn ảnh
+thay thế ở mọi codec, nên tải nhúng của + Nén png giảm còn $0.542$ bpp thay vì $0.660$ bpp. Các số liệu
+C1 ở \muc{sec:caitien} được giữ nguyên làm lịch sử; số liệu đúng với ảnh của tác giả là số ở mục này.
+
+\begin{table}[H]
+\centering
+\caption{Tỷ lệ nén (độ dài bản rõ thô / độ dài blob nén, gồm cả byte mã codec) của hai ảnh \code{coins}}
+\label{tab:pf-tylenen}
+\small
+\begin{tabular}{@{}llccc@{}}
+\toprule
+\thead{Ảnh bí mật} & \thead{Kích thước} & \thead{zlib} & \thead{lzma} & \thead{png}\\
+\midrule
+MATLAB thật & $246\times300$ (A) & 1.630 & 1.948 & 1.892\\
+Thay thế (scikit-image) & $246\times300$ (A) & 1.226 & 1.460 & 1.547\\
+MATLAB thật & $156\times156$ (B) & 1.622 & 1.899 & 1.829\\
+Thay thế (scikit-image) & $156\times156$ (B) & 1.180 & 1.390 & 1.500\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{pf_secret_old_vs_matlab}
+\caption{Ảnh \code{coins} MATLAB thật so với ảnh thay thế, kịch bản B, AES-128: (a) tỷ lệ nén theo
+codec; (b) tải nhúng khi nén \code{png}; (c) AUC của $\chi^2$ khi nén \code{png} (8000 ảnh phủ)}
+\label{fig:pf-secret}
+\end{figure}
+
+% ---------------------------------------------------------------------
+\subsection{Các phép biến đổi kích thước ảnh trong hệ thống}
+\label{sec:pf-resize}
+
+Bài báo chỉ viết ảnh phủ là $256\times256$, khi không đủ chỗ thì ảnh phủ ``được phóng to'', và dữ
+liệu giải mã được ``reshape'' về kích thước ảnh bí mật. Bài báo không nói phóng bao nhiêu, phóng bằng
+phép nội suy nào, ảnh bí mật kích thước bao nhiêu, hay MSE tính so với ảnh nào. Hệ thống của em có bốn
+chỗ làm thay đổi kích thước hoặc hình dạng ảnh (\bang{tab:pf-resize}).
+
+\begin{table}[H]
+\centering
+\caption{Bốn chỗ ảnh bị đổi kích thước hoặc hình dạng}
+\label{tab:pf-resize}
+\small
+\begin{tabularx}{\linewidth}{@{}P{0.7cm}P{3.0cm}P{3.2cm}P{2.1cm}L@{}}
+\toprule
+\thead{\#} & \thead{Vị trí} & \thead{Phép biến đổi} & \thead{Bài báo có nói?} & \thead{Ảnh hưởng}\\
+\midrule
+R1 & Giao diện, \code{normalize\_cover} & Ảnh phủ bất kỳ $\rightarrow$ $256\times256$ (\code{INTER\_AREA}) & Chỉ nói dữ liệu là $256\times256$
+   & Chỉ có trong giao diện; benchmark dùng ảnh Linnaeus 5 vốn đã $256\times256$. Ảnh stego không còn kích thước ảnh người dùng chọn; chỉ số tính so với ảnh đã thu nhỏ. Đây là điều thấy được khi demo bằng ảnh tự chọn\\
+R2 & \code{lsb.embed} & Khi 3-LSB không đủ: phóng ảnh phủ đẳng hướng tối thiểu ($256 \rightarrow 257$), bicubic & Có nói, không nói cách làm
+   & PSNR tính so với ảnh \emph{đã phóng} nên che phần méo do nội suy. Ảnh $257\times257$ có kích thước bất thường, tự nó là dấu hiệu đáng ngờ\\
+R3 & Ảnh bí mật (\code{--secret-size}) & Kịch bản B: $246\times300 \rightarrow 156\times156$ (\code{INTER\_AREA}) & Không nói
+   & Đổi nội dung ảnh, nên đổi tỷ lệ nén và mọi chỉ số của C1. Kịch bản A không resize\\
+R4 & Hiển thị bản mã (\code{ciphertext\_to\_image\_view}) & Xếp bản mã thành ảnh $H\times W$: cắt byte đệm PKCS\#7; khi có nén thì thêm số 0 \emph{chỉ để hiển thị} & Chỉ nói bước reshape khi khôi phục
+   & NPCR, UACI, entropy, tương quan của bản mã tính trên phần đã cắt; histogram bản mã nén dùng bản mã một chiều, không gồm số 0 đệm\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Để thấy phần méo mà R2 che đi, em thêm chỉ số \textbf{PSNR quy về ảnh gốc} (\code{psnr\_orig}):
+ảnh stego $257\times257$ được thu về $256\times256$ bằng \code{INTER\_AREA} rồi so với ảnh phủ gốc.
+Đây là phép đo xấp xỉ, vì bản thân phép thu nhỏ cũng gây sai số. Khi không có R2, \code{psnr\_orig}
+trùng PSNR thường. Trên 8000 ảnh của kịch bản A (\hinh{fig:pf-resize}), pipeline gốc báo
+\SI{37.90}{dB} nhưng chỉ còn \SI{34.80}{dB} khi quy về ảnh gốc. C1 rút bản mã đủ ngắn để nhúng 2-LSB,
+nên \textbf{bỏ được R2}: ảnh stego giữ $256\times256$ và PSNR đạt \SI{45.14}{dB}, cộng C2 (OPAP) đạt
+\SI{47.26}{dB}. Cột \code{size\_changed} trong CSV ghi lại việc ảnh stego bị đổi kích thước, để có thể
+coi đó là một dấu hiệu bị phát hiện.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.86\linewidth]{pf_scenario_A_resize}
+\caption{Kịch bản A (ảnh bí mật $246\times300$, 8000 ảnh phủ, AES-128): PSNR so với ảnh phủ đã dùng
+và PSNR quy về ảnh phủ gốc $256\times256$; dưới mỗi cột là số bit nhúng $k$ và kích thước ảnh stego}
+\label{fig:pf-resize}
+\end{figure}
+
+% ---------------------------------------------------------------------
+\subsection{Bộ chỉ số đánh giá bổ sung}
+\label{sec:pf-chiso}
+
+PoV $\chi^2$ \cite{westfeld2000} chỉ nhạy với LSB \emph{thay thế}. Vì vậy việc LSB matching vượt qua
+$\chi^2$ là điều biết trước \cite{ker2005}, chưa chứng minh được C2 khó bị phát hiện. Em bổ sung các
+chỉ số ở \bang{tab:pf-chiso}. Mọi chỉ số đều được tính cho cả ảnh stego và \emph{ảnh phủ sạch}, để biết
+bộ phát hiện báo nhầm bao nhiêu.
+
+\begin{table}[H]
+\centering
+\caption{Các chỉ số bổ sung}
+\label{tab:pf-chiso}
+\small
+\begin{tabularx}{\linewidth}{@{}P{3.4cm}LP{4.0cm}@{}}
+\toprule
+\thead{Chỉ số} & \thead{Định nghĩa} & \thead{Trả lời câu hỏi}\\
+\midrule
+Tải nhúng (bpp) & $8\,\mathrm{ct\_len} / (3 H_c W_c)$ bit trên mỗi giá trị kênh & Nhúng nhiều hay ít?\\
+Tỷ lệ giá trị bị đổi & Số giá trị kênh bị đổi / $3 H_c W_c$ & Ảnh phủ bị chạm bao nhiêu?\\
+Hiệu suất nhúng & (bit bản mã + 128 bit header) / số giá trị bị đổi & Mỗi thay đổi mang bao nhiêu bit?\\
+KL histogram & $\mathrm{KL}(P_\text{phủ} \,\|\, P_\text{stego})$ trên histogram 256 mức, gộp 3 kênh, $\log_2$ & Histogram bị lệch bao nhiêu?\\
+PSNR quy về ảnh gốc & \muc{sec:pf-resize} & Méo thật khi có R2\\
+RS, SPA, WS: $\hat p$ & Ước lượng tải nhúng của ba bộ phát hiện chuyên biệt RS \cite{fridrich2001}, SPA \cite{dumitrescu2003spa}, WS \cite{fridrich2004ws, ker2008ws}; tính từng kênh rồi lấy trung bình & Bộ phát hiện ``thấy'' bao nhiêu tin?\\
+AUC, $P_E$ & Phân biệt ảnh phủ sạch với ảnh stego dựa trên $\hat p$ hoặc giá trị $p$ của $\chi^2$ & Bị phát hiện dễ đến đâu?\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\textbf{AUC và $P_E$.} $P_E = \min_\text{ngưỡng} (P_\text{FA} + P_\text{MD})/2$ là sai số của bộ phát
+hiện tốt nhất, với $P_\text{FA}$ là tỷ lệ báo nhầm ảnh sạch và $P_\text{MD}$ là tỷ lệ bỏ sót ảnh
+stego. $P_E = 0.5$ và AUC $= 0.5$ nghĩa là bộ phát hiện chỉ đoán mò. $P_E$ được tính qua 10 lần chia
+ngẫu nhiên 50/50 \emph{theo ảnh phủ}: ngưỡng chọn trên nửa huấn luyện, đo trên nửa còn lại, nên cùng
+một ảnh phủ không thể vừa ở phần chọn ngưỡng vừa ở phần đo. Kết quả ghi trung bình $\pm$ độ lệch chuẩn.
+
+\textbf{Thống kê.} Mỗi trung bình có khoảng tin cậy 95\% bằng bootstrap theo ảnh phủ
+\cite{efron1993bootstrap} (\num{10000} lần lấy mẫu lại; \num{2000} lần cho AUC). Chênh lệch của mỗi
+cải tiến so với TH được kiểm định bằng Wilcoxon ghép cặp theo ảnh phủ \cite{wilcoxon1945}, hiệu chỉnh
+Holm \cite{holm1979} trong mỗi bảng. AUC và $P_E$ không có kiểm định ghép cặp vì chúng là số của cả tập,
+không phải của từng ảnh.
+
+\textbf{Mức kiểm chứng.} RS, SPA, WS do em tự cài đặt. Chúng được kiểm tra trên ảnh biết trước tải
+nhúng: $\hat p$ bám đúng tải nhúng thật và gần 0 trên ảnh sạch. Chúng \textbf{chưa được đối chiếu với
+một cài đặt tham chiếu} (như Aletheia), nên các con số chỉ nên dùng để so sánh giữa các cấu hình.
+
+% ---------------------------------------------------------------------
+\subsection{Nguyên tắc so sánh công bằng}
+\label{sec:pf-congbang}
+
+Các so sánh trước có bốn điểm chưa công bằng: dùng sai ảnh bí mật; C1 làm hai bên nhúng lượng tin
+khác nhau ($0.99$ so với $0.54$ bpp); số liệu bài báo đo bằng MATLAB với nhiều chi tiết không công
+bố; và hai loại khẳng định ``tái hiện đúng'' với ``cải tiến tốt hơn'' bị trộn lẫn. Em áp dụng các
+nguyên tắc sau:
+\begin{enumerate}
+  \item \textbf{Tách hai loại khẳng định.} Cột BB chỉ dùng để trả lời ``bản tái hiện có khớp bài
+        báo không'', bằng nhãn mức khớp trên dòng TH: \emph{Khớp} khi số bài báo nằm trong khoảng tin cậy
+        95\%, \emph{Sát} khi chênh lệch tương đối dưới $1\%$, còn lại là \emph{Lệch}. Cải tiến chỉ được
+        so với TH.
+  \item \textbf{Mốc của cải tiến là TH chạy cùng điều kiện}: cùng 8000 ảnh phủ, cùng ảnh bí mật, cùng
+        khóa, cùng máy, cùng đợt chạy; so từng cặp ảnh. Không so cải tiến với số của bài báo.
+  \item \textbf{C1 là dịch điểm làm việc.} C1 làm bản mã ngắn đi, nên nhúng ít bit hơn. PSNR tăng là
+        hệ quả trực tiếp của việc nhúng ít hơn, không phải vì cách nhúng tốt hơn. Vì vậy mọi bảng đều ghi
+        kèm tải nhúng (bpp).
+  \item \textbf{C2 được so ở cùng tải nhúng.} Ở $k = 1$, C2 đổi đúng các giá trị mà LSB thay thế đổi,
+        cùng độ lớn $\pm1$, nên MSE và PSNR trùng tuyệt đối; khác biệt chỉ nằm ở khả năng bị phát hiện.
+  \item \textbf{Thời gian chỉ so trong cùng một lượt chạy.} Thời gian ở mục này đo trên máy Colab,
+        nên chỉ dùng để so các cấu hình với nhau. Không so với \SI{3.55}{ms} của bài báo hay với số
+        đo trên laptop ở \muc{sec:ketqua}.
+\end{enumerate}
+
+% ---------------------------------------------------------------------
+\subsection{Thiết kế thực nghiệm}
+
+Một script mới (\code{scripts/paper/run\_ablation.py}) chạy đủ 4 ô $\times$ 3 thuật toán cho mỗi ảnh
+phủ. Script gọi lại đúng hàm \code{run\_pipeline\_ext} của cải tiến (không sửa), ghi đủ các cột cũ
+và tính thêm các chỉ số mới ngay trong lúc chạy. Các lượt chạy nằm ở \bang{tab:pf-runs}.
+
+\begin{table}[H]
+\centering
+\caption{Các lượt chạy của phần đánh giá lại (Colab 8 vCPU, commit \code{4a6bdaf}, mã nguồn sạch)}
+\label{tab:pf-runs}
+\small
+\begin{tabularx}{\linewidth}{@{}P{2.0cm}LP{1.6cm}P{2.4cm}@{}}
+\toprule
+\thead{Lượt} & \thead{Nội dung} & \thead{Số lượt} & \thead{Thời gian}\\
+\midrule
+AB-B & Kịch bản B, coins MATLAB $156\times156$, 8000 ảnh phủ $\times$ 4 ô $\times$ 3 thuật toán & \num{96000} & 1 giờ 29 phút (1 tiến trình)\\
+AB-A8000 & Kịch bản A, coins MATLAB $246\times300$, 8000 ảnh phủ & \num{96000} & 2 giờ 05 phút (8 tiến trình)\\
+AB-A1 & Kịch bản A trên ảnh phủ mẫu, 4 codec $\times$ 2 kiểu nhúng & \num{24} & vài giây\\
+AB-Bold & Kịch bản B với ảnh coins \emph{thay thế} cũ: kiểm tra hồi quy và đối chiếu & \num{96000} & 1 giờ 56 phút (8 tiến trình)\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Các bước kiểm soát:
+\begin{itemize}
+  \item Trước khi chạy, cả 8000 ảnh phủ được kiểm tra SHA-256 để chắc chắn trùng bộ ảnh đã dùng ở các
+        mục trước.
+  \item AB-B chạy 1 tiến trình để cột thời gian không bị nhiễu do nhiều tiến trình tranh CPU.
+  \item \textbf{Kiểm tra hồi quy}: với ảnh cũ, các cột của AB-Bold được so với bốn CSV đã có
+        (\num{24000} dòng của pipeline gốc, \num{24000} dòng \code{png + matching}, \num{3000} dòng
+        \code{png + replacement} và \num{1000} dòng \code{none + matching}). Kết quả: \textbf{0 ô lệch}.
+        Như vậy mã đo mới không làm thay đổi kết quả cũ.
+  \item Trên toàn bộ \num{288024} lượt, \textbf{100\%} ảnh bí mật được khôi phục chính xác từng bit.
+\end{itemize}
+
+% ---------------------------------------------------------------------
+\subsection{Bảng ablation kịch bản B}
+\label{sec:pf-ablation}
+
+\bang{tab:ablation-b-aes} đặt bài báo, bản tái hiện và từng đề xuất cạnh nhau trên cùng bộ chỉ số
+(AES-128). 3DES và Chaotic cho kết quả gần như trùng, xem \bang{tab:ablation-b-3des} và
+\bang{tab:ablation-b-chaotic} ở phụ lục~\ref{chap:pl-ablation}.
+
+\textbf{Bản tái hiện so với bài báo.} MSE, PSNR, SSIM, NPCR và UACI của bản mã đều \emph{Sát} số bài
+báo (lệch dưới $1\%$). Các dòng \emph{Lệch} đều giải thích được:
+\begin{itemize}
+  \item Tương quan: cả hai đều $\approx 0$; nhãn \emph{Lệch} chỉ do so sánh tương đối với một số rất
+        nhỏ.
+  \item NPCR và UACI tính giữa ảnh phủ và ảnh stego chỉ là $49.6\%$ và $0.19\%$, rất xa $99.6\%$ và
+        $30.8\%$ của bài báo. Vậy hai chỉ số này của bài báo được đo giữa ảnh bí mật và bản mã, đúng
+        như giả thuyết ở BM-08.
+  \item Entropy: bản mã đạt $7.99$, ảnh stego trung bình 8000 ảnh đạt $7.47$, đều khác $7.05$ của bài
+        báo. Đối tượng bài báo dùng để đo entropy vẫn chưa xác định được.
+\end{itemize}
+
+\textbf{+ Nén png (C1)} (\hinh{fig:pf-quality}): tải nhúng giảm từ $0.991$ xuống $0.542$ bpp ($-45\%$),
+nên MSE và KL histogram giảm gần một nửa, PSNR tăng \SI{2.62}{dB}. Tỷ lệ bị $\chi^2$ gắn cờ giảm từ
+$99.9\%$ xuống $33.2\%$. Nhưng RS, SPA, WS vẫn phát hiện gần như tuyệt đối (AUC $0.99$--$1.00$): ước
+lượng $\hat p$ chỉ dịch từ $\approx 1$ về $\approx 0.55$, xấp xỉ tải nhúng mới, và vẫn tách hẳn khỏi
+ảnh sạch (\hinh{fig:pf-phat}). Nén giảm \emph{lượng} tin phải giấu, không che được \emph{dấu vết} của
+LSB thay thế.
+
+\textbf{+ LSB matching (C2)}: MSE, PSNR, tỷ lệ bị đổi trùng tuyệt đối TH (chênh lệch $0$, ``ns''). RS và
+SPA về mức đoán mò ($P_E = 0.49$ và $0.48$). WS và $\chi^2$ vẫn phân biệt được một phần (AUC $0.70$ và
+$0.69$, $P_E = 0.35$ và $0.36$).
+
+\textbf{+ Nén + matching (C1+C2)} tốt nhất ở mọi chỉ số: PSNR \SI{53.80}{dB}, RS và SPA ở mức đoán mò,
+AUC của WS giảm còn $0.63$ và của $\chi^2$ còn $0.65$ (\hinh{fig:pf-detect}).
+
+\textbf{Giới hạn của kết luận về phát hiện.} RS, SPA và WS, giống $\chi^2$, đều được thiết kế để phát
+hiện LSB \emph{thay thế}. Kết quả trên cho thấy C2 vô hiệu hóa \emph{nhóm} bộ phát hiện này, nhưng
+chưa cho thấy C2 an toàn trước các bộ phát hiện dành riêng cho LSB matching (phân tích histogram
+\cite{ker2005}) hay các bộ đặc trưng SPAM/SRM \cite{pevny2010spam, fridrich2012rich}. Ở +C1, AUC của RS
+($0.99$) cao hơn TH ($0.94$); nguyên nhân là ở TH, $\hat p$ của RS phân tán mạnh, một số ảnh cho giá trị
+vượt ngoài $[-0.3;\ 1.3]$ (dồn về hai mép trên \hinh{fig:pf-phat}). Điều này không có nghĩa nén làm ảnh
+dễ bị phát hiện hơn.
+
+\bangablation{tables/generated/ablation_B_aes}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{pf_ablation_quality}
+\caption{Kịch bản B, AES-128, 8000 ảnh: tải nhúng, PSNR và KL histogram của bốn cấu hình (vạch lỗi:
+khoảng tin cậy 95\%)}
+\label{fig:pf-quality}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{pf_detect_auc}
+\caption{AUC của bốn bộ phát hiện khi phân biệt ảnh phủ sạch với ảnh stego (AES-128, 8000 ảnh;
+đường đứt: AUC $= 0.5$, đoán mò; vạch lỗi: khoảng tin cậy 95\%)}
+\label{fig:pf-detect}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{pf_phat_dist}
+\caption{Phân bố $\hat p$ của RS và WS trên ảnh phủ sạch (đường xám) và ảnh stego (cột màu), kịch bản
+B, AES-128, 8000 ảnh; TB: trung bình $\hat p$ trên ảnh stego; giá trị ngoài $[-0.3;\ 1.3]$ được dồn về
+hai mép}
+\label{fig:pf-phat}
+\end{figure}
+
+\textbf{Thời gian} (\hinh{fig:pf-time}). Bước nén \code{png} tốn $\approx$ \SI{4.3}{ms} mỗi ảnh trên
+máy Colab, chiếm gần hết tổng thời gian của các cấu hình có C1. Vì bản rõ ngắn đi, EncTime của 3DES
+giảm từ \SI{1287}{\micro s} xuống \SI{779}{\micro s}; với Chaotic, EncTime gần như không đổi
+(\SI{16}{\micro s}). C2 gần như không làm tăng thời gian (AES: thêm \SI{2.4}{\micro s}).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{pf_time}
+\caption{Kịch bản B, 1 tiến trình, Colab: (a) EncTime; (b) tổng thời gian nén và mã hóa (thang log,
+\si{\micro s} mỗi ảnh)}
+\label{fig:pf-time}
+\end{figure}
+
+% ---------------------------------------------------------------------
+\subsection{Kịch bản A trên 8000 ảnh}
+
+Kịch bản A dùng ảnh bí mật nguyên $246\times300$ như Hình~4--5 của bài báo. Bản mã \num{73808} byte
+buộc pipeline gốc dùng 3-LSB và phóng ảnh phủ (R2). \bang{tab:ablation-a8000-aes} cho kết quả trên đủ
+8000 ảnh phủ.
+
+\bangablation{tables/generated/ablation_A8000_aes}
+
+\begin{itemize}
+  \item \textbf{C1 bỏ được R2}: bản mã nén còn \num{39008} byte, vừa 2-LSB; tải nhúng giảm từ $2.98$
+        xuống $1.59$ bpp; PSNR tăng từ \SI{37.90}{dB} lên \SI{45.14}{dB} (so với ảnh gốc: từ
+        \SI{34.80}{dB}).
+  \item \textbf{C2 ở $k \ge 2$ là OPAP}: giảm méo (PSNR \SI{40.53}{dB} khi không nén, \SI{47.26}{dB} khi
+        có nén) nhưng chống phát hiện yếu hơn ở kịch bản B: AUC của $\chi^2$ là $0.86$ và của WS là
+        $0.77$ khi không nén.
+  \item Ở tải nhúng cao như vậy, chỉ cấu hình + Nén + matching đưa RS và SPA về mức đoán mò; $\chi^2$
+        ($0.74$) và WS ($0.71$) vẫn phát hiện được một phần.
+\end{itemize}
+Ảnh phủ mẫu của bài báo (lượt AB-A1, một ảnh) cho cùng xu hướng: PSNR \SI{37.91}{dB} so với ảnh đã
+phóng, \SI{33.73}{dB} khi quy về ảnh gốc.
+
+% ---------------------------------------------------------------------
+\subsection{Tóm tắt phần đánh giá lại}
+
+\begin{itemize}
+  \item \textbf{N1}: đã có bảng ablation đủ bốn ô cho cả hai kịch bản và ba thuật toán, trên 8000 ảnh
+        phủ, kèm khoảng tin cậy và kiểm định.
+  \item \textbf{N2}: thêm tải nhúng, tỷ lệ đổi, hiệu suất nhúng, KL histogram, PSNR quy về ảnh gốc, ba
+        bộ phát hiện RS, SPA, WS cùng AUC và $P_E$.
+  \item \textbf{N3}: dùng đúng ảnh \code{coins.png} của MATLAB; tách khẳng định ``tái hiện'' và ``cải
+        tiến''; so cải tiến với TH cùng điều kiện; luôn ghi kèm tải nhúng.
+  \item \textbf{N4}: liệt kê bốn chỗ đổi kích thước R1--R4; đo được phần méo R2 che đi
+        ($\approx$ \SI{3}{dB}); C1 bỏ được R2.
+\end{itemize}
+Kết luận về cải tiến được điều chỉnh cho đúng: \textbf{C1 giảm lượng tin phải giấu}, nhờ đó giảm méo
+và bỏ được bước phóng ảnh, nhưng không tự che giấu dấu vết. \textbf{C2 vô hiệu hóa nhóm bộ phát hiện
+dành cho LSB thay thế} ở tải $\le 1$ bpp, nhưng chưa được đánh giá trước các bộ phát hiện mạnh hơn.
+Hai việc còn lại là đối chiếu RS, SPA, WS với cài đặt tham chiếu và hỏi tác giả về kích thước ảnh bí
+mật cùng đối tượng đo của Bảng~2.

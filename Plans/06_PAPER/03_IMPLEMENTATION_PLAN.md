@@ -21,7 +21,7 @@ P0 Đóng Phase 7 + mốc ─► PF Sửa theo nhận xét giảng viên (ablati
 | Giai đoạn | Đầu ra chính | Thời gian làm (gồm viết code và kiểm chứng) | Thời gian máy |
 |---|---|---|---|
 | P0 | Phase 7 đóng sổ, tag mốc, khung `configs/paper.yaml`, `.gitignore` | 0.5 buổi | — |
-| PF | Ablation 4 ô × 3 thuật toán với coins MATLAB; RS/SPA/WS, KL, hiệu suất nhúng; bảng ablation A/B; mục reshape và so sánh công bằng trong báo cáo và slide | 2–3 ngày (code chỉ số rẻ: 0.5–1 ngày) | **≈ 2–2.5 giờ** (AB-B + AB-A1) |
+| PF | Ablation 4 ô × 3 thuật toán với coins MATLAB; RS/SPA/WS, KL, hiệu suất nhúng; bảng ablation A/B; mục reshape và so sánh công bằng trong báo cáo | 2–3 ngày (code chỉ số rẻ: 0.5–1 ngày) | **≈ 2–2.5 giờ** (AB-B + AB-A1) |
 | P1 | BOSSbase đã kiểm, danh sách SHA-256, báo cáo spike | 0.5–1 ngày | vài giờ |
 | P2 | `embed_sim.py`, HCF-COM, ALE, test | 1–2 ngày | — |
 | P3 | `features_spam.py`, `ensemble.py`, test | 1.5–2 ngày | — |
@@ -62,7 +62,7 @@ Spec: [00_SPEC_LECTURER_FEEDBACK](./00_SPEC_LECTURER_FEEDBACK.md). Thứ tự l�
 | PF-7 | **Chạy thật** AB-A1 (vài giây) và AB-B (≈ 2–2.5 giờ, chạy nền; có thể 2 tiến trình chia theo thuật toán). Tùy chọn: AB-Bold, AB-A8000 (chạy thử 50 ảnh trước) | `results/paper/feedback/<run set>/` | F2 |
 | PF-8 | Bảng ablation A và B (CSV + `.tex`), có khoảng tin cậy, kiểm định và nhãn mức khớp với Bảng 2 | `scripts/paper/build_ablation_tables.py` → `results/paper/feedback/ablation_{A,B}.csv` và `tables/*.tex` | F4 |
 | PF-9 | Báo cáo: sửa câu BM-01 và số 347 test; thêm các mục ablation, chỉ số, so sánh công bằng, reshape | `Reports/My_reports/Latex/chapters/*.tex` (biên dịch trong bản sao tạm) | F5, F6, F7 |
-| PF-10 | Slide: 4 slide mới (ablation, chỉ số, so sánh công bằng, reshape) | qua dàn ý; chủ dự án chọn người dựng slide | F7 |
+| ~~PF-10~~ | ~~Slide: 4 slide mới~~ — **đã bỏ** (2026-12-06, đã báo cáo xong) | — | — |
 | PF-11 | (tùy chọn, chủ dự án duyệt) UI hiển thị kích thước gốc và kích thước đang dùng; tùy chọn "không cho phóng ảnh phủ" | `src/ui/*`, `tests/test_ui_controller.py` | F6 |
 
 **Xong khi:** đạt §4 của spec 00 và các test R-P8-FB-* qua.

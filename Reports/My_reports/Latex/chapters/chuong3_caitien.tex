@@ -128,6 +128,8 @@ bit. Toàn bộ phân tích có trong notebook \code{SOURCES/notebooks/improveme
 \subsection{Giai đoạn 0: minh họa trên ảnh \texttt{coins}}
 
 \bang{tab:imp-coins} và \hinh{fig:imp-coins} cho thấy tác động rõ nhất của C1 trên ảnh bí mật lớn.
+Toàn bộ mục này dùng ảnh \code{coins} thay thế (của scikit-image). Ảnh \code{coins.png} thật của MATLAB
+nén tốt hơn (\code{png}: $1.89$ thay vì $1.55$); kết quả với ảnh thật nằm ở \muc{sec:phanhoi}.
 \begin{itemize}
   \item Nén \code{png} giảm bản mã từ \num{73808} xuống \num{47712} byte (tỷ lệ $1.55$). Bản mã vừa
         2-LSB, nên hệ thống \textbf{bỏ được bước phóng ảnh phủ} và giảm từ 3-LSB xuống 2-LSB.
@@ -408,8 +410,8 @@ Dòng khóa Chaotic vẫn bị dùng lại
 Giới hạn của $\chi^2$ (C2)
   & PoV $\chi^2$ chỉ nhạy với LSB \emph{thay thế}, nên vượt qua $\chi^2$ \textbf{không} có nghĩa là an
     toàn. LSB matching ở tải $\approx 0.66$ bpp vẫn có thể bị phát hiện bằng phân tích histogram
-    \cite{ker2005}, phân tích RS \cite{fridrich2001} và các bộ đặc trưng SPAM/SRM
-    \cite{pevny2010spam, fridrich2012rich}.\\
+    \cite{ker2005} và các bộ đặc trưng SPAM/SRM \cite{pevny2010spam, fridrich2012rich}. Phần đánh giá
+    lại bằng RS, SPA, WS nằm ở \muc{sec:phanhoi}.\\
 Phạm vi thực nghiệm
   & Ma trận đầy đủ codec $\times$ kiểu nhúng chỉ được khảo sát trên 1000 ảnh phân tầng. Riêng cấu hình
     được chọn được đánh giá trên đủ 8000 ảnh.\\

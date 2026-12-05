@@ -31,7 +31,7 @@ PF trả lời sớm một phần RQ1 (đối chiếu với ảnh coins MATLAB t
 
 | Thứ tự đọc | Tệp | Nội dung |
 |---|---|---|
-| 0 | [00_SPEC_LECTURER_FEEDBACK.md](./00_SPEC_LECTURER_FEEDBACK.md) | **Đọc trước.** Phân tích 4 nhận xét của giảng viên (N1–N4) kèm bằng chứng trong mã và số liệu; các bản sửa F1–F7 (coins MATLAB thật, ablation 4 ô, chỉ số KL/hiệu suất nhúng/RS/SPA/WS, bảng ablation, nguyên tắc công bằng, minh bạch reshape R1–R4, cập nhật báo cáo và slide); tiêu chí hoàn thành giai đoạn PF |
+| 0 | [00_SPEC_LECTURER_FEEDBACK.md](./00_SPEC_LECTURER_FEEDBACK.md) | **Đọc trước.** Phân tích 4 nhận xét của giảng viên (N1–N4) kèm bằng chứng trong mã và số liệu; các bản sửa F1–F7 (coins MATLAB thật, ablation 4 ô, chỉ số KL/hiệu suất nhúng/RS/SPA/WS, bảng ablation, nguyên tắc công bằng, minh bạch reshape R1–R4, cập nhật báo cáo; phần slide đã bỏ); tiêu chí hoàn thành giai đoạn PF |
 | 1 | [01_SPEC_STEGANALYSIS.md](./01_SPEC_STEGANALYSIS.md) | Bộ mô phỏng nhúng, bộ phát hiện chuyên biệt (RS, SPA, WS, HCF-COM, ALE, PoV χ²), đặc trưng SPAM/SRM, ensemble classifier, giao thức P_E/AUC |
 | 2 | [02_SPEC_FAIR_COMPARISON.md](./02_SPEC_FAIR_COMPARISON.md) | Nguyên tắc so sánh công bằng, các thí nghiệm E1–E7, thống kê, cách đối chiếu với tác giả gốc, nguy cơ sai lệch |
 | 3 | [03_IMPLEMENTATION_PLAN.md](./03_IMPLEMENTATION_PLAN.md) | Kế hoạch P0 → PF → P1 → P7, tệp tạo mới, cổng quyết định G1–G3, ước lượng công sức |

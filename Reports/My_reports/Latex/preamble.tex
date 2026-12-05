@@ -216,6 +216,8 @@
 \usepackage{pifont}
 % ô tiêu đề bảng có nền
 \newcommand{\thead}[1]{\textbf{#1}}   % hàng tiêu đề bảng: in đậm, không tô nền
+% ô nhiều dòng (thay gói makecell, không có trong TeX Live đang dùng); bảng ablation sinh tự động dùng lệnh này
+\providecommand{\makecell}[1]{\begin{tabular}[c]{@{}c@{}}#1\end{tabular}}
 % khối ghi chú: một khung nền nhạt có tiêu đề in đậm
 \newsavebox{\ghichubox}
 \newenvironment{ghichu}[1][Nhận xét]{%
@@ -227,3 +229,14 @@
   {\end{minipage}\end{lrbox}%
   {\setlength{\fboxsep}{6pt}\fcolorbox{codeframe}{codebg}{\usebox{\ghichubox}}}%
   \par\smallskip}
+
+% ---------------------------------------------------------------- bảng ablation sinh tự động
+% Bảng ablation (tables/generated/*.tex) ghi mỗi ô dạng \makecell{giá trị\\chênh lệch}. Để cả bảng
+% vừa một trang, \bangablation đặt giá trị và chênh lệch trên cùng một dòng; tệp sinh tự động giữ nguyên.
+\newcommand{\bangablation}[1]{\begingroup
+  \renewcommand{\makecell}[1]{\begingroup\def\\{\,}\let\scriptsize\tiny##1\endgroup}%
+  \renewcommand{\arraystretch}{1.05}%
+  \let\pfoldtabular\tabular\let\pfoldendtabular\endtabular
+  \renewenvironment{tabular}{\begin{adjustbox}{max width=\linewidth}\pfoldtabular}%
+                            {\pfoldendtabular\end{adjustbox}}%
+  \input{#1}\endgroup}
