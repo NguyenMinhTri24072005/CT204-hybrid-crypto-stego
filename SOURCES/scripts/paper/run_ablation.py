@@ -427,10 +427,21 @@ def main(argv: list[str] | None = None) -> tuple[Path, Path, Path]:
     progress = tqdm(total=len(entries), initial=len(entries) - len(todo),
                     desc=f"PF ablation {run_name}", disable=args.quiet)
 
+    # steady-state speed (used by run_all_pf's ETA): time after the first ``workers`` covers,
+    # so process start-up and warm-up are excluded
+    warm = {"n": 0, "t": None, "rows": 0}
+
     def _write(rows: list[dict[str, Any]]) -> None:
         block = pd.DataFrame(rows, columns=ABLATION_COLUMNS)
         block.to_csv(partial_csv, mode="a", header=not partial_csv.is_file(), index=False)
-        state["elapsed_s"] = base_elapsed + (time.perf_counter() - t_start)
+        now = time.perf_counter()
+        warm["n"] += 1
+        if warm["n"] == max(1, int(args.workers)):
+            warm["t"] = now
+        elif warm["t"] is not None:
+            warm["rows"] += len(rows)
+            state["steady_s_per_run"] = (now - warm["t"]) / warm["rows"]
+        state["elapsed_s"] = base_elapsed + (now - t_start)
         state_path.write_text(json.dumps(state, indent=2), encoding="utf-8")
         progress.update(1)
 
@@ -484,6 +495,7 @@ def main(argv: list[str] | None = None) -> tuple[Path, Path, Path]:
             "sessions": state["sessions"],
             "workers": int(args.workers),
             "seconds_per_run": state["elapsed_s"] / max(1, n_runs),
+            "steady_seconds_per_run": state.get("steady_s_per_run"),
             "ciphers": ciphers,
             "codecs": codec_names,
             "codec_levels": {codec_label(c): levels[c] for c in codecs},

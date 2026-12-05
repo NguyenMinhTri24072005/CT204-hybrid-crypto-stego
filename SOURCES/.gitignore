@@ -26,3 +26,6 @@ dist/
 # Phase 8 (Plans/06_PAPER): large datasets and feature caches — never commit
 data/bossbase/
 data/features/
+
+# Dataset zip for moving Linnaeus 5 to Colab (scripts/paper/dataset_manifest.py pack)
+data/*.zip

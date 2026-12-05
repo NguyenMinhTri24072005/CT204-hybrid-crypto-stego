@@ -1,6 +1,6 @@
 """PF-8 (00_SPEC F4): ablation tables BB | TH | +C1 | +C2 | +C1+C2 from one run_ablation CSV.
 
-Input: ``results/paper/feedback/<run>/ablation_results.csv`` (read-only). Output:
+Input: ``results/paper/feedback/<run>/ablation_results.csv`` (or ``.csv.gz``; read-only). Output:
 
 * ``<out-dir>/ablation_<tag>.csv`` — long format, one row per (cipher, metric, cell):
   ``n, estimate, ci_lo, ci_hi`` (bootstrap over cover images), for the improvement cells
@@ -35,7 +35,6 @@ from scripts.make_manifest import build_manifest, write_manifest
 from evaluation.config import load_paper_config, resolve_path
 from evaluation.protocol import evaluate_splits
 from evaluation.stats import (
-
     auc_bootstrap_ci,
     bootstrap_ci,
     holm,
@@ -148,16 +147,25 @@ def build_long_table(
     rel_tol: float,
     detection: dict[str, Any],
     min_n_test: int = 10,
+    progress: bool = False,
 ) -> pd.DataFrame:
     rows: list[dict[str, Any]] = []
     ciphers = [c for c in ("3des", "aes", "chaotic") if c in set(df["cipher"])]
     ciphers += sorted(set(df["cipher"]) - set(ciphers))
+    bar = None
+    if progress:
+        from tqdm import tqdm
+
+        bar = tqdm(total=len(ciphers) * len(METRICS), desc=f"tables {tag}", unit="metric")
     for cipher in ciphers:
         frames = {cell: _cell_frame(df, cipher, codec, mode) for cell, codec, mode in CELLS}
         th = frames["TH"]
         paper = PAPER_TABLE2.get(cipher, {})
         first = len(rows)
         for m in METRICS:
+            if bar is not None:
+                bar.set_postfix_str(f"{cipher}/{m.key}")
+                bar.update(1)
             base = {"scenario": tag, "run_name": run_name, "cipher": cipher, "metric": m.key,
                     "label": m.label, "group": m.group}
             pv = paper.get(m.paper) if m.paper else None
@@ -225,6 +233,8 @@ def build_long_table(
         for r, p in zip(block, adj):
             if np.isfinite(p):
                 r["p_holm"] = float(p)
+    if bar is not None:
+        bar.close()
     cols = ["scenario", "run_name", "cipher", "group", "metric", "label", "cell", "n", "estimate",
             "ci_lo", "ci_hi", "std", "diff_vs_th", "diff_ci_lo", "diff_ci_hi", "wilcoxon_p", "p_holm",
             "rank_biserial", "paper_value", "match", "note"]
@@ -335,6 +345,8 @@ def main(argv: list[str] | None = None) -> pd.DataFrame:
     st = pcfg["stats"]
     run_dir = resolve_path(args.run_dir)
     src_csv = run_dir / "ablation_results.csv"
+    if not src_csv.exists() and (run_dir / "ablation_results.csv.gz").exists():
+        src_csv = run_dir / "ablation_results.csv.gz"  # gzipped copy (e.g. pulled from Colab)
     df = pd.read_csv(src_csv)
     run_name = str(df["run_name"].iloc[0]) if "run_name" in df.columns and len(df) else run_dir.name
     out_dir = resolve_path(args.out_dir) if args.out_dir else Path(pcfg["feedback"]["out_dir"])
@@ -352,6 +364,7 @@ def main(argv: list[str] | None = None) -> pd.DataFrame:
         seed=int(st["seed"]),
         rel_tol=float(st["close_rel_tol"]),
         detection=pcfg["detection"],
+        progress=True,
     )
     long_csv = out_dir / f"ablation_{args.tag}.csv"
     long.to_csv(long_csv, index=False)
