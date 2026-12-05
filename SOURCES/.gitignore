@@ -22,3 +22,7 @@ results/single/*
 # PyInstaller build outputs
 build/
 dist/
+
+# Phase 8 (Plans/06_PAPER): large datasets and feature caches — never commit
+data/bossbase/
+data/features/

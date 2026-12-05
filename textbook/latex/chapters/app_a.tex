@@ -1,0 +1,160 @@
+\appendix
+\chapter{Số học nâng cao và các thuật toán tấn công}
+Phụ lục này bổ sung phần số học mà các chương chính chỉ nhắc đến, và các thuật toán dùng để phá RSA, DLP khi tham số yếu. Mọi đoạn code dưới đây đã được chạy thử với các số nhỏ có đáp án biết trước.
+\section{Thặng dư bậc hai, ký hiệu Legendre và Jacobi}
+Với p là số nguyên tố lẻ, a là thặng dư bậc hai mod p nếu tồn tại x sao cho $x^{2}$ = a (mod p). Có đúng (p-1)/2 thặng dư bậc hai khác 0.
+\textbf{Tiêu chuẩn Euler:} a\textasciicircum{}((p-1)/2) mod p bằng 1 nếu a là thặng dư bậc hai, và bằng p-1 (tức -1) nếu không. Ký hiệu Legendre (a/p) nhận giá trị 1, -1 hoặc 0 tương ứng.
+\textbf{Ký hiệu Jacobi} mở rộng cho n lẻ bất kỳ bằng tích các ký hiệu Legendre theo phân tích n thành thừa số nguyên tố. Điểm quan trọng: có thể tính Jacobi bằng luật thuận nghịch bậc hai mà không cần phân tích n, với độ phức tạp như Euclid. Nếu Jacobi bằng -1 thì chắc chắn a không phải thặng dư bậc hai; nếu bằng 1 với n hợp thì chưa kết luận được. Tính chất này là nền của kiểm tra nguyên tố Solovay–Strassen và của mã hoá Goldwasser–Micali.
+\begin{Verbatim}
+def jacobi(a, n):
+    """Ky hieu Jacobi (a/n), n le duong."""
+    assert n > 0 and n % 2 == 1
+    a %= n
+    t = 1
+    while a:
+        while a % 2 == 0:
+            a //= 2
+            if n % 8 in (3, 5):
+                t = -t
+        a, n = n, a
+        if a % 4 == 3 and n % 4 == 3:
+            t = -t
+        a %= n
+    return t if n == 1 else 0
+
+def euler_criterion(a, p):
+    r = pow(a, (p - 1) // 2, p)
+    return -1 if r == p - 1 else r
+\end{Verbatim}
+Kiểm tra: jacobi(5, 21) = 1, jacobi(2, 15) = 1, jacobi(3, 7) = -1, và với mọi số nguyên tố p thử (7, 11, 13, 101, 10007) thì jacobi(a, p) trùng euler\_criterion(a, p) với mọi a từ 1 đến p-1.
+\section{Căn bậc hai modulo p (Tonelli–Shanks)}
+Cho a là thặng dư bậc hai mod p, tìm x với $x^{2}$ = a (mod p). Nếu p = 3 (mod 4) thì x = a\textasciicircum{}((p+1)/4) mod p. Trường hợp tổng quát dùng Tonelli–Shanks: viết p-1 = q * $2^{s}$ với q lẻ, tìm một phần tử không phải thặng dư z, rồi hiệu chỉnh dần nghiệm thử cho đến khi t = 1.
+\begin{Verbatim}
+def tonelli_shanks(a, p):
+    if pow(a, (p - 1) // 2, p) != 1:
+        return None
+    q, s = p - 1, 0
+    while q % 2 == 0:
+        q //= 2
+        s += 1
+    z = 2
+    while pow(z, (p - 1) // 2, p) != p - 1:
+        z += 1
+    m, c, t, r = s, pow(z, q, p), pow(a, q, p), pow(a, (q + 1) //
+        › 2, p)
+    while t != 1:
+        i, t2 = 0, t
+        while t2 != 1:
+            t2 = t2 * t2 % p
+            i += 1
+        b = pow(c, 1 << (m - i - 1), p)
+        m, c, t, r = i, b * b % p, t * b * b % p, r * b % p
+    return r
+\end{Verbatim}
+Ví dụ đã chạy: với p = 10009, a = 1234 thì tonelli\_shanks trả về 1872 và $1872^{2}$ mod 10009 = 1234. Ứng dụng: giải nén điểm trên đường cong elliptic (tìm y từ x), và là bước cuối của sàng bậc hai.
+\section{Phân tích thừa số: Pollard rho và Pollard p-1}
+\textbf{Pollard rho.} Ý tưởng: dãy x\_\{i+1\} = x\_$i^{2}$ + c mod n sẽ lặp theo chu kỳ mod p (p là ước nhỏ của n) sau khoảng căn bậc hai của p bước, theo nghịch lý ngày sinh (chương 0). Khi hai chỉ số cùng đồng dư mod p mà khác mod n thì gcd(|x - y|, n) cho ước thật sự. Dùng thuật toán thỏ–rùa của Floyd để phát hiện chu kỳ mà không lưu dãy.
+\begin{Verbatim}
+from math import gcd
+import random
+
+def pollard_rho(n):
+    if n % 2 == 0:
+        return 2
+    while True:
+        c = random.randrange(1, n)
+        x = y = random.randrange(2, n)
+        d = 1
+        while d == 1:
+            x = (x * x + c) % n
+            y = (y * y + c) % n
+            y = (y * y + c) % n
+            d = gcd(abs(x - y), n)
+        if d != n:
+            return d
+\end{Verbatim}
+Đã chạy: 8051 = 83 * 97 cho ra 97; 10403 = 101 * 103 cho ra 101; 1000003 * 998244353 (khoảng $10^{15}$) cho ra 1000003 gần như tức thì. Độ phức tạp kỳ vọng khoảng căn bậc hai của p, với p là ước nguyên tố nhỏ nhất. Vì vậy hai thừa số của RSA phải có kích thước xấp xỉ nhau và đủ lớn.
+\textbf{Pollard p-1.} Nếu p là ước của n và p-1 chỉ gồm các ước nguyên tố nhỏ (B-smooth), tính a = $2^{B!}$ mod n thì a = 1 (mod p) theo Fermat, còn mod ước kia thường khác 1, nên gcd(a - 1, n) lộ ra p.
+\begin{Verbatim}
+def pollard_p1(n, B=10000):
+    a = 2
+    for j in range(2, B):
+        a = pow(a, j, n)
+        d = gcd(a - 1, n)
+        if 1 < d < n:
+            return d
+    return None
+\end{Verbatim}
+Đã chạy: n = 2311 · 1000003, trong đó 2311 - 1 = 2310 = 2·3·5·7·11 rất mịn, tìm ra 2311 ngay. Với n = 1000003 · 998244353, vì 998244353 - 1 = $2^{23}$ · 7 · 17 cũng rất mịn nên thuật toán tìm ra 998244353 dù số này lớn. \textbf{Bài học:} số nguyên tố dùng cho RSA nên là "safe prime" hoặc ít nhất p-1 và p+1 có ước nguyên tố lớn. Thư viện sinh khoá hiện đại đã kiểm tra điều này.
+\section{Logarit rời rạc: Baby-step giant-step và Pohlig–Hellman}
+Bài toán: cho g, h, p tìm x với $g^{x}$ = h (mod p). Đây là nền của DH, ElGamal, DSA.
+\textbf{Baby-step giant-step (BSGS).} Đặt m = ceil(căn(p-1)), viết x = i*m + j. Khi đó $g^{j}$ = h * ($g^{-m}$$)^{i}$. Lưu bảng $g^{j}$ cho j từ 0 đến m-1 (baby step), rồi duyệt i (giant step) tìm khớp. Thời gian và bộ nhớ đều khoảng căn của p, đổi bộ nhớ lấy thời gian.
+\begin{Verbatim}
+from math import isqrt
+
+def bsgs_order(g, h, p, order):
+    m = isqrt(order - 1) + 1
+    table = {pow(g, j, p): j for j in range(m)}
+    factor = pow(g, -m, p)
+    gamma = h
+    for i in range(m):
+        if gamma in table:
+            return (i * m + table[gamma]) % order
+        gamma = gamma * factor % p
+    return None
+
+def bsgs(g, h, p):
+    return bsgs_order(g, h, p, p - 1)
+\end{Verbatim}
+Đã chạy: p = 1000003, g = 2, h = $2^{765432}$ thì bsgs tìm đúng x = 765432.
+\textbf{Pohlig–Hellman.} Nếu p-1 = tích các $q^{e}$ nhỏ, ta giải DLP trong từng nhóm con cấp $q^{e}$ (bằng BSGS) rồi ghép bằng định lý số dư Trung Hoa (chương 0). Thời gian chỉ phụ thuộc vào ước nguyên tố lớn nhất của p-1. Do đó nhóm dùng cho DH phải có cấp chứa một ước nguyên tố lớn (hoặc dùng nhóm cấp nguyên tố, như đường cong elliptic chuẩn).
+\begin{Verbatim}
+def crt(rs, ms):
+    x, M = 0, 1
+    for r, m in zip(rs, ms):
+        t = (r - x) * pow(M, -1, m) % m
+        x += M * t
+        M *= m
+    return x % M
+
+def pohlig_hellman(g, h, p, factors):
+    """factors: {q: e} la phan tich cua p-1."""
+    n = p - 1
+    rs, ms = [], []
+    for q, e in factors.items():
+        qe = q ** e
+        gi = pow(g, n // qe, p)
+        hi = pow(h, n // qe, p)
+        rs.append(bsgs_order(gi, hi, p, qe))
+        ms.append(qe)
+    return crt(rs, ms)
+\end{Verbatim}
+Đã chạy: p = $2^{31}$ - 1 (số nguyên tố Mersenne), p - 1 = 2 * $3^{2}$ * 7 * 11 * 31 * 151 * 331, g = 7 là phần tử sinh. Với x0 = 1234567890, h = $7^{x0}$ mod p, Pohlig–Hellman khôi phục đúng 1234567890 mà chỉ dùng các bảng rất nhỏ. Nếu chạy BSGS trực tiếp cần bảng khoảng 46341 phần tử; với số nguyên tố 256 bit có p-1 mịn thì tấn công khả thi, còn không mịn thì không.
+\section{Bảng độ phức tạp tấn công}
+{\small\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.25}
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.1644\dimexpr\linewidth-8\tabcolsep\relax}>{\raggedright\arraybackslash}p{0.1404\dimexpr\linewidth-8\tabcolsep\relax}>{\raggedright\arraybackslash}p{0.3807\dimexpr\linewidth-8\tabcolsep\relax}>{\raggedright\arraybackslash}p{0.3145\dimexpr\linewidth-8\tabcolsep\relax}}
+\toprule
+\textbf{Bài toán} & \textbf{Thuật toán} & \textbf{Độ phức tạp (xấp xỉ)} & \textbf{Ghi chú} \\
+\midrule\endfirsthead
+\toprule
+\textbf{Bài toán} & \textbf{Thuật toán} & \textbf{Độ phức tạp (xấp xỉ)} & \textbf{Ghi chú} \\
+\midrule\endhead
+\bottomrule\endlastfoot
+Phân tích n (hợp) & Chia thử & căn n & chỉ dùng với n rất nhỏ \\
+Phân tích n & Pollard rho & căn của ước nhỏ nhất p, tức $n^{1/4}$ khi hai thừa số cân & bộ nhớ nhỏ \\
+Phân tích n & Pollard p-1 & phụ thuộc độ mịn của p-1 & tránh bằng safe prime \\
+Phân tích n & GNFS & exp((64/9$)^{1/3}$ * (ln n$)^{1/3}$ * (ln ln n$)^{2/3}$), dưới mũ nhưng trên đa thức & thuật toán tốt nhất đã biết cho RSA \\
+DLP trong $\mathbb{Z}_{p}$* & BSGS, rho & căn của cấp nhóm &  \\
+DLP trong $\mathbb{Z}_{p}$* & Index calculus, GNFS-DL & dưới mũ & vì vậy DH cần p từ 2048 bit \\
+DLP trên đường cong elliptic & rho Pollard & căn của cấp nhóm & chưa có thuật toán dưới mũ cho đường cong chuẩn, nên 256 bit đủ \\
+\end{longtable}}
+Đây cũng là lý do ECC cần khoá ngắn hơn RSA nhiều cho cùng mức an toàn (xem chương 5). Mức an toàn cần được tra lại theo khuyến nghị hiện hành của NIST SP 800-57 vì số liệu thay đổi theo thời gian.
+\section{Bài tập cho phụ lục A}
+\begin{enumerate}
+  \item Tính tay jacobi(1001, 9907) bằng luật thuận nghịch rồi kiểm lại bằng code. Cho biết 1001 có phải thặng dư bậc hai mod 9907 không (9907 là số nguyên tố).
+  \item Phân tích n = 455459 bằng pollard\_rho và bằng pollard\_p1, so sánh số vòng lặp. Giải thích kết quả theo độ mịn của p-1.
+  \item Sinh hai số nguyên tố p, q có p-1 là $2^{10}$-smooth rồi cho pollard\_p1 phá n = p*q. Sau đó thay bằng safe prime và đo lại.
+  \item Với p = $2^{31}$ - 1, tự chọn x0 và so sánh thời gian bsgs trực tiếp với pohlig\_hellman.
+  \item Cài đặt rho cho DLP (Pollard) với ba lớp phân hoạch và so sánh bộ nhớ với BSGS.
+  \item (Mở rộng) Tìm hiểu sàng bậc hai (quadratic sieve) và cài đặt cho n khoảng 40 bit.
+\end{enumerate}

@@ -1,0 +1,132 @@
+\chapter{Đáp án tham khảo cho một số bài tập}
+Cách dùng: làm bài trước, rồi mới đối chiếu. Mọi con số dưới đây đã được tính bằng máy trong phiên này. Chỉ có đáp án cho các bài có kết quả số hoặc chứng minh ngắn ở chương 0 đến 9 (chỉ những bài có kết quả xác định); bài mở và bài lập trình dùng bộ test ở phần bài tập lập trình để tự kiểm.
+\section{Chương 0}
+\begin{enumerate}
+  \item $17^{-1}$ mod 3120 = 2753, vì 17 · 2753 = 46801 = 15 · 3120 + 1. Euclid mở rộng cho ra cùng kết quả (3120 là $\varphi$(3233) với 3233 = 61 · 53, khóa RSA của ví dụ 5.2).
+  \item $\varphi$(19) = 18 nên $5^{18}$ = 1 (Fermat), 117 mod 18 = 9, do đó $5^{117}$ = $5^{9}$ mod 19. Bình phương-nhân cho $5^{9}$ mod 19 = 1. Kết quả: 1. (5 có cấp 9 mod 19, không phải phần tử sinh.)
+  \item Các phần tử sinh của $\mathbb{Z}_{11}^{{*}}$ là 2, 6, 7, 8 (có $\varphi$(10) = 4 phần tử sinh). Kiểm tra bằng cách thấy g sinh ra đủ 10 giá trị khác nhau.
+  \item Giả sử d = gcd(a, n) > 1 và tồn tại b với ab = 1 (mod n), tức ab = 1 + kn. Vế trái chia hết cho d, vế phải 1 + kn chia d dư 1 (vì d chia n), mâu thuẫn với d > 1.
+  \item Với N = $2^{64}$ giá trị, xác suất va chạm 50\% ứng với k khoảng 1.1774 · $2^{32}$, xấp xỉ 5.06 · $10^{9}$ mẫu. Công thức 1 - $e^{-k^2 / 2N}$ đạt 0.5 khi k = căn(2 ln 2 · N).
+\end{enumerate}
+\section{Chương 2}
+\begin{enumerate}
+  \item KHOOR ZRUOG giải mã với dịch 3 thành HELLO WORLD. Brute force 26 khóa, chỉ khóa 3 cho văn bản có nghĩa.
+  \item CRYPTO với a = 7, b = 3 mã hoá thành RSPEGX. $7^{-1}$ mod 26 = 15 (7 · 15 = 105 = 4 · 26 + 1). Giải mã x = 15 · (y - 3) mod 26 trả về CRYPTO.
+  \item gcd(13, 26) = 13 khác 1 nên 13 không khả nghịch mod 26, ánh xạ x -> 13x mod 26 không song ánh: mọi chữ ở vị trí chẵn (A, C, E, ...) đều thành A (với b = 0), nên không giải mã được.
+\end{enumerate}
+\section{Chương 4}
+\begin{enumerate}
+  \item Với k = $2^{20}$ và N = $2^{64}$: $k^{2}$ / 2N = $2^{40}$ / $2^{65}$ = $2^{-25}$, nên xác suất va chạm khoảng $2^{-25}$ = 2.98 · $10^{-8}$ (máy tính cho 2.980 · $10^{-8}$). Rất nhỏ, nhưng kẻ tấn công chọn được k lớn hơn nên độ dài 64 bit không đủ với hàm băm mật mã.
+\end{enumerate}
+\section{Chương 5}
+\begin{enumerate}
+  \item n = 11 · 13 = 143, $\varphi$ = 10 · 12 = 120, d = $7^{-1}$ mod 120 = 103 (7 · 103 = 721 = 6 · 120 + 1). Mã hoá m = 9: c = $9^{7}$ mod 143 = 48. Giải mã: $48^{103}$ mod 143 = 9, đúng.
+  \item Đặt s = p + q = n - $\varphi$ + 1. Khi đó p và q là nghiệm của $t^{2}$ - s t + n = 0, t = (s ± căn($s^{2}$ - 4n)) / 2. Chứng minh: $\varphi$ = (p-1)(q-1) = n - (p + q) + 1. Thử với p = 1000003, q = 998244353: làm theo công thức cho lại đúng hai số này và $s^{2}$ - 4n là số chính phương.
+  \item Fermat: viết n = $a^{2}$ - $b^{2}$ với a = ceil(căn n) rồi tăng a cho đến khi $a^{2}$ - n là số chính phương. Với p = 1000003, q = 1000033 (cách nhau 30) tìm thấy ngay ở lần thử đầu. Hai thừa số càng gần nhau thuật toán càng nhanh; đây là lý do RSA cần p, q không quá gần nhau.
+  \item Đường cong $y^{2}$ = $x^{3}$ + 2x + 2 mod 17 có 18 điểm hữu hạn (affine): (0,6), (0,11), (3,1), (3,16), (5,1), (5,16), (6,3), (6,14), (7,6), (7,11), (9,1), (9,16), (10,6), (10,11), (13,7), (13,10), (16,4), (16,13). Cộng điểm ở vô cùng thì cấp nhóm là 19 (nguyên tố nên mọi điểm khác vô cùng đều là phần tử sinh).
+  \item Nếu n1 = p · q1 và n2 = p · q2 dùng chung p thì gcd(n1, n2) = p, rồi q1 = n1 / p, q2 = n2 / p. Ví dụ p = 1000003, q1 = 1000033, q2 = 999983: gcd trả về 1000003 và hai khóa bị phá cùng lúc. Thực tế đã gặp với khóa sinh trên thiết bị thiếu entropy (xem phụ lục F).
+\end{enumerate}
+\section{Chương 1}
+\begin{enumerate}
+  \item Mã dòng c = m XOR ks. Kẻ tấn công XOR vào c một độ lệch delta thì bản rõ giải mã bị XOR đúng delta, mà không cần biết khoá. Ví dụ thông điệp "PAY 0100 TO BOB " với delta = "0100" XOR "9100" tại vị trí 4..7 giải mã thành "PAY 9100 TO BOB " (đã chạy), và bên nhận không phát hiện được vì không có MAC. Mã hoá chỉ che bí mật, không cam kết toàn vẹn; cần MAC hoặc AEAD (chương 4, phụ lục E).
+\end{enumerate}
+Bài 1 và 3 là bài mở, không có đáp án duy nhất; hãy tự làm rồi nhờ Claude phản biện.
+\section{Chương 3}
+\begin{enumerate}
+  \item Feistel 8 bit: chia bản rõ thành L (4 bit) và R (4 bit), mỗi vòng (L, R) -> (R, L XOR F(R, k)) với F(R, k) = R XOR k, hoán vị L và R sau vòng cuối. Ví dụ bản rõ 0xB7, khoá vòng 0x3, 0xA, 0x5: vòng 1: L=7, R=0xB XOR (7 XOR 3)=0xF; vòng 2: L=0xF, R=7 XOR (0xF XOR 0xA)=2; vòng 3: L=2, R=0xF XOR (2 XOR 5)=8; hoán vị cho 0x82. Giải mã dùng cùng hàm với khoá đảo thứ tự 5, A, 3 và trả về 0xB7 (đã chạy). Điểm cốt lõi: F không cần khả nghịch.
+  \item 0x57 · 0x13 = 0x57 · (0x10 + 0x02 + 0x01). Chuỗi xtime: 0x57 · 2 = 0xAE, · 4 = 0x47, · 8 = 0x8E, · 16 = 0x07. XOR: 0x07 XOR 0xAE XOR 0x57 = 0xFE. Đúng đáp số chuẩn.
+  \item Xem phụ lục C: khớp FIPS 197 Phụ lục B và C.1.
+  \item Padding oracle cho một khối CBC: với các byte từ cuối, thay IV giả và thử 256 giá trị cho đến khi oracle báo đệm hợp lệ; khi đó giá trị trung gian I\textbackslash{}[j\textbackslash{}] = g XOR pad, rồi bản rõ P\textbackslash{}[j\textbackslash{}] = I\textbackslash{}[j\textbackslash{}] XOR IV\textbackslash{}[j\textbackslash{}]. Chi tiết cần nhớ: ở byte cuối phải loại trường hợp đệm ..02 02 bằng cách đổi byte liền kề rồi hỏi lại. Đã chạy một máy chủ giả lập dùng \texttt{cryptography}: khôi phục đúng "Hello, padding!" cộng byte đệm 0x01 chỉ bằng truy vấn oracle. Với nhiều khối, lặp lại cho từng cặp khối liền kề.
+  \item CTR phụ thuộc vào (khoá, nonce, bộ đếm) là duy nhất cho mỗi khối keystream. Nếu một thiết bị dùng một khoá với bộ đếm 0, 1, 2... thì an toàn; nhưng nhiều thiết bị cùng khoá và cùng cách đếm sẽ tạo cùng keystream, nên c1 XOR c2 = m1 XOR m2 (như two-time pad). Cách sửa: mỗi thiết bị có khoá riêng hoặc tiền tố nonce riêng (ID thiết bị) không trùng nhau.
+\end{enumerate}
+\section{Chương 6}
+\begin{enumerate}
+  \item Chữ ký (r, s) với s = $k^{-1}$ (h + r d) mod n. Đặt u1 = h $s^{-1}$, u2 = r $s^{-1}$. Khi đó u1 G + u2 Q = (h + r d) $s^{-1}$ G = k G, vì $s^{-1}$ (h + r d) = k. Lấy hoành độ x của điểm đó mod n bằng r.
+  \item Hai chữ ký cùng r (cùng nonce k): s1 - s2 = $k^{-1}$ (h1 - h2), nên k = (h1 - h2) / (s1 - s2) mod n, rồi d = (s1 k - h1) / r mod n. Trên đường cong đồ chơi cấp n = 19 với d = 7, k = 3, h1 = 5, h2 = 11: (r, s1) = (10, 6), (r, s2) = (10, 8). Tính ra k = (5 - 11) / (6 - 8) = 3 và d = (6 · 3 - 5) / 10 = 7 mod 19 (đã chạy), đúng với khoá riêng ban đầu. Đây là lỗi khóa riêng bị lộ từ nonce lặp ở chương 6.
+  \item RSA thuần: s(m) = $m^{d}$ mod N. Vì s(m1) s(m2) = (m1 m2$)^{d}$ mod N = s(m1 m2), kẻ tấn công từ hai chữ ký hợp lệ tạo ngay chữ ký cho m1 m2. Ví dụ N = 61 · 53, e = 17, m1 = 42, m2 = 55: tích hai chữ ký nâng lên e khớp m1 m2 mod N (đã chạy). Cách chặn: luôn ký H(m) cùng đệm (PSS), không ký trực tiếp m.
+\end{enumerate}
+Bài 4 và 5 là bài quy trình và thực hành, không có đáp án số.
+\section{Chương 7}
+\begin{enumerate}
+  \item Bell–LaPadula chỉ cấm đọc lên (no read up) và ghi xuống (no write down), nên bảo vệ bí mật. Nhưng nó không cấm chủ thể mức thấp ghi lên đối tượng mức cao, nên một tiến trình mức thấp có thể ghi đè dữ liệu mức cao, phá toàn vẹn. Biba đảo ngược quy tắc (no read down, no write up) để bảo vệ toàn vẹn, nhưng không cấm chủ thể mức cao ghi xuống đối tượng mức thấp, nên thông tin mật có thể rò xuống mức thấp. Mỗi mô hình chỉ bảo vệ một trong hai thuộc tính.
+\end{enumerate}
+Bài 1, 2, 4, 5 là bài thực hành/phân tích mã nên kết quả phụ thuộc máy của bạn, không có đáp án mẫu.
+\section{Chương 8}
+\begin{enumerate}
+  \item Bốn pixel 150, 151, 22, 255 và chuỗi bit 1, 0, 1, 1 (LSB hiện tại lần lượt 0, 1, 0, 1).
+\end{enumerate}
+\begin{itemize}
+  \item LSB thay thế: đặt LSB bằng bit, cho 151, 150, 23, 255. Ba trong bốn pixel đổi.
+  \item LSB matching: pixel đã khớp bit giữ nguyên (255 có LSB 1 trùng bit 1 nên không đổi). Pixel lệch bit thì ±1 ngẫu nhiên: 150 -> 149 hoặc 151; 151 -> 150 hoặc 152; 22 -> 21 hoặc 23. Tổng cộng $2^{3}$ = 8 kết quả có thể. Quy tắc biên: pixel 255 mà cần đổi thì bắt buộc -1 (254), và pixel 0 bắt buộc +1, không được tràn.
+\end{itemize}
+\begin{enumerate}
+  \item Với bit nhúng ngẫu nhiên, mỗi pixel bị đổi với xác suất 1/2 và độ lệch luôn là ±1 (cả hai phương pháp), nên E\textbackslash{}[(độ lệch$)^{2}$\textbackslash{}] = 1/2 · 1 + 1/2 · 0 = 0.5 khi nhúng đầy 1 bpp. Tỷ lệ nhúng 0.25 bpp thì MSE = 0.25 · 0.5 = 0.125, PSNR = 10 log10($255^{2}$ / 0.125) = 57.16 dB (1 bpp: 51.14 dB).
+  \item Matrix embedding Hamming (7,4): ma trận kiểm tra H có cột j là biểu diễn nhị phân của j (j = 1..7). Để nhúng 3 bit m vào 7 bit x: tính hội chứng s = Hx; nếu s = m thì không đổi; nếu khác, lật đúng bit ở vị trí (s XOR m) đọc như số nhị phân. Trích ra: m = Hy. Code dưới đây đã chạy trên toàn bộ 128 · 8 = 1024 cặp (x, m): luôn trích đúng và đổi tối đa 1 bit.
+\end{enumerate}
+\begin{Verbatim}
+H = [[(j >> i) & 1 for j in range(1, 8)] for i in range(3)]
+
+def syndrome(x):
+    return [sum(H[i][j] * x[j] for j in range(7)) % 2 for i in
+        › range(3)]
+
+def embed(x, m):
+    s = syndrome(x)
+    d = [a ^ b for a, b in zip(s, m)]
+    pos = d[0] | (d[1] << 1) | (d[2] << 2)
+    y = x[:]
+    if pos:
+        y[pos - 1] ^= 1
+    return y
+
+for xv in range(128):
+    x = [(xv >> i) & 1 for i in range(7)]
+    for mv in range(8):
+        m = [(mv >> i) & 1 for i in range(3)]
+        y = embed(x, m)
+        assert syndrome(y) == m and sum(a != b for a, b in zip(x,
+            › y)) <= 1
+\end{Verbatim}
+Hiệu quả: 3 bit cho tối đa 1 thay đổi trên 7 pixel, thay vì khoảng 1.5 thay đổi kỳ vọng nếu nhúng trực tiếp, tức giảm số pixel đổi đáng kể ở cùng dung lượng.
+\textbf{Bài 4.} Thí nghiệm chi-bình phương cặp. Lưu ý trung thực: tôi chỉ chạy được trên ảnh tổng hợp 256x256 (không có ảnh chụp thật trong môi trường này), nên hãy chạy lại trên ảnh thật của bạn trước khi ghi kết quả vào báo cáo. Mã thống kê (giá trị p cao là dấu hiệu các cặp giá trị (2k, 2k+1) cân bằng, nghi có nhúng):
+\begin{Verbatim}
+import numpy as np
+from scipy.stats import chi2
+
+def chi_pairs(img):
+    h = np.bincount(img.ravel(), minlength=256).astype(float)
+    ev = (h[0::2] + h[1::2]) / 2      # kỳ vọng nếu đã nhúng
+    od = h[0::2]                      # số đếm quan sát của giá
+        › trị chẵn
+    m = ev >= 5
+    stat = ((od[m] - ev[m]) ** 2 / ev[m]).sum()
+    return 1 - chi2.cdf(stat, m.sum() - 1)
+\end{Verbatim}
+Kết quả trên ảnh tổng hợp có độ tương phản kéo giãn (lịch sử có khoảng trống, 221 mức xám khác nhau): ảnh sạch cho p gần 0; với tỉ lệ nhúng 10\%, 25\%, 50\% cả hai phương pháp vẫn cho p rất nhỏ; ở 100\% cả hai đều đạt p = 1. Vậy trên ảnh này phép thử chỉ báo hiệu ở nhúng đầy và không phân biệt được LSB thay thế với LSB matching. Với một ảnh tổng hợp khác có nhiễu (độ lệch chuẩn 12, không kéo giãn), ảnh sạch đã cho p = 0.90 nên phép thử không phân biệt được gì. Bài học: sức mạnh của chi-bình phương cặp phụ thuộc mạnh vào lịch sử ảnh gốc, nên đánh giá độ ẩn cần thêm bộ phân tích tiên tiến hơn (ví dụ RS, SPA, hoặc steganalysis hiện đại dùng học máy) trên bộ ảnh thật.
+\textbf{Bài 5.} Mã hoá ảnh tổng hợp 256x256 gồm ít khối nền khác nhau (ảnh gốc: entropy 1.749 bit/byte, tương quan pixel liền kề 0.985):
+{\small\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.25}
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.1900\dimexpr\linewidth-10\tabcolsep\relax}>{\raggedright\arraybackslash}p{0.1900\dimexpr\linewidth-10\tabcolsep\relax}>{\raggedright\arraybackslash}p{0.2399\dimexpr\linewidth-10\tabcolsep\relax}>{\raggedright\arraybackslash}p{0.1900\dimexpr\linewidth-10\tabcolsep\relax}>{\raggedright\arraybackslash}p{0.1900\dimexpr\linewidth-10\tabcolsep\relax}}
+\toprule
+\textbf{Chế độ} & \textbf{Entropy} & \textbf{Tương quan liền kề} & \textbf{NPCR (\%)} & \textbf{UACI (\%)} \\
+\midrule\endfirsthead
+\toprule
+\textbf{Chế độ} & \textbf{Entropy} & \textbf{Tương quan liền kề} & \textbf{NPCR (\%)} & \textbf{UACI (\%)} \\
+\midrule\endhead
+\bottomrule\endlastfoot
+AES-ECB & 5.3816 & 0.1878 & 0.0244 & 0.0080 \\
+AES-CTR & 7.9973 & 0.0053 & 0.0015 & 0.0000 \\
+\end{longtable}}
+Giải thích: ECB mã hoá từng khối 16 byte độc lập nên khối bằng nhau cho bản mã bằng nhau, hình dạng vẫn lộ dù giá trị pixel đã thay đổi. Entropy chỉ đo phân phối giá trị, không đo cấu trúc không gian; với ảnh chụp tự nhiên (gần như mọi khối khác nhau) ECB thường cho entropy rất gần 8, nhưng tôi chưa đo trên ảnh thật trong phiên này. Ảnh tổng hợp ở đây ít khối khác nhau nên entropy ECB chỉ 5.38.
+Điểm rất quan trọng cho đồ án của bạn: NPCR và UACI đo bằng cách đổi một pixel của ảnh gốc rồi xem bao nhiêu pixel của ảnh mã thay đổi. Với ECB chỉ một khối 16 byte đổi (16/65536 = 0.0244\%), với CTR chỉ đúng 1 byte đổi (1/65536 = 0.0015\%). Cả hai đều xa mức kỳ vọng 99.61\% và 33.46\% của một mã ảnh "tốt", nhưng điều này không có nghĩa là AES-CTR kém: AES-CTR/GCM vẫn an toàn về mật mã, chỉ là NPCR/UACI là phép đo dành cho mã ảnh tự thiết kế có khuếch tán toàn ảnh. Nếu báo cáo của bạn dùng AES-CTR/GCM thì chỉ nên báo entropy, tương quan và giải thích rõ vì sao không dùng NPCR/UACI như tiêu chí chất lượng.
+\textbf{Bài 6.} Là bài đọc, không có đáp án số.
+\section{Chương 9}
+\begin{enumerate}
+  \item Trò chơi IND-CPA cho ECB: kẻ tấn công chọn m0 = A||A và m1 = A||B (A, B là hai khối 16 byte khác nhau). Nhận bản mã c = c1||c2, đoán 0 nếu c1 = c2, ngược lại đoán 1. Vì ECB tất định theo từng khối, đoán luôn đúng. Mô phỏng 1000 lần cho tỉ lệ thắng 1.0 (lợi thế 1/2 nếu định nghĩa là xác suất thắng trừ 1/2, hoặc 1 nếu định nghĩa là |2 Pr - 1|). Khi không được phép dùng truy vấn mã hoá ngẫu nhiên hóa, mọi mã tất định đều bị phá theo cách này.
+  \item Bộ mô phỏng cho Schnorr: cho khoá công khai y = $g^{x}$, người kiểm tra trung thực chọn thách thức c. Bộ mô phỏng (không biết x) chọn c và s ngẫu nhiên rồi đặt t = $g^{s}$ · $y^{-c}$. Bộ ba (t, c, s) thỏa $g^{s}$ = t · $y^{c}$ và có cùng phân phối với bộ ba thật (trong bộ ba thật, t = $g^{r}$ với r ngẫu nhiên nên t đều, c ngẫu nhiên, s = r + cx đều; với c, s ngẫu nhiên độc lập thì t xác định duy nhất bởi hai biến còn lại). Đã chạy trên nhóm nhỏ cấp q = 1019 (p = 2039, g = 4): 500 bộ ba thật và 500 bộ ba mô phỏng đều qua phép kiểm tra. Vì bộ ba tạo ra không cần biết x, giao thức không lộ thông tin gì về x ngoài việc người chứng biết x.
+  \item Grover cho tìm khoá AES-128 cần khoảng $2^{64}$ lần gọi mạch AES lượng tử (căn bậc hai của $2^{128}$), AES-256 cần khoảng $2^{128}$. Vậy về mặt đếm lần gọi, AES-128 đạt khoảng 64 bit an toàn trước Grover. Nhưng số này là cận dưới thực tế rất nhiều: Grover bất khả song song hóa hiệu quả (chạy $2^{64}$ bước tuần tự là không khả thi), mỗi bước cần mạch sửa lỗi. Vì vậy nhiều ước tính cho rằng AES-128 vẫn khó bị phá bằng Grover; tuy nhiên AES-256 vẫn được khuyến nghị cho dữ liệu dùng lâu dài để có biên an toàn. Shor không áp dụng cho AES; Shor phá RSA, DH và ECC (xem phần 9.3, trạng thái chuẩn PQC đã tra từ trang NIST). Phần ước tính chi phí tính toán cụ thể của Grover lấy từ hiểu biết sẵn có và chưa được tra lại nguyên văn trong phiên này.
+  \item Paillier: mã hoá Enc(m) = $g^{m}$ $r^{N}$ mod $N^{2}$ với g = N + 1. Tính chất cộng: Enc(a) · Enc(b) mod $N^{2}$ giải mã thành a + b. Mở rộng có trọng số: Enc(v$)^{w}$ = Enc(w · v), tích các Enc(v\_i$)^{w_i}$ giải mã thành tổng có trọng số, mà máy chủ không biết từng v\_i. Đã chạy với N = 1009 · 1013 (nhỏ, chỉ để thử): 1234 + 5678 giải mã đúng 6912; tổng có trọng số của 100 số ngẫu nhiên với 100 trọng số giải mã đúng (23159 trong lần chạy, bằng tổng tính trực tiếp). Lưu ý: kết quả phải nhỏ hơn N; khóa thật cần N ít nhất 2048 bit.
+  \item Shamir (3, 5) trên GF(p), p = $2^{61}$ - 1: chọn đa thức bậc 2 với hệ số tự do là bí mật tại x = 0, phần i là (i, f(i)). Khôi phục bằng nội suy Lagrange tại 0. Kết quả đã chạy: cả 10 tập 3 phần đều khôi phục đúng bí mật; không tập 2 phần nào khôi phục đúng. Quan trọng hơn: với 2 phần, mọi giá trị bí mật giả định đều ứng với đúng một đa thức bậc 2 qua hai phần đó (100 giá trị thử ngẫu nhiên đều hợp lệ), nên hai phần không cho kẻ tấn công thông tin nào về bí mật: an toàn về mặt thông tin, không phụ thuộc sức mạnh tính toán.
+  \item Bài đọc bài báo, không có đáp án số.
+\end{enumerate}
+\section{Phần chưa có đáp án}
+Bài tập ở các phụ lục A, C, D, E, F và các bài mở/bài đọc của các chương chưa có đáp án mẫu. Các bài lập trình kiểm bằng bộ test, còn các bài chứng minh nên nhờ Claude kiểm tra lập luận của bạn sau khi bạn đã tự làm.

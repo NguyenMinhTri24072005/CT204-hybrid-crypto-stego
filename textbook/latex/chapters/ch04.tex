@@ -1,0 +1,110 @@
+\chapter{Hàm băm, MAC và băm mật khẩu}
+Mã hóa chỉ giữ bí mật. Để phát hiện sửa đổi và xác thực nguồn gốc ta cần hàm băm và mã xác thực thông điệp (MAC). Đây là hai công cụ dùng nhiều nhất sau mã khối.
+\section{Hàm băm mật mã và ba tính chất an toàn}
+Hàm băm H nhận chuỗi bất kì và trả về đầu ra cố định n bit. Ba tính chất, kèm chi phí tấn công lý tưởng:
+{\small\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.25}
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.2557\dimexpr\linewidth-6\tabcolsep\relax}>{\raggedright\arraybackslash}p{0.4019\dimexpr\linewidth-6\tabcolsep\relax}>{\raggedright\arraybackslash}p{0.3423\dimexpr\linewidth-6\tabcolsep\relax}}
+\toprule
+\textbf{Tính chất} & \textbf{Phát biểu} & \textbf{Chi phí tấn công tốt nhất} \\
+\midrule\endfirsthead
+\toprule
+\textbf{Tính chất} & \textbf{Phát biểu} & \textbf{Chi phí tấn công tốt nhất} \\
+\midrule\endhead
+\bottomrule\endlastfoot
+Kháng tiền ảnh (preimage) & Cho h, không tìm được x để H(x) = h & khoảng $2^{n}$ \\
+Kháng tiền ảnh thứ hai & Cho x, không tìm được x' ≠ x để H(x') = H(x) & khoảng $2^{n}$ \\
+Kháng va chạm (collision) & Không tìm được cặp x ≠ x' để H(x) = H(x') & khoảng $2^{n/2}$ (nghịch lý ngày sinh) \\
+\end{longtable}}
+Kháng va chạm là tính chất mạnh nhất và cũng là cái bị phá đầu tiên. Thêm vào đó là hiệu ứng tuyết lở (avalanche): đổi 1 bit đầu vào phải đổi khoảng một nửa số bit đầu ra.
+\section{Các họ hàm băm}
+\begin{itemize}
+  \item MD5 (128 bit): va chạm đã được tìm ra năm 2004 (Wang). Không dùng cho an toàn.
+  \item SHA-1 (160 bit): va chạm thực tế “SHAttered” được công bố năm 2017. Không dùng cho chữ ký và chứng chỉ.
+  \item SHA-2 (SHA-256, SHA-512, …), chuẩn FIPS 180-4: hiện vẫn an toàn và dùng rộng rãi nhất.
+  \item SHA-3 (Keccak), chuẩn FIPS 202: dùng cấu trúc sponge, khác Merkle-Damgård nên không dính tấn công mở rộng độ dài.
+  \item BLAKE2, BLAKE3: rất nhanh, dùng nhiều trong phần mềm.
+\end{itemize}
+Giá trị để kiểm tra cài đặt: SHA-256("abc") = ba7816bf 8f01cfea 414140de 5dae2223 b00361a3 96177a9c b410ff61 f20015ad.
+\section{Cấu trúc Merkle-Damgård và tấn công mở rộng độ dài}
+MD5, SHA-1, SHA-2 chia thông điệp thành khối, đệm đến bội số độ dài khối (có kèm độ dài gốc), rồi nối chuỗi hàm nén f: h\_i = f(h\_(i-1), m\_i), bắt đầu từ IV cố định. Đầu ra chính là trạng thái cuối, vì thế kẻ tấn công biết H(m) có thể tiếp tục băm thêm dữ liệu mà không cần biết m: đây là tấn công mở rộng độ dài (length extension).
+Hệ quả thực tế: tag = H(k || m) là cách làm MAC SAI với SHA-2. Kẻ tấn công từ (m, tag) tính được tag hợp lệ cho m || padding || m' mà không biết k. Dùng HMAC thay vì tự ghép.
+\section{MAC và HMAC}
+MAC tạo thẻ xác thực t = MAC(k, m). Yêu cầu an toàn chuẩn là EUF-CMA: ngay cả khi kẻ tấn công xin thẻ cho nhiều thông điệp tự chọn, hắn vẫn không tạo được thẻ hợp lệ cho thông điệp mới.
+HMAC (RFC 2104, FIPS 198-1) dùng hàm băm H với khối B byte:
+\[
+\mathrm{HMAC}(k, m) = H\big((k' \oplus \mathrm{opad}) \,\|\, H((k' \oplus \mathrm{ipad}) \,\|\, m)\big)
+\]
+Trong đó k' là khóa được đệm số 0 đến B byte (nếu khóa dài hơn B thì băm trước), ipad là byte 0x36 lặp lại, opad là byte 0x5c lặp lại. HMAC an toàn kể cả khi hàm nén chỉ là PRF, nên HMAC-MD5 vẫn chưa bị phá dù MD5 đã hỏng va chạm (vẫn nên tránh).
+Các MAC khác: CMAC (dựa trên mã khối, sửa lỗi độ dài biến đổi của CBC-MAC thô); Poly1305 (MAC một lần nhanh, dùng trong ChaCha20-Poly1305). Khi so sánh thẻ, phải so sánh thời gian hằng (constant-time) để không lộ thông tin qua thời gian phản hồi.
+\section{Kết hợp mã hóa và MAC}
+Thứ tự an toàn đã được chứng minh là Encrypt-then-MAC: mã hóa trước, rồi tính MAC trên bản mã và kiểm tra MAC trước khi giải mã. Các thứ tự MAC-then-Encrypt hay Encrypt-and-MAC dễ dẫn tới tấn công (padding oracle ở Chương 3). Cách thực dụng nhất: dùng sẵn AEAD (AES-GCM, ChaCha20-Poly1305), đóng gói cả hai bước và cho phép xác thực thêm dữ liệu không mã hóa (AAD, như tiêu đề gói tin).
+\section{Băm mật khẩu và hàm dẫn xuất khóa}
+Lưu mật khẩu bằng SHA-256 thuần là sai, vì SHA-256 quá nhanh: GPU thử hàng tỉ mật khẩu mỗi giây. Cần hàm băm chậm có thể điều chỉnh chi phí, kèm salt ngẫu nhiên riêng cho từng người dùng để chống bảng tra (rainbow table) và chống dò song song:
+\begin{itemize}
+  \item PBKDF2: lặp HMAC nhiều lần, chỉ tốn thời gian CPU.
+  \item bcrypt: dựa trên Blowfish, tốn thời gian CPU và một ít bộ nhớ.
+  \item scrypt, Argon2 (thắng cuộc thi PHC 2015): tốn nhiều bộ nhớ, gây khó cho GPU/ASIC. Argon2id là lựa chọn được khuyến nghị hiện nay.
+\end{itemize}
+Các tham số (số vòng, bộ nhớ) cần tra theo khuyến nghị cập nhật của OWASP khi triển khai, vì chúng thay đổi theo năm.
+\section{Ứng dụng khác của hàm băm}
+\begin{itemize}
+  \item Cây Merkle: băm các lá rồi băm cặp lên trên đến gốc. Chứng minh một phần tử thuộc tập chỉ cần O(log N) băm. Dùng trong Git, Certificate Transparency, blockchain.
+  \item Cam kết (commitment): c = H(m || r) với r ngẫu nhiên; giấu được m (hiding) và khó đổi m sau (binding).
+  \item Chuỗi băm (hash chain): nền tảng của mật khẩu dùng một lần (OTP dạng S/KEY) và chứng minh công việc (proof of work).
+\end{itemize}
+\section{Code: tuyết lở, HMAC tự viết và va chạm ngày sinh}
+\begin{Verbatim}
+import hashlib, hmac, os
+
+# 1) Hiệu ứng tuyết lở: đổi 1 bit đầu vào
+m = bytearray(b"hello world")
+h1 = hashlib.sha256(m).digest()
+m[0] ^= 1
+h2 = hashlib.sha256(m).digest()
+diff = bin(int.from_bytes(h1, "big") ^ int.from_bytes(h2,
+    › "big")).count("1")
+print(diff, "/ 256 bit khác nhau")    # khoảng 128
+
+# 2) HMAC-SHA256 tự viết, đối chiếu thư viện
+def hmac_sha256(key, msg):
+    B = 64
+    if len(key) > B:
+        key = hashlib.sha256(key).digest()
+    key = key.ljust(B, b"\x00")
+    ipad = bytes(c ^ 0x36 for c in key)
+    opad = bytes(c ^ 0x5C for c in key)
+    return hashlib.sha256(opad + hashlib.sha256(ipad +
+        › msg).digest()).digest()
+
+k, msg = os.urandom(20), b"thong diep"
+assert hmac_sha256(k, msg) == hmac.new(k, msg,
+    › hashlib.sha256).digest()
+assert hmac.compare_digest(hmac_sha256(k, msg), hmac.new(k, msg,
+    › hashlib.sha256).digest())
+
+# 3) Tìm va chạm trên SHA-256 cắt còn 32 bit: khoảng 2^16 · 1,25
+    › ≈ 82 000 lần thử
+def trunc32(x):
+    return int.from_bytes(hashlib.sha256(x).digest()[:4], "big")
+
+seen, i = {}, 0
+while True:
+    x = str(i).encode()
+    h = trunc32(x)
+    if h in seen:
+        print("va chạm:", seen[h], x, hex(h), "sau", i + 1, "lần
+            › thử")
+        break
+    seen[h] = x
+    i += 1
+\end{Verbatim}
+Phép thử 3 kiểm chứng nghịch lý ngày sinh bằng số: không phải duyệt $2^{32}$ giá trị mà chỉ cần vài chục ngàn.
+\section*{Bài tập chương 4}
+\addcontentsline{toc}{section}{Bài tập chương 4}
+\begin{enumerate}
+  \item Chứng minh một hàm băm kháng va chạm thì kháng tiền ảnh thứ hai (gợi ý: chứng minh phản đề).
+  \item Tính xác suất có va chạm khi băm $2^{20}$ giá trị với đầu ra 64 bit, dùng công thức xấp xỉ 1 − $e^{-k^2 / 2N}$.
+  \item Giải thích bằng lời cách kẻ tấn công mở rộng độ dài dùng được cho tag = SHA-256(k || m), và vì sao HMAC chặn được.
+  \item Dựng cây Merkle cho 8 tệp và viết hàm kiểm tra đường chứng minh thuộc cho một lá.
+  \item Đo thời gian PBKDF2, bcrypt và Argon2 trên máy của bạn với nhiều tham số, rồi ước lượng chi phí dò 1 tỉ mật khẩu.
+\end{enumerate}

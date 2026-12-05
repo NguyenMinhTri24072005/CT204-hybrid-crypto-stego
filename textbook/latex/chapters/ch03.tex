@@ -1,0 +1,102 @@
+\chapter{Mật mã đối xứng: mã khối, mã dòng, chế độ hoạt động}
+Mật mã đối xứng dùng cùng một khóa để mã hóa và giải mã. Nó nhanh hơn khóa công khai hàng nghìn lần nên là thành phần chịu tải chính trong hầu hết hệ thống. Thách thức là trao đổi khóa, sẽ giải ở Chương 5.
+\section{Mã khối và hoán vị giả ngẫu nhiên}
+Mã khối là một ánh xạ E\_k: $\{0,1\}^{n}$ → $\{0,1\}^{n}$, với mỗi khóa k là một song ánh (hoán vị) của các khối n bit. Mục tiêu an toàn chuẩn là PRP (pseudorandom permutation): không phân biệt được E\_k với một hoán vị ngẫu nhiên thật sự nếu không biết k. Không gian hoán vị là ($2^{n}$)! lớn hơn không gian khóa rất nhiều, nên mã khối chỉ dùng một phần rất nhỏ trong số đó.
+Hai cấu trúc thiết kế phổ biến:
+\begin{itemize}
+  \item Mạng Feistel (DES): chia khối thành nửa trái L và nửa phải R. Mỗi vòng: L' = R, R' = L XOR F(R, k\_i). Ưu điểm: hàm F không cần khả nghịch, giải mã chỉ đảo thứ tự khóa vòng.
+  \item Mạng thay thế-hoán vị (SPN, AES): mỗi vòng gồm thay thế $\varphi$ tuyến (S-box), trộn tuyến tính (khuếch tán) và cộng khóa vòng. Tác động đúng confusion và diffusion của Shannon.
+\end{itemize}
+\section{DES và vì sao nó bị thay thế}
+DES (1977): khối 64 bit, khóa 56 bit, 16 vòng Feistel. Khóa 56 bit chỉ có $2^{56}$ khả năng, đã bị dò hết bằng phần cứng chuyên dụng từ cuối thập niên 1990. 3DES (mã hóa-giải mã-mã hóa với 2 hoặc 3 khóa) kéo dài tuổi thọ nhưng khối 64 bit gây tấn công va chạm khối (Sweet32) khi mã hóa nhiều dữ liệu, nên đã bị loại dần. DES vẫn đáng học để hiểu Feistel, S-box và hai phương pháp phân tích mã khối quan trọng: vi sai (differential) và tuyến tính (linear).
+\section{AES: cấu trúc và phép toán}
+AES (Rijndael, chuẩn FIPS 197): khối 128 bit, khóa 128, 192 hoặc 256 bit, tương ứng 10, 12, 14 vòng. Trạng thái là ma trận 4×4 byte. Mỗi vòng gồm bốn bước (vòng cuối bỏ MixColumns):
+\begin{enumerate}
+  \item SubBytes: thay mỗi byte qua S-box. S-box lấy nghịch đảo của byte trong GF($2^{8}$) rồi áp phép biến đổi affine. Đây là nguồn $\varphi$ tuyến duy nhất.
+  \item ShiftRows: dịch vòng hàng i sang trái i byte.
+  \item MixColumns: nhân mỗi cột với ma trận cố định trên GF($2^{8}$), khuếch tán byte trong cột.
+  \item AddRoundKey: XOR trạng thái với khóa vòng.
+\end{enumerate}
+Trước vòng 1 có một AddRoundKey ban đầu. Khóa vòng sinh từ khóa chính bằng thuật toán mở rộng khóa (key schedule).
+Trường GF($2^{8}$) biểu diễn byte như đa thức bậc tối đa 7 hệ số 0/1, phép cộng là XOR, phép nhân lấy modulo đa thức bất khả quy:
+\[
+m(x) = x^8 + x^4 + x^3 + x + 1
+\]
+Ví dụ nhân với x (hay 0x02): dịch trái 1 bit; nếu bit cao nhất của byte gốc là 1 thì XOR thêm 0x1B. Chẳng hạn 0x57 nhân 0x02 = 0xAE; 0x80 nhân 0x02 = 0x00 XOR 0x1B = 0x1B.
+AES-128 chưa bị phá trong thực tế: tấn công biết tốt nhất trên toàn bộ số vòng chỉ nhỉnh hơn dò hết không nhiều (khoảng $2^{126}$). Rủi ro thực tế nằm ở cài đặt (tấn công kênh kề như cache-timing) và cách dùng.
+\section{Các chế độ hoạt động (modes of operation)}
+Mã khối chỉ xử lý đúng một khối. Để mã hóa dữ liệu dài cần một chế độ, và chọn sai chế độ là lỗi thực tế phổ biến hơn phá được AES.
+{\small\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.25}
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.1011\dimexpr\linewidth-8\tabcolsep\relax}>{\raggedright\arraybackslash}p{0.2464\dimexpr\linewidth-8\tabcolsep\relax}>{\raggedright\arraybackslash}p{0.3823\dimexpr\linewidth-8\tabcolsep\relax}>{\raggedright\arraybackslash}p{0.2702\dimexpr\linewidth-8\tabcolsep\relax}}
+\toprule
+\textbf{Chế độ} & \textbf{Công thức} & \textbf{Đặc điểm} & \textbf{Khuyến nghị} \\
+\midrule\endfirsthead
+\toprule
+\textbf{Chế độ} & \textbf{Công thức} & \textbf{Đặc điểm} & \textbf{Khuyến nghị} \\
+\midrule\endhead
+\bottomrule\endlastfoot
+ECB & C\_i = E\_k(P\_i) & Khối giống nhau cho bản mã giống nhau, lộ mẫu (“con chim cánh cụt ECB”) & Không dùng cho dữ liệu dài \\
+CBC & C\_i = E\_k(P\_i XOR C\_(i-1)), C\_0 = IV & Cần IV ngẫu nhiên, mã hóa tuần tự, cần đệm (padding) & Chỉ dùng khi buộc phải tương thích cũ, kèm MAC \\
+CTR & C\_i = P\_i XOR E\_k(nonce ‖ i) & Biến mã khối thành mã dòng, song song, không đệm; cấm tái dùng nonce & Dùng được nhưng phải thêm MAC \\
+GCM & CTR cộng tính toán GHASH trên GF($2^{128}$) & Mã hóa kèm xác thực (AEAD), nonce 96 bit & Mặc định cho TLS 1.3 \\
+\end{longtable}}
+Lệnh nhớ thực dụng: mã hóa mà không xác thực là chưa an toàn. Luôn dùng AEAD (AES-GCM hoặc ChaCha20-Poly1305) và không bao giờ dùng lại cặp (khóa, nonce). Với AES-GCM, lặp nonce có thể làm lộ cả khóa xác thực.
+\section{Tấn công điển hình vào cách dùng mã khối}
+\begin{itemize}
+  \item Padding oracle (Vaudenay, 2002) trên CBC: nếu máy chủ phân biệt “padding sai” với “padding đúng”, kẻ tấn công khôi phục toàn bộ bản rõ từng byte mà không cần khóa, với khoảng 128 truy vấn trung bình mỗi byte. Đây là bài học kinh điển về việc phải xác thực trước khi giải mã.
+  \item Bit-flipping trên CBC/CTR: đảo bit trong bản mã làm đảo đúng bit đó (CTR) hoặc làm hỏng một khối và đảo bit ở khối sau (CBC). Không có MAC thì không phát hiện.
+  \item Tái dùng nonce trong CTR: hai thông điệp cùng keystream cho c1 XOR c2 = p1 XOR p2, y hệt lỗi OTP dùng lại khóa.
+  \item Va chạm khối (birthday) khi mã hóa gần $2^{n/2}$ khối: với AES (n = 128) là khoảng $2^{64}$ khối, cần đổi khóa trước ngưỡng đó.
+\end{itemize}
+\section{Mã dòng và ChaCha20}
+Mã dòng sinh một dòng khóa giả ngẫu nhiên (keystream) từ khóa và nonce rồi XOR với bản rõ, theo tinh thần OTP nhưng dùng khóa ngắn. RC4 đã bị phá và bị cấm trong TLS. ChaCha20 (D. J. Bernstein) dùng các phép cộng, xoay bit, XOR (không cần bảng tra nên ít rủi ro kênh kề) và nhanh trên thiết bị không có lệnh AES phần cứng. Nó thường đi cùng Poly1305 thành AEAD (RFC 8439).
+\section{Code: so sánh ECB và CTR, và tấn công dùng lại nonce}
+Dùng thư viện cryptography (pip install cryptography) để thấy hậu quả của chế độ sai. Đây là mã minh họa để học, không phải mẫu cho sản phẩm.
+\begin{Verbatim}
+import os
+from cryptography.hazmat.primitives.ciphers import Cipher,
+    › algorithms, modes
+from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+
+key = os.urandom(16)
+
+def ecb(data):
+    e = Cipher(algorithms.AES(key), modes.ECB()).encryptor()
+    return e.update(data) + e.finalize()
+
+def ctr(data, nonce):
+    e = Cipher(algorithms.AES(key), modes.CTR(nonce)).encryptor()
+    return e.update(data) + e.finalize()
+
+# 1) ECB lộ mẫu: hai khối giống nhau cho hai khối mã giống nhau
+block = b"YELLOW SUBMARINE"
+ct = ecb(block * 2)
+print(ct[:16] == ct[16:])          # True
+
+# 2) CTR tái dùng nonce: c1 XOR c2 = p1 XOR p2
+nonce = os.urandom(16)
+p1, p2 = b"attack at dawn!!", b"retreat at dusk!"
+c1, c2 = ctr(p1, nonce), ctr(p2, nonce)
+x1 = bytes(a ^ b for a, b in zip(c1, c2))
+x2 = bytes(a ^ b for a, b in zip(p1, p2))
+print(x1 == x2)                    # True
+
+# 3) AEAD: sửa bản mã sẽ bị phát hiện
+aes = AESGCM(key)
+n = os.urandom(12)
+ct = bytearray(aes.encrypt(n, b"chuyen 10 trieu", b"header"))
+ct[0] ^= 1
+try:
+    aes.decrypt(n, bytes(ct), b"header")
+except Exception:
+    print("phat hien bi sua")
+\end{Verbatim}
+\section*{Bài tập chương 3}
+\addcontentsline{toc}{section}{Bài tập chương 3}
+\begin{enumerate}
+  \item Tính tay một vòng Feistel 8 bit với F(R, k) = R XOR k, kiểm tra giải mã đảo đúng thứ tự khóa.
+  \item Tính 0x57 · 0x13 trong GF($2^{8}$) với đa thức bất khả quy của AES (đáp số chuẩn: 0xFE).
+  \item Cài đặt AES-128 từ đầu (SubBytes, ShiftRows, MixColumns, AddRoundKey, key schedule) và khớp test vector FIPS 197 Appendix B/C.
+  \item Hiện thực hóa tấn công padding oracle đối với một máy chủ CBC tự dựng ở localhost (bài Cryptopals set 3, challenge 17).
+  \item Vì sao mã hóa AES-CTR với nonce đếm 0, 1, 2, … an toàn khi mỗi khóa chỉ dùng một lần, nhưng không an toàn khi nhiều thiết bị cùng dùng một khóa?
+\end{enumerate}

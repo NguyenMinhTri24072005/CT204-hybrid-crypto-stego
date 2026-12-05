@@ -1,0 +1,41 @@
+\chapter*{Lộ trình tổng quan}
+\addcontentsline{toc}{chapter}{Lộ trình tổng quan}
+\markboth{Lộ trình tổng quan}{Lộ trình tổng quan}
+Lộ trình gồm 6 giai đoạn, 24 tuần, mỗi tuần khoảng 8–10 giờ. Đi theo thứ tự toán → mật mã → giao thức → hệ thống → nghiên cứu. Mỗi giai đoạn có một cổng kiểm tra: chưa qua thì chưa sang giai đoạn sau.
+{\small\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.25}
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.0931\dimexpr\linewidth-8\tabcolsep\relax}>{\raggedright\arraybackslash}p{0.0931\dimexpr\linewidth-8\tabcolsep\relax}>{\raggedright\arraybackslash}p{0.3483\dimexpr\linewidth-8\tabcolsep\relax}>{\raggedright\arraybackslash}p{0.4655\dimexpr\linewidth-8\tabcolsep\relax}}
+\toprule
+\textbf{GĐ} & \textbf{Tuần} & \textbf{Nội dung} & \textbf{Cổng kiểm tra (chuẩn đầu ra)} \\
+\midrule\endfirsthead
+\toprule
+\textbf{GĐ} & \textbf{Tuần} & \textbf{Nội dung} & \textbf{Cổng kiểm tra (chuẩn đầu ra)} \\
+\midrule\endhead
+\bottomrule\endlastfoot
+0 & 1–3 & Số học modular, nhóm/trường hữu hạn, xác suất, độ phức tạp, Python & Tự tính nghịch đảo $a^{-1}$ mod n và lũy thừa $a^{b}$ mod n bằng tay và bằng code; giải thích vì sao thuật toán bình phương-nhân chạy O(log b) \\
+1 & 4–5 & Khái niệm ATTT, mô hình đe dọa, mật mã cổ điển, Shannon & Phá được Vigenère bằng phân tích tần suất; nêu được vì sao one-time pad an toàn tuyệt đối \\
+2 & 6–10 & Mã khối (DES, AES), chế độ hoạt động, hàm băm, MAC, AEAD & Cài đặt AES-128 từ đầu và khớp test vector NIST; mô tả được tấn công padding oracle \\
+3 & 11–15 & RSA, Diffie-Hellman, ECC, chữ ký số, PKI, TLS 1.3 & Cài RSA, DH, ECDSA bản nhỏ; đọc hiểu một lần bắt tay TLS 1.3 trong Wireshark \\
+4 & 16–19 & Xác thực, kiểm soát truy cập, lỗ hổng phần mềm và web, giấu tin & Khai thác được SQL injection, XSS, stack overflow cơ bản trong lab; hoàn thành một bài giấu tin có đo PSNR \\
+5 & 20–24 & An toàn chứng minh được, hậu lượng tử, ZKP, FHE, đọc và tái hiện paper & Đọc kỹ 3 paper, tái hiện 1 paper, viết được đề cương nghiên cứu 4–6 trang \\
+\end{longtable}}
+\section*{Cách học mỗi chương}
+\addcontentsline{toc}{section}{Cách học mỗi chương}
+Mỗi chương đi theo 5 bước, vì chỉ đọc lý thuyết thì không đủ để thành thạo:
+\begin{enumerate}
+  \item Đọc lý thuyết và tự phát biểu lại định nghĩa, định lý bằng lời của mình.
+  \item Tính tay một ví dụ nhỏ (số nhỏ, khối nhỏ) để thấy thuật toán chạy từng bước.
+  \item Viết lại thuật toán từ đầu bằng Python, không dùng thư viện mật mã, rồi đối chiếu với thư viện chuẩn.
+  \item Thử phá nó: tìm cách tấn công phiên bản yếu (khóa ngắn, nonce lặp, padding sai).
+  \item Đọc nguồn gốc: chuẩn NIST/RFC hoặc paper gốc của kỹ thuật đó.
+\end{enumerate}
+Quy tắc an toàn: code tự viết chỉ để học. Trong sản phẩm thật luôn dùng thư viện đã được kiểm định (libsodium, OpenSSL, cryptography).
+\section*{Tài liệu nền}
+\addcontentsline{toc}{section}{Tài liệu nền}
+\begin{itemize}
+  \item Giáo trình rộng, dễ vào: W. Stallings, \emph{Cryptography and Network Security}; C. Paar và J. Pelzl, \emph{Understanding Cryptography}.
+  \item Nền tảng lý thuyết chặt: J. Katz và Y. Lindell, \emph{Introduction to Modern Cryptography}; D. Boneh và V. Shoup, \emph{A Graduate Course in Applied Cryptography} (bản miễn phí trên mạng).
+  \item Tra cứu: Menezes, van Oorschot, Vanstone, \emph{Handbook of Applied Cryptography}; R. Anderson, \emph{Security Engineering} (cho phần hệ thống).
+  \item Thực hành: Cryptopals, CryptoHack (mật mã); OverTheWire, PortSwigger Web Security Academy (hệ thống, web).
+  \item Chuẩn: FIPS 197 (AES), FIPS 180-4 (SHA-2), FIPS 202 (SHA-3), FIPS 186 (chữ ký), NIST SP 800-38 (chế độ hoạt động), RFC 8446 (TLS 1.3).
+\end{itemize}
+Ghi chú: danh sách tài liệu lấy từ kiến thức sẵn có, chưa tra lại phiên bản mới nhất; hãy kiểm tra ấn bản hiện hành trước khi mua hoặc trích dẫn.

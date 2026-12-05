@@ -11,6 +11,7 @@ Thư mục này nằm độc lập bên ngoài `SOURCES/` để lưu trữ toàn
 | 3 | [03_TECHNICAL_BLIND_SPOTS_AND_DECISIONS.md](./03_TECHNICAL_BLIND_SPOTS_AND_DECISIONS.md) | **Hồ sơ 10 Điểm mù Kỹ thuật & Quyết định Thiết kế (ADR):** Liệt kê 10 điểm bài báo gốc bỏ ngỏ hoặc mâu thuẫn nội tại, bằng chứng suy luận ngược từ PDF/Histogram/Table 2, phân tích các phương án đề xuất, phương án tốt nhất được chọn và lý do lựa chọn. Rất hữu ích khi viết phần Phương pháp & Bàn luận của báo cáo CT204. |
 | 4 | [04_TKINTER_UI_SPEC_AND_PLAN.md](./04_TKINTER_UI_SPEC_AND_PLAN.md) | **Đặc tả Kỹ thuật & Kế hoạch Ứng dụng Desktop Tkinter + Đóng gói `.exe` (Giai đoạn 6):** Kiến trúc giao diện `tkinter`/`ttk` chạy Offline 100%, tách biệt hoàn toàn khỏi lõi `src/`, hợp đồng 2 chế độ khóa (Seed chuẩn & Passphrase), 4 Tab chức năng (kèm Phòng thí nghiệm Tấn công/Toàn vẹn), kiểm thử tự động và thiết kế đóng gói `.exe` bằng PyInstaller. |
 | 5 | [05_IMPROVEMENTS/](./05_IMPROVEMENTS/README.md) | **Hướng cải tiến sau phục dựng (Giai đoạn 7):** Đặc tả nén không mất dữ liệu trước khi mã hóa (C1) và LSB matching ±1 / OPAP (C2), kế hoạch triển khai I0–I6, checklist tiến độ và bộ quy tắc kiểm thử/nghiệm thu. Mọi cải tiến mặc định tắt, không sửa lõi Phase 1–4. |
+| 6 | [06_PAPER/](./06_PAPER/README.md) | **Chuẩn hóa đánh giá cho bài báo tạp chí (Giai đoạn 8):** steganalysis hiện đại (RS/SPA/WS, HCF-COM/ALE, SPAM + FLD ensemble, P_E/AUC theo bpp) và so sánh công bằng (cùng tải nhúng, BOSSbase, nhiều loại ảnh bí mật, khoảng tin cậy và kiểm định, đối chiếu Bảng 2 với tác giả gốc). Kế hoạch P0 → **PF** → P1–P7, cổng quyết định G1–G3. Giai đoạn **PF** (ưu tiên cao nhất) xử lý 4 nhận xét của giảng viên sau buổi báo cáo: bảng ablation từng đề xuất, thêm chỉ số đánh giá, so sánh công bằng với ảnh coins MATLAB thật, minh bạch reshape; xem [00_SPEC_LECTURER_FEEDBACK.md](./06_PAPER/00_SPEC_LECTURER_FEEDBACK.md). Không sửa mã Phase 1–7. |
 
 ## Cấu trúc tổng thể Repository hiện tại
 
@@ -28,7 +29,8 @@ Project/                                              # Git repository root
 │   ├── 02_EXECUTION_PLAN_AND_ROLES.md                # Lộ trình, tiến độ & phân công Người / Claude / Gemini
 │   ├── 03_TECHNICAL_BLIND_SPOTS_AND_DECISIONS.md     # 10 điểm mù bài báo, các đề xuất & lý do chốt thiết kế
 │   ├── 04_TKINTER_UI_SPEC_AND_PLAN.md                # Đặc tả ứng dụng Desktop Tkinter Offline & kế hoạch đóng gói .exe
-│   └── 05_IMPROVEMENTS/                              # [GĐ7] Cải tiến: spec nén + LSB matching, plan, checklist, quy tắc test
+│   ├── 05_IMPROVEMENTS/                              # [GĐ7] Cải tiến: spec nén + LSB matching, plan, checklist, quy tắc test
+│   └── 06_PAPER/                                     # [GĐ8] Nhận xét giảng viên (PF) + steganalysis + so sánh công bằng
 └── SOURCES/                                          # Thư mục mã nguồn Python 3.12 + .venv
     ├── .venv/                                        # Virtual environment cục bộ (Python 3.12.8)
     ├── app.py                                        # [GĐ6A] Entry point ứng dụng Desktop Tkinter Offline

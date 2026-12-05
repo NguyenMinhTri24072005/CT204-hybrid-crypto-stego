@@ -1,0 +1,61 @@
+\chapter{Thám mã vi sai và tuyến tính}
+Hai kỹ thuật này là lý do vì sao S-box và số vòng của mã khối được thiết kế như hiện nay. Phụ lục này làm trên S-box 4 bit của PRESENT (nhỏ để in được toàn bộ bảng và tự kiểm bằng tay), rồi nêu cách mở rộng sang AES và DES.
+\section{Thám mã vi sai (differential cryptanalysis)}
+Ý tưởng của Biham–Shamir: chọn cặp bản rõ có hiệu XOR định trước dx, rồi quan sát hiệu XOR dy của hai bản mã. Nếu cặp (dx, dy) xuất hiện với xác suất cao hơn ngẫu nhiên thì có thể dùng để loại phần lớn giá trị khoá. XOR với khoá không làm đổi hiệu XOR, nên khoá "biến mất" khỏi đặc trưng vi sai; chỉ S-box mới quyết định xác suất.
+\textbf{Bảng phân phối vi sai (DDT).} DDT\textbackslash{}[dx\textbackslash{}]\textbackslash{}[dy\textbackslash{}] là số đầu vào x (trong 16 giá trị) sao cho S(x) XOR S(x XOR dx) = dy. Mỗi hàng có tổng 16. Độ đều vi sai là giá trị lớn nhất trong bảng (trừ hàng dx = 0), càng nhỏ càng tốt.
+\begin{Verbatim}
+S = [0xC, 0x5, 0x6, 0xB, 0x9, 0x0, 0xA, 0xD, 0x3, 0xE, 0xF, 0x8,
+    › 0x4, 0x7, 0x1, 0x2]
+
+def ddt(S):
+    n = len(S)
+    T = [[0] * n for _ in range(n)]
+    for x in range(n):
+        for dx in range(n):
+            T[dx][S[x] ^ S[x ^ dx]] += 1
+    return T
+\end{Verbatim}
+Đã chạy: mọi hàng có tổng 16, DDT\textbackslash{}[0\textbackslash{}]\textbackslash{}[0\textbackslash{}] = 16, độ đều vi sai bằng 4 (S-box 4 bit tốt nhất có thể đạt 4). Với dx = 1, hàng DDT là \textbackslash{}[0,0,0,4,0,0,0,4,0,4,0,0,0,4,0,0\textbackslash{}], tức dy chỉ có thể là 3, 7, 9 hoặc 13, mỗi giá trị với xác suất 4/16 = 1/4. Giá trị lớn nhất 4 cũng xuất hiện ở (dx, dy) = (0xF, 0xF).
+\textbf{Tấn công một vòng.} Giả sử y = S(x XOR k) với k 4 bit bí mật. Với mỗi cặp (x, x XOR dx) biết cả hai đầu ra, chỉ giữ các ứng viên k thoả S(x XOR k) XOR S(x XOR dx XOR k) = y1 XOR y2. Giao các tập ứng viên qua nhiều cặp sẽ thu hẹp k.
+\begin{Verbatim}
+import random
+
+def candidates(S, pairs, dx):
+    """pairs: danh sach (x, y1, y2) voi y = S(x ^ k)."""
+    return {k for k in range(16)
+            if all(S[x ^ k] ^ S[x ^ dx ^ k] == y1 ^ y2 for x, y1,
+                › y2 in pairs)}
+
+k = 0xB
+pairs = [(x, S[x ^ k], S[x ^ 1 ^ k]) for x in
+    › random.sample(range(16), 6)]
+print(candidates(S, pairs, 1))   # {10, 11}: k va k ^ dx
+\end{Verbatim}
+Đã chạy: với k = 0xB và dx = 1 ra tập \{10, 11\}. Luôn còn đúng hai ứng viên k và k XOR dx, vì hoán đổi hai phần tử của cặp không đổi hiệu. Để phân biệt cần thêm một cặp với dx khác hoặc kiểm tra trên một bản rõ/mã đã biết.
+\textbf{Nhiều vòng.} Đặc trưng vi sai qua r vòng có xác suất xấp xỉ tích xác suất các S-box "hoạt động" (có hiệu khác 0) trên đường đi. Số cặp cần chọn khoảng 1 chia cho xác suất đó. Với DES 16 vòng, Biham–Shamir cần khoảng $2^{47}$ cặp bản rõ chọn trước, nhanh hơn vét cạn $2^{56}$ nhưng cần dữ liệu không thực tế. Theo tài liệu công khai, S-box của DES đã được thiết kế để chống tấn công này từ trước khi nó được công bố rộng rãi.
+\section{Thám mã tuyến tính (linear cryptanalysis)}
+Ý tưởng của Matsui: tìm biểu thức XOR một số bit bản rõ, một số bit bản mã và một số bit khoá sao cho đúng với xác suất khác 1/2. Độ lệch eps = xác suất - 1/2 gọi là độ thiên (bias). Cần khoảng 1/$eps^{2}$ cặp bản rõ–bản mã biết trước để phân biệt.
+\textbf{Bảng xấp xỉ tuyến tính (LAT).} Quy ước: LAT\textbackslash{}[a\textbackslash{}]\textbackslash{}[b\textbackslash{}] = số x sao cho trùng parity(a AND x) = parity(b AND S(x)), trừ n/2 = 8. Giá trị 0 nghĩa là không thiên, giá trị ±4 tương ứng độ thiên 4/16 = 1/4.
+\begin{Verbatim}
+def parity(v):
+    return bin(v).count("1") & 1
+
+def lat(S):
+    n = len(S)
+    return [[sum(parity(a & x) == parity(b & S[x]) for x in
+        › range(n)) - n // 2
+             for b in range(n)] for a in range(n)]
+\end{Verbatim}
+Đã chạy: max |LAT\textbackslash{}[a\textbackslash{}]\textbackslash{}[b\textbackslash{}]| với a, b khác 0 bằng 4 (ví dụ LAT\textbackslash{}[0xF\textbackslash{}]\textbackslash{}[0xA\textbackslash{}] = 4), độ thiên lớn nhất của một S-box PRESENT là 1/4.
+\textbf{Bổ đề xếp chồng (piling-up).} Ghép n xấp xỉ độc lập có độ thiên eps\_1, ..., eps\_n thì độ thiên tổng là $2^{n-1}$ nhân tích các eps\_i. Ví dụ ba S-box hoạt động với độ thiên 1/4: $2^{2}$ · (1/4$)^{3}$ = 1/16, cần khoảng $16^{2}$ = 256 cặp. Matsui áp dụng cho DES 16 vòng với khoảng $2^{43}$ cặp bản rõ biết trước (kết quả công bố năm 1993), là tấn công đầu tiên được thực hiện thực nghiệm trên DES.
+\section{Chiến lược đường rộng (wide trail) của AES}
+Thay vì chỉ dựa vào S-box, AES chứng minh cận trên theo số S-box hoạt động tối thiểu. ShiftRows và MixColumns (ma trận MDS) đảm bảo trong bốn vòng liên tiếp có ít nhất 25 S-box hoạt động. S-box của AES có độ đều vi sai 4 trên 256, tức mỗi S-box hoạt động nhân xác suất tối đa $2^{-6}$. Do đó xác suất đặc trưng vi sai bốn vòng nhỏ hơn hoặc bằng ($2^{-6}$$)^{25}$ = $2^{-150}$, thấp hơn nhiều so với $2^{-128}$, nên tấn công theo hướng này không khả thi. Lập luận tương tự áp dụng cho thám mã tuyến tính với tương quan của S-box. Đây là cách "thiết kế có chứng minh" thay cho thử sai; nguồn đầy đủ là sách The Design of Rijndael của Daemen và Rijmen.
+Các con số trong phụ lục này về DES ($2^{47}$, $2^{43}$) và AES (25 S-box, $2^{-150}$) lấy từ tài liệu gốc chứ không phải do máy tính lại trong phiên này; chỉ các kết quả DDT, LAT và tấn công một vòng ở trên được chạy kiểm chứng.
+\section{Bài tập cho phụ lục D}
+\begin{enumerate}
+  \item In toàn bộ DDT và LAT của S-box PRESENT. Tìm tất cả cặp (dx, dy) có xác suất 1/4 và liệt kê các đầu vào làm nó đúng.
+  \item Tính độ đều vi sai và độ $\varphi$ tuyến của S-box AES (sinh bằng phụ lục C), so sánh với S-box 4 bit.
+  \item Cài một SPN nhỏ gồm 4 S-box PRESENT, hoán vị bit và khoá vòng 16 bit, 3 vòng. Tìm đặc trưng vi sai tốt nhất bằng tìm kiếm vét cạn trên DDT.
+  \item Mở rộng tấn công ở D.1 để khôi phục khoá vòng cuối của SPN ở câu 3 (tấn công 4 vòng hoặc ngắn hơn); đo số cặp cần dùng và so với 1 chia cho xác suất đặc trưng.
+  \item Dùng piling-up để ước lượng số cặp dữ liệu cho một xấp xỉ tuyến tính bạn tìm được ở câu 3, rồi kiểm chứng bằng thực nghiệm với khoá ngẫu nhiên.
+\end{enumerate}

@@ -1,0 +1,71 @@
+\chapter{Tổng quan về an toàn thông tin}
+An toàn thông tin là bảo vệ thông tin và hệ thống khỏi truy cập, sửa đổi, phá hoại trái phép. Mật mã học chỉ là một công cụ trong đó; phần lớn sự cố thật xảy ra do cấu hình sai, mật khẩu yếu, lỗi phần mềm và con người, không phải do phá được thuật toán mã hóa.
+\section{Bộ ba CIA và các mục tiêu mở rộng}
+\begin{itemize}
+  \item Bí mật (Confidentiality): chỉ người được phép mới đọc được thông tin.
+  \item Toàn vẹn (Integrity): thông tin không bị sửa đổi trái phép mà không bị phát hiện.
+  \item Sẵn sàng (Availability): hệ thống phục vụ được khi cần.
+  \item Mở rộng: xác thực (authenticity), chống chối bỏ (non-repudiation), truy vết trách nhiệm (accountability).
+\end{itemize}
+Mỗi mục tiêu có công cụ mật mã tương ứng. Bảng dưới đây là bản đồ để bạn định hướng cho toàn bộ lộ trình:
+{\small\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.25}
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.2592\dimexpr\linewidth-6\tabcolsep\relax}>{\raggedright\arraybackslash}p{0.5441\dimexpr\linewidth-6\tabcolsep\relax}>{\raggedright\arraybackslash}p{0.1967\dimexpr\linewidth-6\tabcolsep\relax}}
+\toprule
+\textbf{Dịch vụ an toàn} & \textbf{Cơ chế mật mã chính} & \textbf{Học ở chương} \\
+\midrule\endfirsthead
+\toprule
+\textbf{Dịch vụ an toàn} & \textbf{Cơ chế mật mã chính} & \textbf{Học ở chương} \\
+\midrule\endhead
+\bottomrule\endlastfoot
+Bí mật & Mã hóa đối xứng, mã hóa khóa công khai & 2, 3, 5 \\
+Toàn vẹn & Hàm băm, MAC, mã hóa có xác thực (AEAD) & 4 \\
+Xác thực thông điệp & MAC, chữ ký số & 4, 6 \\
+Chống chối bỏ & Chữ ký số & 6 \\
+Xác thực thực thể & Mật khẩu, challenge-response, đa yếu tố & 7 \\
+Sẵn sàng & Chống DoS, dự phòng, sao lưu (không phải mật mã) & 7 \\
+\end{longtable}}
+\section{Thuật ngữ rủi ro}
+\begin{itemize}
+  \item Tài sản (asset): cái cần bảo vệ: dữ liệu, khóa, dịch vụ, uy tín.
+  \item Lỗ hổng (vulnerability): điểm yếu có thể bị lợi dụng.
+  \item Mối đe dọa (threat): tác nhân hoặc sự kiện có thể gây hại.
+  \item Tấn công (attack): hành động khai thác lỗ hổng.
+  \item Biện pháp kiểm soát (control): cách giảm rủi ro: kỹ thuật, quy trình, con người.
+  \item Rủi ro: mức thiệt hại kỳ vọng, ước lượng như xác suất xảy ra nhân với thiệt hại.
+\end{itemize}
+\section{Phân loại tấn công}
+Chuẩn ITU-T X.800 chia tấn công thành hai nhóm:
+\begin{itemize}
+  \item Thụ động: nghe lén nội dung, phân tích lưu lượng. Khó phát hiện nên phòng thủ bằng mã hóa.
+  \item Chủ động: giả mạo, phát lại (replay), sửa đổi thông điệp, từ chối dịch vụ (DoS). Dễ phát hiện hơn nên phòng thủ bằng xác thực và toàn vẹn.
+\end{itemize}
+Mô hình STRIDE (Microsoft) liệt kê mối đe dọa theo thuộc tính bị phá: Spoofing (xác thực), Tampering (toàn vẹn), Repudiation (chống chối bỏ), Information disclosure (bí mật), Denial of service (sẵn sàng), Elevation of privilege (phân quyền). Dùng STRIDE lên sơ đồ luồng dữ liệu là cách làm threat modeling phổ biến.
+\section{Mô hình kẻ tấn công trong mật mã}
+Một hệ mật mã chỉ có nghĩa khi nói rõ kẻ tấn công biết và làm được gì. Theo sức mạnh tăng dần:
+\begin{enumerate}
+  \item Ciphertext-only: chỉ có bản mã.
+  \item Known-plaintext: có một số cặp (bản rõ, bản mã).
+  \item Chosen-plaintext (CPA): tự chọn bản rõ để nhờ mã hóa hộ.
+  \item Chosen-ciphertext (CCA): tự chọn bản mã để nhờ giải mã hộ (trừ bản mã đích).
+\end{enumerate}
+Mật mã hiện đại yêu cầu an toàn trước CPA, và đối với mã hóa thực tế thường cần cả CCA. Về mạng, mô hình Dolev-Yao coi kẻ tấn công kiểm soát kênh truyền: đọc, chặn, chèn, sửa mọi thông điệp, nhưng không bẻ được mật mã nếu không có khóa.
+Nguyên lý Kerckhoffs (1883): độ an toàn chỉ dựa vào sự bí mật của khóa, không dựa vào việc giấu thuật toán. Thuật toán tự che giấu (“security by obscurity”) hầu như luôn bị lộ.
+\section{Tám nguyên lý thiết kế hệ thống an toàn (Saltzer và Schroeder, 1975)}
+\begin{enumerate}
+  \item Economy of mechanism: giữ thiết kế đơn giản, nhỏ.
+  \item Fail-safe defaults: mặc định từ chối, chỉ cho phép khi được cấp quyền rõ.
+  \item Complete mediation: mọi truy cập đều phải bị kiểm tra.
+  \item Open design: thiết kế công khai (cùng tinh thần Kerckhoffs).
+  \item Separation of privilege: thao tác nhạy cảm cần nhiều điều kiện độc lập.
+  \item Least privilege: mỗi thành phần chỉ có quyền tối thiểu cần thiết.
+  \item Least common mechanism: hạn chế cơ chế dùng chung giữa các người dùng.
+  \item Psychological acceptability: biện pháp phải dễ dùng, nếu không người dùng sẽ lách đi.
+\end{enumerate}
+Bên cạnh đó là phòng thủ theo chiều sâu (defense in depth): nhiều lớp bảo vệ độc lập, một lớp thủng thì còn lớp khác.
+\section*{Bài tập chương 1}
+\addcontentsline{toc}{section}{Bài tập chương 1}
+\begin{enumerate}
+  \item Chọn một ứng dụng chuyển khoản. Vẽ sơ đồ luồng dữ liệu và liệt kê ít nhất một mối đe dọa STRIDE cho mỗi luồng.
+  \item Vì sao chỉ mã hóa (không có MAC) không đảm bảo toàn vẹn? Đưa ra ví dụ sửa bản mã mà bên nhận không phát hiện (gợi ý: mã dòng và phép XOR).
+  \item Hãy chỉ ra nguyên lý Saltzer-Schroeder bị vi phạm trong một sự cố bảo mật có thật mà bạn đọc được, rồi giải thích.
+\end{enumerate}

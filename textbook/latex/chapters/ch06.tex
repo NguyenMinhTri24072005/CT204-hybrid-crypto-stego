@@ -1,0 +1,76 @@
+\chapter{Chữ ký số, PKI và TLS}
+Chương này ghép các mảnh đã học thành một giao thức chạy thật: TLS, thứ bạn dùng mỗi lần mở một trang https. Trước đó cần hai thành phần: chữ ký số để chứng minh danh tính, và PKI để biết khóa công khai nào thuộc về ai.
+\section{Chữ ký số}
+Chữ ký số gồm ba thuật toán: Gen sinh cặp khóa (sk, pk), Sign(sk, m) → σ, Verify(pk, m, σ) → đúng/sai. Nó đảm bảo xác thực nguồn gốc, toàn vẹn và chống chối bỏ (khác MAC, vì ai có pk cũng kiểm tra được nhưng chỉ chủ sk mới ký được). An toàn chuẩn là EUF-CMA giống MAC. Thực tế luôn ký trên băm (hash-then-sign), không ký trực tiếp dữ liệu dài.
+Chữ ký RSA: σ = H(m$)^{d}$ mod n, kiểm tra σ\textasciicircum{}e mod n có bằng H(m) không. Phải dùng đệm RSA-PSS chứ không phải RSA thuần, vì cùng lý do tính nhân ở Chương 5 (kẻ tấn công nhân hai chữ ký để ra chữ ký giả).
+\section{ECDSA, EdDSA và lỗi dùng lại nonce}
+Giả sử đường cong có điểm cơ sở G cấp n, khóa riêng d, khóa công khai Q = dG, h là giá trị băm của thông điệp. ECDSA ký với nonce ngẫu nhiên k:
+\[
+R = kG,\quad r = x(R) \bmod n,\quad s = k^{-1}(h + r d) \bmod n,\quad \sigma = (r, s)
+\]
+Kiểm tra: w = $s^{-1}$ mod n; u1 = h·w; u2 = r·w; X = u1·G + u2·Q; chấp nhận nếu x(X) mod n = r. Đúng vì u1·G + u2·Q = (h + r d)·$s^{-1}$·G = kG = R.
+Nonce k phải bí mật và không bao giờ lặp. Nếu hai chữ ký dùng cùng k (nhận ra qua cùng giá trị r), ta giải ra k rồi d:
+\[
+k = \frac{h_1 - h_2}{s_1 - s_2} \bmod n, \qquad d = \frac{s_1 k - h_1}{r} \bmod n
+\]
+Lỗi này đã làm lộ khóa ký của Sony PlayStation 3 (khoảng 2010) và nhiều ví Bitcoin. Ví dụ số trên đường cong nhỏ ở Chương 5 (n = 19): d = 7, Q = (0, 6), cùng k = 3; h1 = 5 cho (r, s1) = (10, 6) và h2 = 11 cho (10, 8). Khôi phục: k = (5 − 11)/(6 − 8) = 3, d = (6·3 − 5)/10 = 13·2 = 26 ≡ 7.
+EdDSA (Ed25519) loại bỏ rủi ro này bằng cách tạo nonce xác định từ khóa riêng và thông điệp, và cũng nhanh hơn. Với ECDSA có thể dùng nonce xác định theo RFC 6979.
+\section{Hạ tầng khóa công khai (PKI)}
+Chữ ký chỉ đúng khi biết pk thật sự của ai. Chứng chỉ X.509 là một tuyên bố “khóa công khai này thuộc về chủ thể kia” do cơ quan chứng thực (CA) ký. Trường chính: chủ thể (subject, gồm tên miền trong SAN), khóa công khai, bên phát hành (issuer), thời hạn, các phần mở rộng, và chữ ký của CA.
+\begin{itemize}
+  \item Chuỗi tin cậy: chứng chỉ lá → CA trung gian → CA gốc. CA gốc nằm sẵn trong kho tin cậy của trình duyệt/hệ điều hành.
+  \item Thu hồi: CRL (danh sách thu hồi), OCSP (hỏi trạng thái trực tuyến), OCSP stapling (máy chủ gửi kèm câu trả lời đã ký).
+  \item Certificate Transparency: nhật ký công khai chỉ thêm vào (cây Merkle) để phát hiện CA cấp chứng chỉ sai.
+  \item Let's Encrypt với giao thức ACME cấp chứng chỉ miễn phí tự động; PGP dùng mô hình mạng lưới tin cậy (web of trust) thay vì CA.
+\end{itemize}
+Rủi ro cốt lõi của PKI: chỉ cần một CA nào đó trong kho tin cậy bị xâm nhập hay cấp sai là kẻ tấn công có chứng chỉ hợp lệ cho tên miền bất kì (vụ DigiNotar 2011 là ví dụ).
+\section{TLS 1.3 (RFC 8446)}
+TLS cho kết nối bí mật, toàn vẹn và xác thực máy chủ trên TCP. Bản 1.3 đã bỏ các lựa chọn yếu (RSA key exchange, CBC, RC4, nén, SHA-1) và chỉ còn trao đổi khóa tạm thời (EC)DHE cùng mã hóa AEAD (AES-GCM, ChaCha20-Poly1305), nên bắt tay chỉ tốn 1 vòng tròn (1-RTT).
+Bắt tay rút gọn:
+\begin{enumerate}
+  \item ClientHello: client gửi phiên bản, danh sách bộ mã, và phần chia sẻ khóa DH tạm thời (key\_share) ngay lập tức.
+  \item ServerHello: server chọn bộ mã và gửi key\_share của mình. Từ đây hai bên đã tính được bí mật chung và dẫn xuất khóa bằng HKDF; mọi thứ sau đã được mã hóa.
+  \item Server gửi Certificate (chuỗi chứng chỉ) và CertificateVerify (chữ ký trên toàn bộ bản ghi bắt tay, chứng minh sở hữu khóa riêng), rồi Finished (MAC trên bản ghi bắt tay).
+  \item Client kiểm tra chuỗi chứng chỉ, tên miền, chữ ký, Finished; gửi Finished của mình. Dữ liệu ứng dụng bắt đầu chạy.
+\end{enumerate}
+Các ý then chốt: DHE tạm thời cho bí mật về trước; chữ ký trên toàn bộ bản ghi bắt tay chống MITM và chống hạ cấp phiên bản; 0-RTT cho phép gửi dữ liệu sớm nhưng có thể bị phát lại (replay), nên chỉ dùng cho yêu cầu an toàn khi lặp.
+Lịch sử tấn công vào TLS đáng biết: POODLE (SSL 3.0, đệm CBC), BEAST, CRIME/BREACH (mã hóa nén rò rỉ), Lucky13, FREAK và Logjam (ép hạ bộ mã xuất khẩu yếu), Heartbleed (lỗi cài đặt trong OpenSSL năm 2014, lộ bộ nhớ máy chủ). Phần lớn không phải phá được thuật toán mà là lỗi giao thức, cài đặt hoặc tương thích ngược.
+\section{Thực hành}
+\begin{itemize}
+  \item Xem chuỗi chứng chỉ của một trang: \texttt{openssl s\_\allowbreak{}client -\allowbreak{}connect example.\allowbreak{}com:\allowbreak{}443 -\allowbreak{}servername example.\allowbreak{}com -\allowbreak{}tls1\_\allowbreak{}3 -\allowbreak{}showcerts}.
+  \item Bắt gói bắt tay bằng Wireshark (lọc \texttt{tls.\allowbreak{}handshake}), tìm key\_share, nhận ra “mọi thứ sau ServerHello là dữ liệu mã hóa”. Để giải mã, đặt biến môi trường SSLKEYLOGFILE cho trình duyệt rồi nạp tệp khóa vào Wireshark.
+  \item Tự tạo CA gốc, chứng chỉ lá và chạy máy chủ TLS ở localhost bằng \texttt{openssl req}, \texttt{openssl x509}, rồi xem trình duyệt chấp nhận khi nạp CA gốc.
+\end{itemize}
+\section{Code: ECDSA và Ed25519 bằng thư viện}
+\begin{Verbatim}
+from cryptography.hazmat.primitives.asymmetric import ec, ed25519
+from cryptography.hazmat.primitives import hashes
+from cryptography.exceptions import InvalidSignature
+
+msg = b"chuyen 10 trieu cho B"
+
+# ECDSA P-256
+sk = ec.generate_private_key(ec.SECP256R1())
+sig = sk.sign(msg, ec.ECDSA(hashes.SHA256()))
+sk.public_key().verify(sig, msg, ec.ECDSA(hashes.SHA256()))
+
+# Ed25519: nonce xác định, chữ ký 64 byte
+sk2 = ed25519.Ed25519PrivateKey.generate()
+sig2 = sk2.sign(msg)
+assert len(sig2) == 64 and sig2 == sk2.sign(msg)    # cùng tin,
+    › cùng chữ ký
+
+try:
+    sk2.public_key().verify(sig2, msg + b"0")
+except InvalidSignature:
+    print("chữ ký không khớp tin đã sửa")
+\end{Verbatim}
+\section*{Bài tập chương 6}
+\addcontentsline{toc}{section}{Bài tập chương 6}
+\begin{enumerate}
+  \item Chứng minh kiểm tra ECDSA đúng (xác nhận u1·G + u2·Q = kG).
+  \item Cài ECDSA trên đường cong nhỏ ở Chương 5 và viết mã khôi phục khóa riêng từ hai chữ ký dùng chung nonce.
+  \item Giải thích vì sao RSA thuần cho phép giả mạo chữ ký khi không băm: cho σ1 = $m1^{d}$, σ2 = $m2^{d}$, dựng chữ ký cho m1·m2.
+  \item Một CA bị lộ khóa gốc thì hệ quả gì? Viết kế hoạch ứng phó cho một tổ chức phụ thuộc CA đó.
+  \item Mô tả bằng lời từng bước của một lần bắt tay TLS 1.3 mà bạn bắt được bằng Wireshark và đánh dấu gói nào đã mã hóa.
+\end{enumerate}

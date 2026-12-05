@@ -1,0 +1,45 @@
+\chapter{Một số chứng minh an toàn mẫu}
+Mục tiêu là học cách lập luận của an toàn chứng minh được (chương 9): phát biểu định nghĩa bằng trò chơi, rồi quy (reduction) việc phá sơ đồ về việc phá một giả định đã biết. Các chứng minh dưới đây viết ở mức phác thảo đủ để hiểu ý tưởng, không chặt chẽ từng hằng số như bài báo gốc. Khi cần cận chính xác, hãy xem nguồn được nêu cuối mỗi mục.
+\section{One-time pad có bí mật hoàn hảo}
+\textbf{Phát biểu.} Với khoá K phân phối đều trên n bit và C = M XOR K, với mọi bản rõ m và bản mã c: xác suất Pr\textbackslash{}[C = c | M = m\textbackslash{}] không phụ thuộc m.
+\textbf{Chứng minh.} C = c khi và chỉ khi K = m XOR c. Vì K đều nên xác suất này bằng $2^{-n}$, không phụ thuộc m. Theo định nghĩa Shannon, bí mật hoàn hảo: bản mã không cho kẻ tấn công thêm thông tin nào về bản rõ, dù hắ có sức mạnh tính toán vô hạn. (Kiểm tra thực nghiệm đã chạy: với n = 3 bit, mỗi bản mã trong 8 giá trị xuất hiện đúng một lần khi duyệt 8 khoá, với m = 000 cũng như m = 101.)
+\textbf{Giới hạn liên quan.} Shannon chứng minh không gian khoá phải chứa ít nhất bằng số bản rõ có thể. Khoá dùng lại hai lần làm mất tính chất này: c1 XOR c2 = m1 XOR m2, đây là gốc của lỗi tái dụng nonce ở chương 3.
+\section{Mã dòng dựa trên PRG}
+\textbf{Sơ đồ.} Cho PRG G mở rộng khoá ngắn k thành dãy dài; mã hoá E(k, m) = m XOR G(k).
+\textbf{Định lý.} Nếu G là PRG an toàn thì sơ đồ an toàn ngữ nghĩa đối với kẻ chỉ nghe lén một bản mã. Cụ thể: với mọi kẻ tấn công A, tồn tại kẻ phân biệt B (chạy thời gian gần bằng A) sao cho lợi thế của A ít hơn hoặc bằng 2 nhân lợi thế phân biệt PRG của B.
+\textbf{Phác thảo chứng minh (lai ghiép, hybrid).}
+\begin{enumerate}
+  \item Trò chơi thật: thách thức mã hoá m\_b XOR G(k) với k ngẫu nhiên.
+  \item Trò chơi lai: thay G(k) bằng chuỗi thực sự ngẫu nhiên r. Khi đó m\_b XOR r là đều và độc lập với b (theo E.1), nên A chỉ đoán đúng với xác suất 1/2.
+  \item Nếu A phân biệt được trò thật với trò lai thì xây B như sau: nhận một chuỗi y (là G(k) hoặc ngẫu nhiên), đưa m\_b XOR y cho A, in kết quả "A đoán đúng". Sai khác giữa hai trò chơi chính là lợi thế của B.
+\end{enumerate}
+Bài học: an toàn chỉ được đảm bảo cho một lần dùng; dùng cùng khoá hai lần là phá giả thiết của trò chơi một lần, không phải lỗi của PRG.
+\section{Chế độ CTR là IND-CPA nếu F là PRF}
+\textbf{Sơ đồ.} Mã hoá thông điệp gồm l khối: chọn nonce ngẫu nhiên r, bản mã là (r, m\_1 XOR F\_k(r+1), ..., m\_l XOR F\_k(r+l)).
+\textbf{Định lý (Bellare–Desai–Jokipii–Rogaway 1997, dạng rút gọn).} Nếu F là PRF có đầu ra n bit và kẻ tấn công hỏi q lần mã hoá, mỗi lần không quá l khối, thì lợi thế IND-CPA nhỏ hơn hoặc bằng 2 nhân lợi thế phân biệt PRF của F cộng một số hạng ngày sinh cỡ q²l / $2^{n}$.
+\textbf{Phác thảo.} Thay F\_k bằng hàm ngẫu nhiên thật f (tốn 2 nhân lợi thế PRF theo cách xây B ở E.2). Với f ngẫu nhiên, mỗi lần gọi f ở điểm mới cho giá trị đều và độc lập, nên bản mã che được bản rõ y như OTP. Rủi ro duy nhất là hai lần mã hoá dùng các đoạn "r+1..r+l" chồng nhau; theo nghịch lý ngày sinh xác suất điều này cỡ q²l / $2^{n}$. Đây là lý do vì sao CTR với khối 64 bit (3DES, Blowfish) cần đổi khoá sau khoảng $2^{32}$ khối và vì sao AES (n = 128) thoải mái hơn nhiều.
+\section{MAC từ PRF và bài học CBC-MAC}
+\textbf{Sơ đồ.} Với thông điệp đúng một khối, thẻ t = F\_k(m).
+\textbf{Định lý.} Nếu F là PRF có đầu ra n bit thì sơ đồ là MAC an toàn trước giả mạo (EUF-CMA) với lợi thế nhỏ hơn hoặc bằng lợi thế phân biệt PRF cộng $2^{-n}$.
+\textbf{Chứng minh.} Nếu F\_k bị thay bằng hàm ngẫu nhiên f, thì thẻ của một thông điệp mới m* (chưa được hỏi) là giá trị đều chưa từng lộ, nên kẻ tấn công đoán đúng với xác suất $2^{-n}$. Chênh lệch giữa hai thế giới là lợi thế của một kẻ phân biệt PRF.
+\textbf{Bài học: CBC-MAC không an toàn với thông điệp độ dài thay đổi.} Nếu biết t1 = CBC-MAC(m1) và t2 = CBC-MAC(m2) (m1, m2 mỗi cái một khối), thì thông điệp m3 = m1 || (m2 XOR t1) có thẻ CBC-MAC bằng đúng t2, không cần hỏi thêm. Lý do: sau khối đầu trạng thái là t1, khối hai XOR vào sẽ triệt tiêu t1 và đưa về đúng trạng thái như khi mã hoá m2 từ IV bằng 0. Đã chạy với AES và khoá ngẫu nhiên: thẻ của m3 trùng t2. Do đó người ta dùng CMAC (khoá phụ cho khối cuối) hoặc HMAC cho thông điệp dài bất kỳ.
+\section{Encrypt-then-MAC cho an toàn chống bản mã chọn}
+\textbf{Sơ đồ.} Mã hoá m bằng khoá k1 (IND-CPA) được c, rồi trả (c, T) với T = MAC\_k2(c). Giải mã kiểm tra thẻ trước; sai thì từ chối, không giải mã.
+\textbf{Định lý.} Nếu mã hoá là IND-CPA và MAC là SUF-CMA (mạnh hơn EUF: không tạo được thẻ mới cho cả thông điệp đã hỏi) và hai khoá độc lập, thì sơ đồ là IND-CCA2.
+\textbf{Phác thảo.} Giả sử kẻ tấn công hỏi giải mã một (c, T) khác với bản thách thức. Có hai khả năng. (a) Cặp này chưa từng do bên mã hoá sinh ra: thì T là một giả mạo MAC, xảy ra với xác suất đã bị chặn bởi SUF-CMA, nên giải mã từ chối. (b) Cặp này đã do mã hoá sinh ra (và khác bản thách thức): việc này chỉ xảy ra với (c, T') khác thẻ, nên cũng là giả mạo mạnh. Vì vậy mọi truy vấn giải mã hợp lệ đều đã biết kết quả (mà không cần khoá), nên oracle giải mã không cho thêm thông tin, và IND-CCA2 quy về IND-CPA.
+\textbf{So sánh.} MAC-then-encrypt và encrypt-and-MAC không có bảo đảm chung này; bản mã CBC với kiểm tra MAC sau khi giải mã và đệm là đúng tình huống của padding oracle (chương 3). Đây là lý do GCM, ChaCha20-Poly1305 (phụ lục C) và các chế độ AEAD khác được khuyến nghị.
+\section{Nguồn để đọc tiếp}
+\begin{itemize}
+  \item M. Bellare, A. Desai, E. Jokipii, P. Rogaway, A Concrete Security Treatment of Symmetric Encryption (1997): cận chính xác cho CTR/CBC.
+  \item M. Bellare, C. Namprempre, Authenticated Encryption: Relations among Notions and Analysis of the Generic Composition Paradigm (2000): chứng minh đầy đủ cho E.5.
+  \item J. Katz, Y. Lindell, Introduction to Modern Cryptography: giáo trình chuẩn cho cách trình bày trò chơi và reduction.
+\end{itemize}
+Các tài liệu trên được nêu từ kiến thức sẵn có, chưa được tra lại trực tuyến trong phiên này; hãy tìm bản gốc để kiểm tra các hằng số trước khi trích dẫn.
+\section{Bài tập cho phụ lục E}
+\begin{enumerate}
+  \item Viết lại chứng minh E.1 cho trường hợp khoá chỉ phân phối đều trên một nhóm con của $\{0,1\}^{n}$; chỉ ra bí mật hoàn hảo bị phá ra sao.
+  \item Mô phỏng trò chơi IND-CPA cho CTR: với nonce 16 bit (quá ngắn) đo xác suất kẻ tấn công thắng khi q thay đổi, so với cận q²l / $2^{n}$.
+  \item Nếu MAC chỉ an toàn EUF-CMA (không phải SUF-CMA), điểm nào của chứng minh E.5 bị hỏng? Đưa ví dụ một MAC như vậy.
+  \item Tấn công CBC-MAC ở E.4 cho thông điệp dài hai khối rồi viết test tự động.
+  \item Chứng minh rằng dùng hàm băm kháng va chạm vẫn chưa đủ để MAC H(k || m) an toàn (gợi ý: length extension, chương 4).
+\end{enumerate}

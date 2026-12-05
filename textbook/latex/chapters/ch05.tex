@@ -1,0 +1,150 @@
+\chapter{Mật mã khóa công khai: Diffie-Hellman, RSA, ECC}
+Mật mã đối xứng cần hai bên đã chia sẻ khóa. Khóa công khai giải bài toán đó: mỗi bên có cặp khóa (công khai, riêng), người lạ có thể thỏa thuận khóa hoặc gửi tin mật qua kênh ai cũng nghe được. Độ an toàn dựa vào các bài toán một chiều của Chương 0.
+\section{Trao đổi khóa Diffie-Hellman (1976)}
+Hai bên thống nhất số nguyên tố p và phần tử sinh g công khai. Alice chọn a bí mật, gửi A = $g^{a}$ mod p. Bob chọn b bí mật, gửi B = $g^{b}$ mod p. Cả hai tính ra cùng khóa chung:
+\[
+K = B^a = (g^b)^a = g^{ab} = (g^a)^b = A^b \pmod p
+\]
+Kẻ nghe lén thấy p, g, A, B nhưng muốn tính $g^{ab}$ phải giải bài toán Diffie-Hellman tính toán (CDH), khó chừng nào log rời rạc còn khó.
+Ví dụ số nhỏ: p = 23, g = 5, Alice chọn a = 6, Bob chọn b = 15.
+\begin{Verbatim}
+A = 5^6  mod 23 = 8
+B = 5^15 mod 23 = 19
+Alice: K = B^a = 19^6  mod 23 = 2
+Bob  : K = A^b = 8^15  mod 23 = 2        -> khóa chung K = 2
+\end{Verbatim}
+Diffie-Hellman thuần không xác thực: kẻ tấn công người-ở-giữa (MITM) đứng giữa, thỏa thuận khóa riêng với mỗi bên. Phải kết hợp chữ ký số (Chương 6). Dùng khóa DH tạm thời (ephemeral) mỗi phiên cho bí mật về trước (forward secrecy): lộ khóa dài hạn sau này không mở được lưu lượng cũ.
+\section{RSA}
+Sinh khóa:
+\begin{enumerate}
+  \item Chọn hai số nguyên tố lớn p ≠ q; n = p·q; $\varphi$ = (p − 1)(q − 1).
+  \item Chọn e với gcd(e, $\varphi$) = 1 (thường e = 65537).
+  \item Tính d = $e^{-1}$ mod $\varphi$ (Euclid mở rộng).
+  \item Khóa công khai (n, e); khóa riêng d (giữ cả p, q để tăng tốc).
+\end{enumerate}
+Mã hóa và giải mã (m < n):
+\[
+c = m^e \bmod n, \qquad m = c^d \bmod n
+\]
+Tại sao đúng: vì ed ≡ 1 (mod $\varphi$) nên ed = 1 + k·$\varphi$, suy ra $m^{ed}$ = m·($m^{\varphi }$$)^{k}$ ≡ m (mod n) theo định lý Euler (khi gcd(m, n) = 1; trường hợp còn lại dùng CRT). Tính an toàn: biết n mà không phân tích được n thì không tính được $\varphi$, không tính được d. Ngược lại, biết $\varphi$ hay d là phân tích được n.
+Ví dụ kinh điển: p = 61, q = 53.
+\begin{Verbatim}
+n = 61·53 = 3233,  phi = 60·52 = 3120
+e = 17,  d = 2753     (17·2753 = 46801 = 15·3120 + 1)
+Mã hóa  m = 65:  c = 65^17   mod 3233 = 2790
+Giải mã        :  m = 2790^2753 mod 3233 = 65
+\end{Verbatim}
+Khóa RSA 2048 bit cho khoảng 112 bit an toàn, 3072 bit cho khoảng 128 bit (theo NIST SP 800-57).
+\section{Vì sao “RSA sách” (textbook RSA) không dùng được}
+\begin{itemize}
+  \item Xác định: cùng m cho cùng c, kẻ tấn công đoán thử và so bản mã, không đạt được an toàn ngữ nghĩa (CPA).
+  \item Tính nhân: Enc(m1)·Enc(m2) = Enc(m1·m2), nên sửa bản mã có kiểm soát được.
+  \item Thông điệp ngắn và e nhỏ: nếu $m^{e}$ < n thì c = $m^{e}$ không modulo, chỉ cần lấy căn bậc e. Đây cũng là gốc của tấn công phát sóng Håstad.
+\end{itemize}
+Giải pháp là đệm ngẫu nhiên có cấu trúc: RSA-OAEP cho mã hóa, RSA-PSS cho chữ ký. Đệm PKCS\#1 v1.5 cũ bị tấn công Bleichenbacher (1998) khi máy chủ tiết lộ đệm đúng hay sai, tương tự padding oracle ở Chương 3.
+Một số sai lầm triển khai kinh điển: p và q quá gần nhau (phân tích Fermat nhanh), dùng chung n cho nhiều người, d quá nhỏ (tấn công Wiener), sinh số nguyên tố bằng bộ ngẫu nhiên yếu (hai khóa chung một số nguyên tố thì gcd(n1, n2) lộ ngay).
+\section{Kiểm tra nguyên tố Miller-Rabin}
+Sinh khóa RSA cần tìm số nguyên tố 1024 bit: chọn số lẻ ngẫu nhiên rồi kiểm tra. Mật độ số nguyên tố quanh N là khoảng 1/ln N, nên thử vài trăm ứng viên là đủ. Miller-Rabin là kiểm tra xác suất: với n hợp số, mỗi lần thử với cơ số ngẫu nhiên sai với xác suất nhỏ hơn 1/4, nên k lần thử cho xác suất nhầm tối đa $4^{-k}$.
+\section{Mật mã đường cong elliptic (ECC)}
+ECC dùng nhóm các điểm trên đường cong $y^{2}$ = $x^{3}$ + ax + b modulo p cùng điểm vô cực. Phép cộng điểm định nghĩa bằng hình học (đường thẳng cắt cong), tính bằng công thức: với P ≠ Q, độ dốc l = (y2 − y1)/(x2 − x1); với P = Q, l = ($3x1^{2}$ + a)/(2y1); khi đó:
+\[
+x_3 = \lambda^2 - x_1 - x_2, \qquad y_3 = \lambda (x_1 - x_3) - y_1 \pmod p
+\]
+Phép nhân vô hướng kP (cộng P với chính nó k lần) tính nhanh bằng nhân đôi và cộng (tương tự bình phương-nhân). Bài toán log rời rạc trên đường cong (ECDLP): cho P và Q = kP, tìm k. Không có thuật toán dưới mũ tổng quát cho đường cong tốt, nên ECC 256 bit đạt khoảng 128 bit an toàn, tương đương RSA 3072 bit với khóa ngắn hơn nhiều.
+Ví dụ số nhỏ: đường cong $y^{2}$ = $x^{3}$ + 2x + 2 modulo 17, điểm G = (5, 1) có cấp 19. Tính 2G: l = (3·$5^{2}$ + 2)/(2·1) = 77/2 ≡ 9·9 = 81 ≡ 13 (vì $2^{-1}$ = 9 mod 17); x3 = $13^{2}$ − 10 = 159 ≡ 6; y3 = 13·(5 − 6) − 1 = −14 ≡ 3. Vậy 2G = (6, 3).
+Các đường cong chuẩn phổ biến: NIST P-256, Curve25519 (trao đổi khóa X25519) và Ed25519 (chữ ký). ECDH là Diffie-Hellman trên nhóm điểm: Alice gửi aG, Bob gửi bG, khóa chung là abG.
+\section{Mã hóa lai và các khái niệm an toàn}
+Khóa công khai chậm và chỉ mã hóa được thông điệp ngắn nên trong thực tế dùng mã hóa lai: dùng khóa công khai (hay DH) để thỏa thuận một khóa đối xứng, rồi mã hóa dữ liệu bằng AEAD. Mô hình KEM-DEM là cách chính thức hóa việc này.
+Các mức an toàn tăng dần cho mã hóa: OW (không đảo ngược được), IND-CPA (không phân biệt được hai bản rõ), IND-CCA2 (vẫn không phân biệt được dù được nhờ giải mã các bản mã khác). Mức mục tiêu cho mã hóa hiện đại là IND-CCA2. Lý thuyết chi tiết sẽ đào sâu ở Chương 9.
+\section{Code: RSA, Miller-Rabin, DH và ECC bản nhỏ}
+\begin{Verbatim}
+import random
+
+def is_prime(n, k=20):
+    if n < 2:
+        return False
+    for p in (2, 3, 5, 7, 11, 13, 17, 19, 23, 29):
+        if n % p == 0:
+            return n == p
+    d, s = n - 1, 0
+    while d % 2 == 0:
+        d //= 2
+        s += 1
+    for _ in range(k):
+        a = random.randrange(2, n - 1)
+        x = pow(a, d, n)
+        if x in (1, n - 1):
+            continue
+        for _ in range(s - 1):
+            x = x * x % n
+            if x == n - 1:
+                break
+        else:
+            return False
+    return True
+
+def gen_prime(bits):
+    while True:
+        c = random.getrandbits(bits) | (1 << (bits - 1)) | 1
+        if is_prime(c):
+            return c
+
+def rsa_keygen(bits=512, e=65537):
+    while True:
+        p, q = gen_prime(bits // 2), gen_prime(bits // 2)
+        phi = (p - 1) * (q - 1)
+        if p != q and phi % e != 0:
+            return (p * q, e), (p * q, pow(e, -1, phi))   #
+                › Python >= 3.8
+
+# Kiểm tra bằng ví dụ tay
+assert pow(65, 17, 3233) == 2790 and pow(2790, 2753, 3233) == 65
+pub, prv = rsa_keygen()
+m = 123456789
+assert pow(pow(m, pub[1], pub[0]), prv[1], prv[0]) == m
+
+# Diffie-Hellman bản nhỏ
+p, g, a, b = 23, 5, 6, 15
+assert pow(g, a, p) == 8 and pow(g, b, p) == 19
+assert pow(pow(g, b, p), a, p) == pow(pow(g, a, p), b, p) == 2
+
+# Đường cong y^2 = x^3 + 2x + 2 (mod 17)
+P, A = 17, 2
+def ec_add(p1, p2):
+    if p1 is None:
+        return p2
+    if p2 is None:
+        return p1
+    (x1, y1), (x2, y2) = p1, p2
+    if x1 == x2 and (y1 + y2) % P == 0:
+        return None
+    if p1 == p2:
+        lam = (3 * x1 * x1 + A) * pow(2 * y1, -1, P) % P
+    else:
+        lam = (y2 - y1) * pow(x2 - x1, -1, P) % P
+    x3 = (lam * lam - x1 - x2) % P
+    return (x3, (lam * (x1 - x3) - y1) % P)
+
+def ec_mul(k, pt):
+    r = None
+    while k:
+        if k & 1:
+            r = ec_add(r, pt)
+        pt = ec_add(pt, pt)
+        k >>= 1
+    return r
+
+G = (5, 1)
+assert ec_mul(2, G) == (6, 3) and ec_mul(19, G) is None
+\end{Verbatim}
+Lưu ý: \texttt{random} không an toàn mật mã. Trong mã thật phải dùng \texttt{secrets} hoặc bộ sinh số của hệ điều hành (os.urandom).
+\section*{Bài tập chương 5}
+\addcontentsline{toc}{section}{Bài tập chương 5}
+\begin{enumerate}
+  \item Với p = 11, q = 13, e = 7, hãy tính n, $\varphi$, d và mã hóa m = 9, rồi giải mã bằng tay.
+  \item Chứng minh: biết $\varphi$(n) và n thì phân tích được n = pq (gợi ý: p + q = n − $\varphi$ + 1, giải phương trình bậc hai).
+  \item Thực hiện tấn công phân tích Fermat trên n với p, q cách nhau dưới 1000.
+  \item Vẽ tập tất cả điểm trên đường cong $y^{2}$ = $x^{3}$ + 2x + 2 modulo 17 và đếm lại cấp 19.
+  \item Tìm hai khóa RSA dùng chung một số nguyên tố và phân tích cả hai bằng gcd (bài CryptoHack, Cryptopals set 5).
+  \item Thực hiện MITM trên DH thuần với ba tiến trình (Alice, Bob, Mallory) và đề xuất cách chặn.
+\end{enumerate}

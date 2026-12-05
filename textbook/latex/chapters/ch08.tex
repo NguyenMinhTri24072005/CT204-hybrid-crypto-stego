@@ -1,0 +1,124 @@
+\chapter{Giấu tin, thủy vân và mật mã ảnh}
+Chương này đi sâu vào mảng gắn trực tiếp với đề tài khung lai mật mã - giấu tin cho truyền ảnh an toàn của bạn: mã hóa ảnh, nhúng dữ liệu vào ảnh vỏ, đo chất lượng và độ khó phát hiện. Đây cũng là một hướng nghiên cứu đủ sâu để làm tiếp sau môn học.
+\section{Ba bài toán khác nhau}
+{\small\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.25}
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.1932\dimexpr\linewidth-8\tabcolsep\relax}>{\raggedright\arraybackslash}p{0.2493\dimexpr\linewidth-8\tabcolsep\relax}>{\raggedright\arraybackslash}p{0.3642\dimexpr\linewidth-8\tabcolsep\relax}>{\raggedright\arraybackslash}p{0.1932\dimexpr\linewidth-8\tabcolsep\relax}}
+\toprule
+\textbf{Bài toán} & \textbf{Mục tiêu} & \textbf{Điều cần chịu đựng} & \textbf{Ví dụ} \\
+\midrule\endfirsthead
+\toprule
+\textbf{Bài toán} & \textbf{Mục tiêu} & \textbf{Điều cần chịu đựng} & \textbf{Ví dụ} \\
+\midrule\endhead
+\bottomrule\endlastfoot
+Mật mã & Giấu nội dung & Kẻ tấn công biết có thông điệp mã hóa & AES-GCM \\
+Giấu tin (steganography) & Giấu sự tồn tại của thông điệp & Kẻ tấn công kiểm tra ảnh để tìm dấu vết nhúng & LSB, LSB matching \\
+Thủy vân (watermarking) & Gắn dấu bản quyền/truy xuất nguồn & Kẻ tấn công biến đổi ảnh (nén, cắt, nhiễu) để xoá dấu & Spread spectrum trên DCT \\
+\end{longtable}}
+Mô hình kinh điển của giấu tin là bài toán người tù của Simmons (1983): hai tù nhân muốn bàn kế hoạch trốn qua thông điệp do quản giáo kiểm tra; nếu phát hiện có thông điệp ẩn, họ bị chặn. Tương tự Kerckhoffs, an toàn phải dựa vào khóa giấu tin (stego-key), không dựa vào việc kẻ tấn công không biết thuật toán.
+Ba đại lượng luôn đánh đổi nhau: dung lượng nhúng (bpp, bit trên pixel), độ vô hình (ảnh không bị biến dạng mắt thường nhìn thấy) và độ khó phát hiện bằng thống kê. Nhúng càng nhiều, càng dễ bị phát hiện.
+\section{LSB thay thế và LSB matching}
+LSB thay thế: ghi đè bit thấp nhất của pixel bằng bit cần giấu. Ví dụ pixel 150 = 10010110; nhúng bit 1 thành 10010111 = 151; nhúng bit 0 giữ nguyên 150. Mỗi pixel (mỗi kênh màu) cho 1 bit nên ảnh xám 256×256 chứa tối đa 65 536 bit = 8 192 byte.
+LSB thay thế có thiên lệch thống kê rõ: nó chỉ biến đổi giữa các cặp giá trị (2k, 2k+1), không bao giờ đưa pixel sang cặp khác. Khi nhúng bit ngẫu nhiên, số pixel mang giá trị 2k và 2k+1 dần bằng nhau. Tấn công chi-bình phương (Westfeld và Pfitzmann, 1999) đo đúng sự cân bằng này: ảnh tự nhiên thường có h(2k) khác h(2k+1), ảnh đã nhúng đầy thì hai giá trị xấp xỉ bằng nhau. Ngoài ra có phân tích RS và sample-pair.
+LSB matching (±1 embedding, Sharp 2001): nếu LSB của pixel đã trùng bit cần nhúng thì giữ nguyên; nếu khác thì cộng hoặc trừ 1 một cách ngẫu nhiên (giới hạn ở biên 0 và 255). Cách này vẫn đổi đúng LSB, và số pixel bị sửa và mức sửa (±1) giống LSB thay thế, nên chất lượng PSNR tương đương. Khác biệt là nó không bị ép vào cặp (2k, 2k+1) nên không tạo ra dấu vết cân bằng cặp; vì vậy các phép thử dựa trên điều đó khiến nó khó phát hiện hơn. Tuy vậy LSB matching vẫn phát hiện được bằng các đặc trưng khác (ví dụ tâm khối lượng của hàm đặc trưng histogram theo Harmsen và Pearlman, và các bộ đặc trưng SPAM/SRM cùng mạng CNN).
+Đo độ biến dạng bằng MSE và PSNR (tham số MAX là 255 với ảnh 8 bit):
+\[
+\mathrm{MSE} = \frac{1}{HW} \sum_{i,j} \big(I(i,j) - S(i,j)\big)^2, \qquad \mathrm{PSNR} = 10 \log_{10} \frac{255^2}{\mathrm{MSE}} \ \text{(dB)}
+\]
+Tính nhanh: nhúng đầy 1 bpp, mỗi pixel bị sửa với xác suất 1/2 và độ lệch 1, nên MSE = 0,5 và PSNR = 10 log10($255^{2}$ / 0,5) ≈ 51,14 dB. Nhúng một nửa dung lượng thì MSE giảm một nửa, PSNR tăng thêm khoảng 3 dB. Đây là lý do giảm kích thước dữ liệu cần nhúng (ví dụ nén trước) luôn cải thiện cả chất lượng lẫn độ khó phát hiện.
+\section{Giấu tin thích nghi và mã sửa lỗi}
+\begin{itemize}
+  \item Matrix embedding (F5, Westfeld 2001): dùng mã Hamming để nhúng p bit vào $2^{p}$ − 1 bit vỏ, chỉ sửa tối đa 1 bit. Với p = 3: 3 bit tin trong 7 bit vỏ, ít nhất 1 bit được giữ nguyên. Giảm số thay đổi trên mỗi bit nhúng.
+  \item Giấu tin thích nghi: chỉ nhúng vào vùng có kết cấu phức tạp (cạnh, vùng nhiễu), nơi sửa pixel khó bị thấy. Khung hiện đại: gán chi phí biến dạng cho từng pixel rồi dùng mã syndrome-trellis (STC, Filler, Judas, Fridrich 2011) để nhúng với tổng chi phí nhỏ nhất. Các hàm chi phí phổ biến: HUGO, WOW, S-UNIWARD.
+  \item Phát hiện (steganalysis) hiện đại: trích đặc trưng phần dư ảnh (SRM, Fridrich và Kodovský 2012) rồi huấn luyện bộ phân lớp, hoặc mạng CNN chuyên dụng (SRNet). Chuẩn đánh giá là sai số phát hiện P\_E trên bộ dữ liệu như BOSSbase.
+\end{itemize}
+\section{Mã hóa ảnh và các phép đo}
+Ảnh có tương quan cao giữa pixel kề nhau và dư thừa lớn, nên mã hóa ECB lộ ngay hình dạng (Chương 3). Cách an toàn: coi ảnh như chuỗi byte và mã hóa bằng AES-CTR/GCM hoặc ChaCha20 (nonce không lặp). Có rất nhiều bài báo về mã hóa ảnh dựa trên hỗn loạn; nhiều thuật toán loại này đã bị phá bởi tấn công chọn bản rõ, nên khi đọc phải xem tác giả có trình bày mô hình kẻ tấn công và chứng minh an toàn hay chỉ đo thống kê.
+Các phép đo thường dùng khi đánh giá (cần biết đúng ý nghĩa và giới hạn của chúng):
+{\small\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.25}
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.2258\dimexpr\linewidth-6\tabcolsep\relax}>{\raggedright\arraybackslash}p{0.3871\dimexpr\linewidth-6\tabcolsep\relax}>{\raggedright\arraybackslash}p{0.3871\dimexpr\linewidth-6\tabcolsep\relax}}
+\toprule
+\textbf{Phép đo} & \textbf{Đo cái gì} & \textbf{Giá trị lý tưởng ở ảnh 8 bit} \\
+\midrule\endfirsthead
+\toprule
+\textbf{Phép đo} & \textbf{Đo cái gì} & \textbf{Giá trị lý tưởng ở ảnh 8 bit} \\
+\midrule\endhead
+\bottomrule\endlastfoot
+Entropy Shannon & Độ ngẫu nhiên của ảnh mã & gần 8 bit/pixel \\
+Hệ số tương quan pixel kề & Mức còn liên hệ giữa pixel & gần 0 \\
+Histogram, chi-bình phương & Độ đều của phân bố màu & gần đều \\
+NPCR & Tỉ lệ pixel ảnh mã thay đổi khi đổi 1 pixel ảnh gốc & khoảng 99,61\% \\
+UACI & Mức thay đổi cường độ trung bình ở ảnh mã & khoảng 33,46\% \\
+PSNR, SSIM & Chất lượng ảnh stego so với ảnh vỏ & càng cao càng tốt (PSNR trên 50 dB là rất khó thấy) \\
+\end{longtable}}
+Lưu ý quan trọng: các phép đo này là điều kiện cần, không phải điều kiện đủ. Một thuật toán có entropy 7,99 vẫn có thể bị phá hoàn toàn nếu không đạt được an toàn theo định nghĩa mật mã (mục 5.6). Đó là lý do nên chọn các mã chuẩn (AES, ChaCha20) cho khâu mã hóa, và để phần thí nghiệm và cải tiến tập trung vào phần giấu tin.
+\section{Khung lai mã hóa và giấu tin: để ý các lựa chọn thiết kế}
+Một khung lai thường là: ảnh bí mật → (nén) → mã hóa → nhúng vào ảnh vỏ → truyền → trích → giải mã → (giải nén). Các quyết định thiết kế quan trọng, đều có lập luận cụ thể:
+\begin{itemize}
+  \item Nén trước khi mã hóa, không bao giờ sau: dữ liệu đã mã hóa gần như ngẫu nhiên nên không nén được. Nén không mất mát trước làm giảm số bit phải nhúng, theo 8.2 điều này tăng PSNR và giảm dấu vết. Đổi lại, độ dài bản mã sẽ phụ thuộc nội dung ảnh và có thể lộ thông tin về độ phức tạp ảnh; với một kênh chỉ gửi một ảnh thì rủi ro này nhỏ, nhưng cần nêu trong phần thảo luận.
+  \item Dữ liệu sau mã hóa nhìn như bit ngẫu nhiên đều, nên nhúng bit đó vào LSB làm hủy sự bất cân bằng cặp tự nhiên nhanh nhất. Đây là lập luận tự nhiên để thay LSB thay thế bằng LSB matching, và bạn nên kiểm chứng nó bằng thí nghiệm chứ không chỉ bằng suy luận.
+  \item Vị trí nhúng phải do khóa giấu tin quyết định (hoán vị giả ngẫu nhiên có khóa), và bộ sinh ngẫu nhiên nên là một PRG mật mã (ví dụ AES-CTR) trong hệ thật, không dùng bộ sinh thống kê như trong mã minh họa bên dưới.
+  \item Phải nhúng kèm độ dài, nonce, thẻ xác thực (GCM) và ghi rõ định dạng phần đầu. Trích ra bản mã bị sửa phải bị phát hiện.
+  \item Xác định kẻ tấn công: không phát hiện được (steganalysis), hay không đọc được nội dung, hay không sửa được ảnh. Mỗi mục tiêu cần phép đo riêng.
+\end{itemize}
+Hướng nghiên cứu liên quan đáng đọc: giấu dữ liệu thuận nghịch (reversible data hiding, RDH) như dịch histogram (Ni và cộng sự 2006) và mở rộng hiệu (Tian 2003); RDH trong ảnh đã mã hóa (RDHEI, khởi đầu bởi Zhang 2011) cho phép nhúng tin rồi khôi phục ảnh gốc hoàn toàn; thủy vân bền vững trên miền biến đổi (DCT, DWT, SVD) theo mô hình spread spectrum của Cox và cộng sự (1997).
+\section{Code: nhúng LSB thay thế và LSB matching, đo PSNR và thống kê cặp}
+Mã dưới chạy trên mảng numpy 2 chiều uint8 (thí dụ nạp ảnh xám bằng Pillow). Đã kiểm tra trên ảnh ngẫu nhiên 256×256: trích ra đúng toàn bộ bit và PSNR ≈ 51,11 dB ở 1 bpp cho cả hai chế độ, khớp lý thuyết 51,14 dB.
+\begin{Verbatim}
+import numpy as np
+
+def _order(n, key):
+    # Hoán vị giả ngẫu nhiên theo khóa. Chỉ để học: hệ thật phải
+        › dùng PRG mật mã.
+    return np.random.default_rng(key).permutation(n)
+
+def to_bits(data: bytes):
+    return np.unpackbits(np.frombuffer(data, np.uint8))
+
+def embed(img, bits, key, mode="lsbm"):
+    flat = img.flatten().astype(np.int16)
+    idx = _order(flat.size, key)[:len(bits)]
+    cur = flat[idx]
+    diff = (cur & 1) != bits
+    if mode == "lsb":                       # thay thế
+        flat[idx[diff]] = cur[diff] ^ 1
+    else:                                   # LSB matching: +-1
+        › ngẫu nhiên
+        rng = np.random.default_rng(key + 1)
+        new = cur[diff] + rng.choice([-1, 1],
+            › size=int(diff.sum()))
+        new[new < 0] = 1                    # chạm biên 0
+        new[new > 255] = 254                # chạm biên 255
+        flat[idx[diff]] = new
+    return flat.reshape(img.shape).astype(np.uint8)
+
+def extract(stego, nbits, key):
+    idx = _order(stego.size, key)[:nbits]
+    return (stego.flatten()[idx] & 1).astype(np.uint8)
+
+def psnr(a, b):
+    mse = np.mean((a.astype(float) - b.astype(float)) ** 2)
+    return float("inf") if mse == 0 else 10 * np.log10(255 ** 2 /
+        › mse)
+
+def chi_pairs(img):
+    # Thống kê cân bằng cặp (2k, 2k+1): giảm mạnh sau khi LSB
+        › thay thế nhúng đầy.
+    # Dùng trên ảnh chụp thật; ảnh ngẫu nhiên hoàn toàn không có
+        › bất cân bằng cặp để phát hiện.
+    h = np.bincount(img.ravel(), minlength=256).astype(float)
+    a, b = h[0::2], h[1::2]
+    e = (a + b) / 2
+    m = e > 0
+    return float(np.sum((a[m] - e[m]) ** 2 / e[m]))
+\end{Verbatim}
+Cách thí nghiệm đúng: lấy ít nhất vài trăm ảnh xám thật (BOSSbase hoặc ảnh tự chụp), nhúng các mức 0,1; 0,25; 0,5; 1 bpp bằng từng phương pháp, rồi ghi PSNR, SSIM, thống kê cặp và sai số của bộ phân lớp phát hiện. Báo cáo trung bình và độ lệch chuẩn, không chỉ một ảnh đẹp.
+\section*{Bài tập chương 8}
+\addcontentsline{toc}{section}{Bài tập chương 8}
+\begin{enumerate}
+  \item Tính tay: nhúng chuỗi bit 1011 vào bốn pixel 150, 151, 22, 255 bằng LSB thay thế, rồi bằng LSB matching (nêu các lựa chọn ngẫu nhiên có thể xảy ra, chú ý pixel 255).
+  \item Chứng minh MSE kỳ vọng của nhúng đầy 1 bpp là 0,5 cho cả hai phương pháp, rồi tính PSNR cho 0,25 bpp.
+  \item Cài đặt matrix embedding với mã Hamming (7,4): nhúng 3 bit vào 7 bit LSB với tối đa 1 thay đổi và kiểm tra trích ra đúng với mọi đầu vào.
+  \item Thí nghiệm chi-bình phương cặp trên ảnh thật: vẽ thống kê theo tỉ lệ nhúng cho LSB thay thế và LSB matching.
+  \item Mã hóa một ảnh bằng AES-ECB và AES-CTR; tính entropy, tương quan, NPCR, UACI cho cả hai; giải thích vì sao ECB vẫn có entropy cao nhưng lộ hình.
+  \item Đọc một bài RDHEI và viết tóm tắt 1 trang: mô hình kẻ tấn công, mức dung lượng, chi phí tính toán, và điểm yếu.
+\end{enumerate}

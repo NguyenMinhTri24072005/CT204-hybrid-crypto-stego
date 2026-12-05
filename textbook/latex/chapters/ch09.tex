@@ -1,0 +1,145 @@
+\chapter{Nâng cao và nghiên cứu}
+Đây là chỗ chuyển từ “dùng được” sang “chứng minh được và mở rộng được”. Mục tiêu của chương: hiểu cách mật mã học định nghĩa an toàn bằng trò chơi, nắm bốn hướng mới (hậu lượng tử, ZKP, mã hóa đồng cấu, tấn công kênh kề) và biết cách làm nghiên cứu.
+\section{An toàn chứng minh được}
+Mật mã hiện đại không nói “không ai phá được”, mà nói: mọi kẻ tấn công hiệu quả (thời gian đa thức) chỉ thắng trò chơi an toàn với lợi thế bỏ qua được, trừ khi giải được một bài toán được tin là khó. Chứng minh theo phép quy dẫn (reduction): nếu có kẻ tấn công A phá được hệ mật mã thì xây được thuật toán B dùng A để giải bài toán khó. Một bảo đảm an toàn vì thế luôn gắn với: một định nghĩa (trò chơi), một giả thiết, và một chứng minh quy dẫn.
+Trò chơi IND-CPA cho mã hóa:
+\begin{enumerate}
+  \item Người thách đố chọn khóa k và bit b ngẫu nhiên.
+  \item Kẻ tấn công A được hỏi mã hóa nhiều thông điệp tùy ý.
+  \item A gửi hai thông điệp cùng độ dài m0, m1 và nhận Enc(k, m\_b).
+  \item A đoán bit b'.
+\end{enumerate}
+\[
+\mathrm{Adv}^{\mathrm{IND\text{-}CPA}}(A) = \left| \Pr[b' = b] - \tfrac{1}{2} \right|
+\]
+Hệ an toàn nếu lợi thế này bỏ qua được với mọi A hiệu quả. IND-CCA2 thêm vào quyền nhờ giải mã mọi bản mã trừ bản thách đố; EUF-CMA là trò chơi tương ứng cho MAC và chữ ký.
+An toàn cụ thể (concrete security) cho biết cận có số, không chỉ “bỏ qua được”. Ví dụ bổ đề chuyển PRP-PRF: phân biệt một hoán vị ngẫu nhiên với hàm ngẫu nhiên sau q truy vấn có lợi thế tối đa khoảng $q^{2}$ / $2^{n+1}$. Với AES (n = 128), đây là lý do nên đổi khóa trước khi mã hóa đến khoảng $2^{64}$ khối (Chương 3).
+Hai mô hình chứng minh: mô hình chuẩn (không giả thiết thêm) và mô hình orácle ngẫu nhiên (coi hàm băm là hàm ngẫu nhiên lý tưởng). OAEP, PSS, Fiat-Shamir chứng minh trong mô hình thứ hai; đây là điều cần ghi nhớ khi đọc phát biểu “chứng minh được an toàn”.
+\section{Giao thức và xác minh hình thức}
+Một giao thức có thể sai dù mọi thành phần mật mã đều tốt (replay, reflection, MITM, hạ cấp). Công cụ ProVerif và Tamarin kiểm chứng giao thức theo mô hình Dolev-Yao và đã được dùng cho TLS 1.3 và Signal. Giao thức Signal (X3DH + Double Ratchet) là học phẩm đẹp: mỗi tin nhắn dùng khóa mới nên có bí mật về trước và khả năng tự phục hồi sau khi bị lộ khóa (post-compromise security). Noise Protocol Framework (nền của WireGuard) là một khung gọn để đọc tiếp.
+\section{Mật mã hậu lượng tử (PQC)}
+Máy tính lượng tử đủ lớn sẽ phá RSA, Diffie-Hellman và ECC bằng thuật toán Shor (1994), vì nó phân tích thừa số và giải log rời rạc trong thời gian đa thức. Thuật toán Grover chỉ tăng tốc tìm kiếm theo căn bậc hai, nên mã đối xứng chỉ cần gấp đôi độ dài khóa (AES-256) và hàm băm cần đầu ra dài hơn. Mối lo trước mắt là “thu thập bây giờ, giải mã sau” (harvest now, decrypt later) đối với dữ liệu cần giữ bí mật nhiều năm.
+Trạng thái chuẩn hóa của NIST theo trang chính thức (cập nhật 08/2026): FIPS 203, 204, 205 được công bố ngày 13/08/2024 cho các thuật toán dựa trên CRYSTALS-Kyber (trao đổi khóa, ML-KEM), CRYSTALS-Dilithium (chữ ký, ML-DSA) và SPHINCS+ (chữ ký dựa trên hàm băm, SLH-DSA); Falcon (FN-DSA) được chọn và sẽ thành FIPS 206 (đang soạn); HQC được chọn để chuẩn hóa ngày 11/03/2025. Nguồn: \href{https://csrc.nist.gov/projects/post-quantum-cryptography/pqc-standardization}{NIST PQC Standardization}.
+Các họ bài toán đứng sau: mạng (LWE, Ring-LWE, Module-LWE), hàm băm (SPHINCS+), mã sửa lỗi (HQC, Classic McEliece). Bài học thận trọng: SIKE, một ứng viên dựa trên isogeny của vòng cuối NIST, bị phá hảo bằng máy tính thường năm 2022 (Castryck và Decru). Triển khai thực tế hiện nay thường chạy lai: X25519 cộng ML-KEM để an toàn nếu một trong hai bị phá.
+Bài toán LWE: cho ma trận A ngẫu nhiên và b = A s + e (mod q) với e là nhiễu nhỏ, tìm s. Nếu không có nhiễu thì chỉ là giải hệ tuyến tính; nhiễu làm nó khó (Regev, 2005). Ví dụ dưới đây là mã hóa 1 bit kiểu Regev, chỉ để học, tham số quá nhỏ để an toàn.
+\section{Chứng minh không tiết lộ tri thức (ZKP)}
+ZKP cho phép người chứng minh thuyết phục người kiểm tra rằng một mệnh đề đúng (thường là “tôi biết x sao cho y = $g^{x}$”) mà không lộ thêm gì ngoài tính đúng đắn. Ba tính chất: đầy đủ (người thật luôn qua), vững chắc (người gian lận hầu như không qua), không tiết lộ tri thức (người kiểm tra không học thêm x).
+Giao thức Schnorr (nhóm cấp nguyên tố q, phần tử sinh g, y = $g^{x}$):
+\begin{enumerate}
+  \item Người chứng minh chọn r ngẫu nhiên, gửi cam kết t = $g^{r}$.
+  \item Người kiểm tra gửi thách thức ngẫu nhiên c.
+  \item Người chứng minh trả lời s = r + c·x mod q.
+  \item Kiểm tra: $g^{s}$ = t · $y^{c}$. Đúng vì $g^{r + cx}$ = $g^{r}$ · ($g^{x}$$)^{c}$.
+\end{enumerate}
+Thay thách thức c bằng H(t, thông điệp) (biến đổi Fiat-Shamir) ta được chữ ký Schnorr, nền tảng của EdDSA. Thế hệ sau là zk-SNARK và zk-STARK cho phép chứng minh tính đúng của phép tính bất kì với bằng chứng rất ngắn, dùng trong tiền mã hóa bảo mật và xác minh tính toán ủy thác. Ví dụ số: p = 23, q = 11, g = 2, x = 7 nên y = 13; r = 5 cho t = 9; c = 3; s = 5 + 21 mod 11 = 4; kiểm tra $g^{s}$ = 16 và t·$y^{c}$ = 9 · 12 = 108 ≡ 16.
+\section{Mã hóa đồng cấu và tính toán trên dữ liệu mã}
+Mã hóa đồng cấu cho phép tính trực tiếp trên bản mã. RSA và ElGamal đồng cấu theo phép nhân; Paillier đồng cấu theo phép cộng: Enc(m1) · Enc(m2) mod $n^{2}$ = Enc(m1 + m2), và Enc(m$)^{k}$ = Enc(k·m). Mã hóa đồng cấu toàn phần (FHE, Gentry 2009) hỗ trợ cả cộng và nhân tuỳ ý; các sơ đồ thực dụng là BGV, BFV, CKKS (số xấp xỉ, dùng cho học máy) và TFHE; thư viện thông dụng gồm Microsoft SEAL, OpenFHE. Cái giá hiện nay là tốc độ và kích thước bản mã lớn hơn nhiều lần so với tính trên dữ liệu rõ.
+Các khối xây dựng liên quan: chia sẻ bí mật Shamir (chia khóa thành n phần, cần t phần để khôi phục, dựa trên đa thức bậc t − 1), tính toán đa bên an toàn (MPC, gồm mạch mã hóa Yao), và môi trường thực thi tin cậy (TEE). Hướng này liên quan trực tiếp đến xử lý ảnh nhạy cảm (ảnh y tế, vân tay, khuôn mặt) mà không phơi bày dữ liệu gốc.
+\section{Tấn công kênh kề và độ an toàn khi cài đặt}
+Thuật toán đúng vẫn có thể rò rỉ qua cách chạy. Kocher (1996) chỉ ra thời gian chạy RSA phụ thuộc vào bit khóa; Kocher và cộng sự (1999) phân tích công suất vi sai (DPA). Ngoài ra có tấn công bộ nhớ đệm (cache-timing, dính cả AES dùng bảng tra), tấn công gây lỗi (fault), Spectre/Meltdown (2018) khai thác suy đoán của CPU, Rowhammer khai thác bộ nhớ DRAM. Nguyên tắc phòng thủ: mã chạy thời gian hằng, không rẽ nhánh theo bí mật, không tra bảng theo chỉ số bí mật, dùng thư viện đã được kiểm định.
+\section{Làm nghiên cứu}
+Nơi đăng và đọc, theo lĩnh vực:
+{\small\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.25}
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.2914\dimexpr\linewidth-4\tabcolsep\relax}>{\raggedright\arraybackslash}p{0.7086\dimexpr\linewidth-4\tabcolsep\relax}}
+\toprule
+\textbf{Lĩnh vực} & \textbf{Nơi công bố uy tín} \\
+\midrule\endfirsthead
+\toprule
+\textbf{Lĩnh vực} & \textbf{Nơi công bố uy tín} \\
+\midrule\endhead
+\bottomrule\endlastfoot
+Mật mã lý thuyết và ứng dụng & CRYPTO, EUROCRYPT, ASIACRYPT, TCC, PKC, CHES, FSE; bản thảo miễn phí trên IACR ePrint \\
+An ninh hệ thống & IEEE S\&P, USENIX Security, ACM CCS, NDSS \\
+Giấu tin, pháp ý số, ảnh & IEEE TIFS, ACM IH\&MMSec, IEEE TCSVT, các tạp chí về xử lý ảnh đa phương tiện \\
+\end{longtable}}
+Danh sách hội nghị và tạp chí lấy từ hiểu biết sẵn có; hãy kiểm tra xếp hạng và phạm vi hiện tại trước khi chọn nơi gửi bài.
+Cách đọc một bài báo theo ba lượt (S. Keshav, “How to Read a Paper”): lượt 1 (5–10 phút) đọc tiêu đề, tóm tắt, mở đầu, kết luận để biết bài nói về cái gì; lượt 2 (khoảng 1 giờ) đọc kỹ hình, bảng, bỏ qua chứng minh; lượt 3 tái hiện hóa bài trong đầu hoặc bằng code. Khi đọc bài về an toàn, luôn hỏi:
+\begin{itemize}
+  \item Mô hình kẻ tấn công là gì, có nói rõ không?
+  \item Khẳng định an toàn được chứng minh, hay chỉ đo thống kê (entropy, histogram)?
+  \item So sánh với những thuật toán nào, trên bộ dữ liệu nào, bao nhiêu mẫu, tham số có công bằng không?
+  \item Có mã nguồn để tái hiện không? Kết quả có khoảng tin cậy/kiểm định thống kê không?
+  \item Điểm yếu mà tác giả không nêu là gì?
+\end{itemize}
+Quy trình một dự án nghiên cứu: chọn đề tài hẹp → đọc 20–30 bài, lập bảng so sánh → tìm khoảng trống → đặt giả thuyết đo được → thí nghiệm đối chứng (cố định seed, nhiều lần chạy, bộ dữ liệu chuẩn, baseline công bằng) → viết bằng LaTeX → công khai mã nguồn. Một đóng góp nhỏ nhưng được đo kỹ (ví dụ một cải tiến có ablation rõ ràng) có giá trị hơn một tuyên bố lớn không được kiểm chứng.
+Một số hướng đề tài có thể theo đuổi sau khi xong lộ trình:
+\begin{itemize}
+  \item Giấu dữ liệu thuận nghịch trong ảnh mã hóa bằng mã chuẩn, đo dung lượng và độ khó phát hiện.
+  \item Giấu tin thích nghi chống phát hiện bằng CNN, có đối kháng (adversarial embedding).
+  \item Phân tích mật mã các sơ đồ mã hóa ảnh dựa trên hỗn loạn: đã bị phá ở mức nào, điều kiện nào.
+  \item Bảo mật dữ liệu ảnh y tế: mã hóa đồng cấu hoặc học liên kết có bảo vệ riêng tư.
+  \item Triển khai ML-KEM trên thiết bị nhỏ (IoT), đo thời gian và năng lượng.
+\end{itemize}
+\section{Code: ZKP Schnorr, Paillier và LWE nhỏ}
+Cả ba đoạn dưới đã chạy đúng trên tham số nhỏ (cần Python 3.9 trở lên cho math.lcm). Đây là mã học tập, không dùng cho sản phẩm.
+\begin{Verbatim}
+import random, math
+
+# --- Schnorr: nhóm con cấp 11 trong Z_23* ---
+p, q, g = 23, 11, 2
+x = 7; y = pow(g, x, p)                    # bí mật x, công khai
+    › y = 13
+r = 5; t = pow(g, r, p)                    # cam kết
+c = 3; s = (r + c * x) % q                 # thách thức, phản hồi
+assert pow(g, s, p) == t * pow(y, c, p) % p
+
+# --- Paillier (cộng đồng cấu) ---
+def paillier_keygen(P, Q):
+    n = P * Q
+    lam = math.lcm(P - 1, Q - 1)
+    return n, (lam, pow(lam, -1, n))
+
+def enc(n, m):
+    while True:
+        r = random.randrange(1, n)
+        if math.gcd(r, n) == 1:
+            break
+    return pow(n + 1, m, n * n) * pow(r, n, n * n) % (n * n)
+
+def dec(n, key, c):
+    lam, mu = key
+    return (pow(c, lam, n * n) - 1) // n * mu % n
+
+n, key = paillier_keygen(1000003, 999983)
+a, b = enc(n, 123456), enc(n, 654321)
+assert dec(n, key, a * b % (n * n)) == 777777    # Enc(m1) *
+    › Enc(m2) = Enc(m1 + m2)
+
+# --- LWE: mã hóa 1 bit kiểu Regev (tham số đồ chơi) ---
+nn, qq, m = 16, 3329, 40
+
+def lwe_keygen():
+    s = [random.randrange(qq) for _ in range(nn)]
+    A = [[random.randrange(qq) for _ in range(nn)] for _ in
+        › range(m)]
+    e = [random.choice([-1, 0, 1]) for _ in range(m)]
+    b = [(sum(A[i][j] * s[j] for j in range(nn)) + e[i]) % qq for
+        › i in range(m)]
+    return s, (A, b)
+
+def lwe_enc(pk, bit):
+    A, b = pk
+    S = [i for i in range(m) if random.random() < 0.5]
+    c1 = [sum(A[i][j] for i in S) % qq for j in range(nn)]
+    c2 = (sum(b[i] for i in S) + bit * (qq // 2)) % qq
+    return c1, c2
+
+def lwe_dec(s, ct):
+    c1, c2 = ct
+    v = (c2 - sum(c1[j] * s[j] for j in range(nn))) % qq
+    return 1 if qq // 4 < v < 3 * qq // 4 else 0
+
+s, pk = lwe_keygen()
+assert all(lwe_dec(s, lwe_enc(pk, bit)) == bit for bit in (0, 1,
+    › 1, 0, 1))
+\end{Verbatim}
+\section*{Bài tập chương 9}
+\addcontentsline{toc}{section}{Bài tập chương 9}
+\begin{enumerate}
+  \item Phát biểu trò chơi IND-CPA cho mã hóa ECB và chỉ ra kẻ tấn công có lợi thế gần 1/2 (gợi ý: chọn m0, m1 sao cho m0 có hai khối bằng nhau).
+  \item Chứng minh Schnorr có tính không tiết lộ tri thức với người kiểm tra trung thực (dựng bộ mô phỏng: chọn c, s trước rồi tính t = $g^{s}$ · $y^{-c}$).
+  \item Tính chi phí Shor/Grover: AES-128 sau Grover còn bao nhiêu bit an toàn? Vì sao khuyến nghị AES-256?
+  \item Dùng Paillier để cộng hai số mã hóa và để máy chủ tính tổng khi không biết từng số; mở rộng để tính tổng có trọng số của 100 số.
+  \item Cài Shamir (3, 5) trên GF(p) với p nguyên tố lớn, kiểm tra khôi phục từ mọi tập 3 phần và thất bại với 2 phần.
+  \item Chọn một bài trong hội nghị hoặc tạp chí ở bảng 9.7, đọc theo ba lượt và trả lời 5 câu hỏi ở trên bằng một trang.
+\end{enumerate}

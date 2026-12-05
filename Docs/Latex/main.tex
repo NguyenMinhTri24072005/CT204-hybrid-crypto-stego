@@ -1,0 +1,396 @@
+% !TeX program = xelatex
+% !TeX encoding = UTF-8
+% Bản dịch tiếng Việt (giữ nguyên thuật ngữ chuyên ngành tiếng Anh)
+% Biên dịch bằng XeLaTeX:  xelatex main.tex  (chạy 2 lần để cập nhật tham chiếu)
+\documentclass[fontsize=13pt,a4paper]{scrartcl}
+\setkomafont{disposition}{\normalfont\bfseries}
+
+\usepackage{fontspec}
+\setmainfont{Times New Roman}
+\usepackage[vietnamese]{babel}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{booktabs,array,tabularx}
+\usepackage{caption}
+\usepackage{enumitem}
+\usepackage[table]{xcolor}
+\usepackage{hyperref}
+\usepackage{url}
+\hypersetup{colorlinks=true,linkcolor=blue!50!black,urlcolor=blue!50!black,citecolor=blue!50!black}
+\captionsetup{font=small,labelfont=bf}
+\setlength{\parskip}{4pt}
+\setlength{\emergencystretch}{3em}
+\renewcommand{\arraystretch}{1.2}
+
+\begin{document}
+
+% Khối tiêu đề tự dựng (tự xuống dòng, không bị tràn lề như \maketitle)
+\begin{center}
+  {\LARGE\bfseries Khung làm việc lai Crypto-Steganography\\[2pt] cho việc truyền ảnh an toàn\par}
+  \vspace{6pt}
+  {\large A Hybrid Crypto-Steganography Framework for Secure Image Transfer\par}
+  \vspace{14pt}
+  {\large Snehal Dipak Raut, Sunita P. Ugale, Dinesh M. Chandwadkar\par}
+  \vspace{8pt}
+  \begin{minipage}{0.92\textwidth}
+    \centering\small
+    Department of Electronics and Telecommunication Engineering, K. K. Wagh Institute of Engineering Education and Research, Nashik, Savitribai Phule Pune University (SPPU), Pune, Maharashtra, India\\[3pt]
+    ORCID: 0009-0001-1023-5298\,;\ 0000-0003-4173-4767\,;\ 0000-0003-0031-7852
+  \end{minipage}
+  \vspace{10pt}
+
+  \begin{minipage}{0.92\textwidth}
+    \centering\small
+    ICITSC 2025 (FusionX Global), Vol. 2, pp. 175--182, SCITEPRESS 2026\\
+    DOI: 10.5220/0014598700004852\,; ISBN: 978-989-758-839-6\,; Giấy phép: CC BY-NC-ND 4.0
+  \end{minipage}
+\end{center}
+\vspace{6pt}
+
+\noindent\textbf{Từ khóa:} 3DES, AES, Chaos Encryption, Data Security, LSB Steganography.
+
+\medskip
+\noindent\emph{Ghi chú:} Đây là bản dịch tiếng Việt phục vụ việc phục dựng bài báo gốc; các thuật ngữ chuyên ngành được giữ nguyên tiếng Anh. Mọi số liệu, công thức và hình ảnh lấy từ bài báo gốc.
+
+%--------------------------------------------------------------------
+\begin{abstract}
+\noindent Trong kỷ nguyên số ngày nay, việc sử dụng hình ảnh đã tăng trưởng mạnh mẽ, đặc biệt khi Internet được phổ biến rộng rãi. Hình ảnh đóng vai trò quan trọng trong giao tiếp vì chúng thu hút sự chú ý, đơn giản hóa các ý tưởng phức tạp, tăng cường khả năng hiểu và khơi gợi sự sáng tạo. Vì việc chia sẻ hình ảnh đã trở thành một phần không thể thiếu của tương tác trực tuyến, việc đảm bảo truyền tải chúng một cách an toàn là rất quan trọng. Để bảo vệ hình ảnh khỏi nhiều mối đe dọa mạng, bao gồm các cuộc tấn công Man-in-the-Middle (MITM), nhiều kỹ thuật mã hóa ảnh đã được phát triển nhằm duy trì tính bảo mật (confidentiality) và ngăn chặn truy cập trái phép.
+
+Trong nghiên cứu này, một \textbf{khung làm việc lai cryptography--steganography} được đề xuất để tăng cường cả tính bảo mật lẫn khả năng che giấu dữ liệu. Một payload bí mật được mã hóa bằng ba thuật toán riêng biệt --- Triple Data Encryption Standard (\textbf{3DES}), Advanced Encryption Standard (\textbf{AES}) và \textbf{chaos-based encryption} --- và dữ liệu thu được được nhúng vào một \textbf{ảnh cover màu kích thước $256\times256$} bằng kỹ thuật steganography Least Significant Bit (\textbf{LSB}). Bảo mật hai lớp đến từ sự bảo vệ bằng mật mã và sự che giấu bằng steganography, khiến việc truy cập trái phép và phát hiện trở nên khó khăn hơn.
+
+Hệ thống được cài đặt bằng \textbf{MATLAB R2024a} và đánh giá ảnh cover, ảnh stego, ảnh secret và ảnh secret khôi phục bằng các độ đo Peak Signal to Noise Ratio (\textbf{PSNR}), Mean Squared Error (\textbf{MSE}) và Structural Similarity Index (\textbf{SSIM}) cùng với các tham số khác. Kết quả thực nghiệm cho thấy việc nhúng dựa trên \textbf{AES} cho chất lượng cảm thụ vượt trội hơn (PSNR và SSIM cao hơn) so với các phương pháp 3DES và chaos-based, trong khi hướng tiếp cận \textbf{chaos-based} cho tính ngẫu nhiên và độ bền vững được tăng cường. Nghiên cứu chứng minh rằng việc tích hợp mã hóa với nhúng LSB cải thiện đáng kể cả tính bảo mật lẫn tính không thể nhận biết (imperceptibility), hỗ trợ giao tiếp số an toàn và lưu trữ dữ liệu bí mật.
+\end{abstract}
+
+%--------------------------------------------------------------------
+\section{Giới thiệu}
+Trong kỷ nguyên số hiện đại, sự tăng trưởng nhanh của giao tiếp dựa trên hình ảnh, đặc biệt qua các nền tảng trực tuyến, đã làm tăng đáng kể nhu cầu truyền dữ liệu an toàn. Hình ảnh đã trở thành phương tiện cơ bản để truyền tải thông tin vì chúng thu hút sự chú ý một cách hiệu quả, đơn giản hóa các ý tưởng phức tạp và tăng cường khả năng hiểu trong nhiều lĩnh vực. Tuy nhiên, việc trao đổi rộng rãi ảnh số trên các mạng không an toàn khiến chúng đối mặt với nhiều mối đe dọa mạng như chặn bắt (interception), giả mạo (tampering) và truy cập trái phép.
+
+Các cơ chế bảo mật truyền thống như mã hóa đảm bảo tính bảo mật dữ liệu bằng cách chuyển nội dung thành các định dạng không đọc được, nhưng đầu ra mã hóa như vậy thường trông đáng ngờ và có thể thu hút kẻ tấn công. Ngược lại, steganography che giấu dữ liệu bên trong các phương tiện mang (carrier) đa phương tiện như ảnh hoặc video, nhưng một khi bị phát hiện, thông tin được giấu trở nên dễ bị lộ.
+
+Để giải quyết các hạn chế này, việc tích hợp cryptography và steganography --- gọi là các hệ thống \textbf{lai crypto-steganographic} --- đã nổi lên như một giải pháp đầy hứa hẹn cho trao đổi thông tin an toàn. Chiến lược hai lớp này tăng cường cả tính bảo mật lẫn khả năng che giấu bằng cách mã hóa dữ liệu nhạy cảm, sau đó nhúng bản mã thu được vào các điểm ảnh, nhờ đó đạt được sự cân bằng giữa độ bền vững (robustness) và tính vô hình (invisibility).
+
+Trước hết, bài báo giới thiệu thách thức của việc truyền ảnh an toàn trong thời đại số. Ở các phần tiếp theo, bài báo trình bày chi tiết lợi thế của việc kết hợp cryptography và steganography, điểm lại các nghiên cứu liên quan, giải thích khung lai đề xuất sử dụng mã hóa 3DES, AES và Chaotic + PRNG Masking cùng với nhúng LSB, nêu phương pháp luận và các độ đo đánh giá, rồi thảo luận kết quả thực nghiệm so sánh, và kết thúc bằng các phát hiện chính cùng hướng nghiên cứu tương lai.
+
+%--------------------------------------------------------------------
+\section{Joint Cryptography Steganography}
+Mặc dù cryptography và steganography là hai kỹ thuật được sử dụng rộng rãi để bảo vệ thông tin số, mỗi kỹ thuật đều có những hạn chế khi dùng riêng lẻ (AL-Shaaby và AlKharobi, 2017; Tripathi, Umrao và Tripathi, 2021). Cryptography tập trung chuyển dữ liệu thuần (plain data) thành bản mã thông qua các thuật toán toán học như AES, DES hoặc RSA, nhờ đó đảm bảo tính bảo mật và toàn vẹn. Tuy nhiên, dữ liệu mã hóa thường trông như nhiễu ngẫu nhiên, dễ thu hút sự chú ý của kẻ tấn công hoặc kẻ xâm nhập. Nói cách khác, cryptography bảo vệ nội dung nhưng không che giấu sự tồn tại của cuộc giao tiếp. Mặt khác, steganography che giấu chính sự hiện diện của thông tin bằng cách nhúng dữ liệu bí mật vào các phương tiện số như ảnh, âm thanh hoặc video (Awadh, Alasady và Hamoud, 2022; Pekerti, Sasongko và Indrayanto, 2024; Taha và cs., 2019). Tuy nhiên, nếu dữ liệu steganographic bị kẻ tấn công phát hiện hoặc trích xuất, thông tin giấu bên trong bị lộ vì nó thiếu tính bảo mật nội tại dựa trên mã hóa. Do đó, cryptography khiến dữ liệu an toàn nhưng không vô hình, trong khi steganography khiến dữ liệu vô hình nhưng không an toàn nội tại (Babu và J, 2015; Mittal và cs., 2023; Radha S. Phadte, 2017). Tóm lại: \emph{cryptography thì an toàn nhưng không vô hình; steganography thì vô hình nhưng không an toàn.}
+
+Để khắc phục các thiếu sót riêng lẻ này, cách tiếp cận \textbf{joint crypto-steganography} được áp dụng, kết hợp ưu điểm của cả hai phương pháp để đạt được bảo mật nhiều lớp. Như minh họa ở sơ đồ khối của hệ thống joint crypto-steganography (Hình~\ref{fig:joint}), việc mã hóa và nhúng không được thực hiện tuần tự mà theo cách \textbf{tương quan và bổ trợ lẫn nhau}:
+\begin{enumerate}[leftmargin=*]
+  \item Ảnh/thông điệp bí mật trước hết được mã hóa bằng một thuật toán mật mã để đảm bảo confusion và diffusion mạnh. Ảnh mã hóa thu được, trông như nhiễu, sau đó được nhúng vào ảnh cover bằng thuật toán steganographic hoặc một kỹ thuật nhúng thích nghi (adaptive) khác.
+  \item Không như các phương pháp tuần tự thông thường, vị trí nhúng hoặc các lớp bit trong mô hình joint cũng có thể chịu ảnh hưởng của khóa mật mã, qua đó tạo ra sự phụ thuộc lẫn nhau (interdependence) giữa quá trình mã hóa và quá trình nhúng.
+  \item Ở giai đoạn trích xuất, dữ liệu được nhúng trước hết được lấy ra từ ảnh stego rồi được giải mã bằng các khóa mật mã tương ứng để tái tạo ảnh bí mật gốc. Ngay cả khi kẻ tấn công trích xuất được dữ liệu ẩn, dữ liệu đó vẫn vô nghĩa nếu không có đúng khóa mật mã, qua đó cung cấp thêm một lớp bảo vệ.
+\end{enumerate}
+
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=0.9\textwidth]{figures/fig1_joint_crypto_stego_block_diagram.jpeg}
+  \caption{Sơ đồ khối của hệ thống Joint Crypto Steganographic.}
+  \label{fig:joint}
+\end{figure}
+
+%--------------------------------------------------------------------
+\section{Các công trình liên quan}
+Các phương pháp che giấu dữ liệu khác nhau nhằm đảm bảo an ninh cho dữ liệu số bằng nhiều kỹ thuật steganography được trình bày trong (Kumar, Nagar \& Kumar, 2020). Trong (Kaushik, Jain \& Jain, 2018), một mô hình lai kết hợp che giấu LSB với kỹ thuật mã hóa dựa trên thuật toán di truyền (genetic algorithm) được giới thiệu để tăng cường an ninh thông tin số. Sự tích hợp giữa steganography và cryptography được nhấn mạnh trong (Arora và cs., 2021; Radha S. Phadte, 2017) như một cách tiếp cận hiệu quả để bảo mật dữ liệu số.
+
+Trong y văn, một số nghiên cứu (Basri, Mawengkang \& Zamzami, 2018; Karthikeyan, Deepak \& Subalakshmi, 2017; Yang và cs., 2014) đã sử dụng thuật toán Data Encryption Standard (\textbf{DES}) kết hợp với phép thay thế Least Significant Bit (\textbf{LSB}) để tăng cường an ninh dữ liệu, bằng cách mã hóa thông tin bí mật trước khi nhúng vào các LSB của ảnh cover, qua đó củng cố khả năng bảo vệ và tính không thể nhận biết (imperceptibility) của dữ liệu được giấu.
+
+Một phương pháp lai cryptography (\textbf{AES}) và steganography tăng cường an ninh dữ liệu bằng cách trước hết mã hóa thông tin mật bằng các thuật toán mật mã, sau đó giấu dữ liệu đã mã hóa vào ảnh cover thông qua phép thay thế least significant bit (LSB). Kỹ thuật hai lớp này bảo vệ cả nội dung lẫn sự tồn tại của nó, bảo đảm tính bảo mật (confidentiality), toàn vẹn (integrity) và xác thực (authentication) mạnh mẽ cho thông tin nhạy cảm (Abbas \& Chong, 2023; Chikouche \& Noureddine, 2017; Kotkar và cs., 2022; M. Kumar và cs., 2022; Ranjan \& Bhosale, 2016).
+
+%--------------------------------------------------------------------
+\section{Phương pháp luận}
+Các nghiên cứu trước đây, như đã mô tả ở phần công trình liên quan, đã cho thấy tính vững chắc của việc dùng các phương pháp mã hóa gồm AES, 3DES và sinh khóa dựa trên chaos kết hợp với phép thay thế Least Significant Bit (LSB) để che giấu dữ liệu an toàn trong ảnh. Các mục sau trình bày chi tiết các bước cài đặt cho từng kỹ thuật, với các quy trình thuật toán được nêu cho các phương pháp AES-LSB, 3DES-LSB và Chaotic + PRNG Masking LSB.
+
+Ba phương pháp được cài đặt: \textbf{3DES-LSB}, \textbf{AES-LSB} và \textbf{Chaotic + PRNG Masking LSB}.
+
+\subsection{3DES (Triple Data Encryption Standard)}
+3DES là block cipher đối xứng áp dụng DES ba lần trên mỗi khối 64-bit, thường theo thứ tự \textbf{Encrypt-Decrypt-Encrypt (EDE)}, với hai hoặc ba khóa 56-bit độc lập. Thường dùng ở \textbf{chế độ CBC} (mỗi khối plaintext được XOR với khối ciphertext trước đó).
+\begin{enumerate}[leftmargin=*]
+  \item Chuyển ảnh bí mật thành bytes; mã hóa bằng 3DES với \textbf{khóa 192-bit (24 byte)}, \textbf{IV 64-bit (8 byte)}, chế độ CBC.
+  \item Xác định dung lượng nhúng LSB (\textbf{1--3 bit trên mỗi kênh màu}) dựa trên kích thước dữ liệu mã hóa và số pixel của ảnh cover.
+  \item Chuyển các byte mã hóa thành bitstream; nhúng vào các LSB của pixel RGB của ảnh cover.
+  \item Trích xuất các bit từ LSB của ảnh stego, dựng lại các byte mã hóa, giải mã bằng cùng khóa 3DES + IV (EDE).
+  \item Khôi phục ảnh bí mật bằng cách reshape các byte đã giải mã về kích thước ban đầu.
+  \item Tính các độ đo chất lượng (MSE, PSNR, SSIM) và độ đo bảo mật (NPCR, UACI, tương quan trung bình giữa các kênh RGB, entropy).
+\end{enumerate}
+
+\subsection{AES LSB}
+AES là block cipher đối xứng được áp dụng rộng rãi, hoạt động trên \textbf{khối 128-bit} với \textbf{khóa 128-bit}. Nó thực hiện nhiều vòng thay thế (substitution), hoán vị (permutation) và trộn (mixing).
+
+Phương pháp luận và quy trình thực nghiệm cho AES-LSB Image Steganography như sau:
+\begin{enumerate}[leftmargin=*]
+  \item Nạp toàn bộ ảnh cover RGB và ảnh bí mật grayscale.
+  \item Chuyển ảnh bí mật thành bytes; mã hóa bằng \textbf{AES-128 (khóa 16 byte + IV 16 byte, chế độ CBC)}.
+  \item Xác định số LSB trên mỗi kênh màu (1--3) cần thiết cho toàn bộ payload mã hóa.
+  \item Chuyển các byte mã hóa AES thành bitstream.
+  \item Nhúng từng bit vào các LSB trải trên các kênh R, G, B theo dung lượng.
+  \item Sinh ảnh stego.
+  \item Trích xuất LSB từ ảnh stego $\rightarrow$ bitstream $\rightarrow$ bytes $\rightarrow$ giải mã bằng cùng khóa AES + IV.
+  \item Khôi phục và reshape ảnh bí mật.
+  \item Tính MSE, PSNR, SSIM, NPCR, UACI, tương quan trung bình theo từng kênh, entropy cho mỗi ảnh stego.
+\end{enumerate}
+
+\subsection{Chaotic + PRNG Masking LSB Steganography}
+Thuật toán Chaotic LSB color steganography là sự kết hợp của elliptic curve cryptography (\textbf{ECC}) và chaotic masking (dùng \textbf{logistic map}). Lớp mã hóa kép này được thiết kế nhằm tăng cường an ninh cho dữ liệu ẩn trước khi nhúng vào các bit có trọng số thấp nhất của ảnh cover RGB. Dưới đây là phần giải thích chi tiết các thành phần liên quan.
+
+\subsubsection{Sinh chaotic mask (Logistic Map)}
+Một logistic map được dùng để sinh dãy hỗn loạn giả ngẫu nhiên $\{x_n\}$:
+\begin{equation}
+  x_{n+1} = r \times x_n \times (1 - x_n)
+  \label{eq:logistic}
+\end{equation}
+trong đó $x_0 = 0{,}785398$ (điều kiện đầu), $r = 3{,}999$ (tham số hệ thống). Các giá trị $x_n$ được sinh lặp và co giãn về khoảng 0--255 để tạo thành chaotic mask.
+
+\subsubsection{ECC Mask (mô phỏng)}
+ECC mask là một dãy byte giả ngẫu nhiên sinh từ một \textbf{random seed cố định}, nhằm mô phỏng một key stream ECC dùng cho mã hóa.
+
+\textbf{Mã hóa kết hợp (phép XOR):} các byte ảnh bí mật $S$ được mã hóa bằng phép XOR theo bit với cả hai mask:
+\begin{equation}
+  \text{encBytes} = S \oplus \text{chaosMask} \oplus \text{ecc\_key\_mask}
+  \label{eq:xor}
+\end{equation}
+Phép XOR kép này đảm bảo an ninh được tăng cường nhờ tính ngẫu nhiên do hỗn loạn (chaos) cộng với việc che bằng khóa ECC.
+
+\subsubsection{Nhúng các bit đã mã hóa}
+Các byte mã hóa được chuyển thành bit, sau đó nhúng vào \texttt{numLSB} bit có trọng số thấp nhất của pixel ảnh cover. Nếu số bit cần thiết vượt quá dung lượng, ảnh cover được \textbf{resize (phóng to)} để tăng dung lượng trước khi nhúng.
+
+Hình~\ref{fig:chaotic} mô tả cấu trúc bên trong của quá trình mã hóa ECC Chaotic dùng để bảo vệ ảnh bí mật trước khi nhúng steganographic.
+
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=0.9\textwidth]{figures/fig2_chaotic_prng_masking_encryption.jpeg}
+  \caption{Sơ đồ khối của mã hóa Chaotic + PRNG Masking.}
+  \label{fig:chaotic}
+\end{figure}
+
+\textbf{Thuật toán nhúng và trích xuất Chaotic LSB}
+\begin{enumerate}[leftmargin=*]
+  \item Tạo mask giả ngẫu nhiên bằng logistic chaotic map theo kích thước ảnh bí mật.
+  \item Mô phỏng ECC mask như một khóa ngẫu nhiên mạnh.
+  \item XOR các byte bí mật với chaotic mask và ECC mask $\rightarrow$ payload mã hóa.
+  \item Chuyển payload thành chuỗi bit.
+  \item Xác định số LSB cần thiết; resize ảnh cover nếu cần để chứa đủ các bit.
+  \item Chèn các bit vào LSB của pixel ảnh cover $\rightarrow$ ảnh stego.
+  \item Khôi phục các bit từ LSB của ảnh stego, dựng lại bí mật đã mã hóa, giải mã bằng ECC mask và chaotic mask.
+  \item Tính MSE, PSNR, SSIM, entropy, NPCR, UACI, correlation.
+  \item Phân tích trực quan: lưu/hiển thị ảnh gốc, stego, ảnh mã hóa, ảnh khôi phục cùng các histogram.
+  \item Xuất kết quả: ghi các độ đo của từng lần thử vào file CSV.
+\end{enumerate}
+
+Bảng~\ref{tab:compare} tóm tắt so sánh giữa các phương pháp AES, 3DES và chaotic LSB.
+
+\begin{table}[h]
+  \centering
+  \caption{So sánh giữa AES, 3DES và Chaotic LSB trong các phương pháp được cài đặt.}
+  \label{tab:compare}
+  \small
+  \begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+    \toprule
+    \textbf{Khía cạnh / Độ đo} & \textbf{3DES-LSB} & \textbf{AES-LSB} & \textbf{Chaotic-LSB}\\
+    \midrule
+    Thuật toán mã hóa & 3DES 192-bit (CBC, IV 8 B) & AES 128-bit (CBC, IV 16 B) & Chaotic + PRNG Masking Encryption\\
+    Kích thước khối (Block size) & 64 bit & 128 bit & N/A (stream / theo từng byte)\\
+    Khóa / Tham số & Khóa 24 byte + IV 8 byte & Khóa 16 byte + IV 16 byte & Logistic map ($x_0=0{,}785398$, $r=3{,}999$), ECC simulated mask (vector uint8 ngẫu nhiên)\\
+    Padding & 8 byte & 16 byte & Không padding khối; byte stream / XOR\\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsection{Các tham số đánh giá}
+Các tham số đánh giá giúp xác định hiệu quả và tính ưu việt của một thuật toán. Các độ đo chính thường được dùng để phân tích dữ liệu mã hóa và ảnh steganography gồm:
+
+\subsubsection{Phân tích chất lượng thị giác}
+Steganography giấu dữ liệu bí mật vào các pixel của ảnh, điều này có thể ảnh hưởng nhẹ đến chất lượng thị giác. Để bảo đảm các thay đổi này vẫn không thể nhận biết, các độ đo đánh giá phổ biến như MSE, PSNR và SSIM được dùng để đo lường và duy trì chất lượng ảnh.
+
+\textbf{MSE (Mean Squared Error)} --- MSE đo sai số theo từng pixel giữa ảnh gốc và ảnh stego. Giá trị MSE càng thấp cho thấy chất lượng thị giác càng tốt, với giá trị lý tưởng gần bằng 0. MSE được tính theo công thức sau:
+\begin{equation}
+  MSE = \frac{1}{M \times N}\sum_{i=0}^{M}\sum_{j=0}^{N}\left[I(i,j) - K(i,j)\right]^2
+  \label{eq:mse}
+\end{equation}
+Trong đó $M \times N$ là tổng số pixel của ảnh; $I(i,j)$ là giá trị pixel của ảnh gốc tại vị trí $(i,j)$; $K(i,j)$ là giá trị pixel của ảnh stego tại vị trí $(i,j)$. Phép tổng chạy trên tất cả các pixel của ảnh. Công thức này tính trung bình của bình phương các hiệu giữa các giá trị pixel tương ứng của hai ảnh.
+
+\textbf{PSNR (Peak Signal-to-Noise Ratio)} --- là công cụ đánh giá chất lượng thị giác bằng cách đo mức độ biến đổi của ảnh stego so với ảnh gốc. PSNR được tính như sau:
+\begin{equation}
+  PSNR = 10\log_{10}\left(\frac{255^2}{MSE}\right)
+  \label{eq:psnr}
+\end{equation}
+trong đó MSE có thể được đo theo Eq.~1 (bài báo gốc ghi ``Eq.~1''; thực chất ý nói Eq.~\ref{eq:mse} ở bản dịch này).
+
+\textbf{SSIM (Structural Similarity Index)} --- là công cụ đánh giá chất lượng thị giác bằng cách so sánh độ tương đồng giữa ảnh gốc và ảnh stego. SSIM được biểu diễn toán học như sau:
+\begin{equation}
+  SSIM(x,y) = \frac{(2\mu_x\mu_y + C_1)(2\sigma_{xy} + C_2)}{(\mu_x^2 + \mu_y^2 + C_1)(\sigma_x^2 + \sigma_y^2 + C_2)}
+  \label{eq:ssim}
+\end{equation}
+Trong đó $x$ và $y$ lần lượt là ảnh gốc và ảnh stego; $\mu_x$ và $\mu_y$ là giá trị trung bình của các ảnh $x$ và $y$; $\sigma_x^2$ và $\sigma_y^2$ là phương sai của $x$ và $y$; $\sigma_{xy}$ là hiệp phương sai giữa $x$ và $y$; $C_1$ và $C_2$ là các hằng số để ổn định phép chia khi mẫu số nhỏ.
+
+\subsubsection{Phân tích thống kê}
+Phân tích thống kê xem xét các đặc trưng của ảnh mã hóa để bảo đảm an ninh mạnh. Phân tích histogram thường được dùng để kiểm tra rằng phân bố pixel là đồng đều và chống được việc phát hiện thống kê.
+
+\textbf{Histogram} --- phân tích histogram cho thấy phân bố cường độ pixel trên toàn ảnh. Trong steganography, histogram của ảnh stego cần bám sát histogram của ảnh cover gốc. Tuy nhiên, với ảnh mã hóa thì histogram \textbf{đồng đều (uniform)} là điều mong muốn vì nó cho thấy tính ngẫu nhiên cao, khiến mã hóa mạnh.
+
+\subsubsection{Phân tích vi phân (Differential Analysis)}
+\textbf{NPCR (Number of Pixel Change Rate)} --- NPCR đánh giá có bao nhiêu giá trị pixel thay đổi giữa ảnh gốc và ảnh mã hóa, cho biết độ nhạy với các biến thiên của ảnh hoặc khóa. NPCR được tính bằng phương trình sau:
+\begin{equation}
+  NPCR = \frac{1}{mn}\sum_{i,j=1}^{mn} E_T(i,j) \times 100\%
+  \label{eq:npcr}
+\end{equation}
+\begin{equation*}
+  E_T(i,j) = \begin{cases} 0 & \text{nếu } I_0(i,j) = I_e(i,j) \\ 1 & \text{nếu } I_0(i,j) \neq I_e(i,j) \end{cases}
+\end{equation*}
+Trong đó $m$ và $n$ là số đo (kích thước) của ảnh; $E_T(i,j)$ là hàm so sánh pixel tại vị trí $(i,j)$ của hai ảnh (ảnh gốc và ảnh mã hóa); $I_0(i,j)$ và $I_e(i,j)$ lần lượt biểu diễn giá trị pixel tại vị trí $(i,j)$ trong ảnh gốc và ảnh mã hóa.
+
+\textbf{UACI (Unified Average Change Intensity)} --- UACI đo chênh lệch cường độ pixel trung bình giữa ảnh gốc và ảnh mã hóa. Giá trị UACI càng cao cho thấy mã hóa càng mạnh, trong đó \textbf{33,44\%} được xem là mức chấp nhận tối thiểu. UACI được tính bằng phương trình sau:
+\begin{equation}
+  UACI = \frac{1}{mn}\left(\sum_{i=0}^{m}\sum_{j=0}^{n}\frac{|I_0(i,j) - I_e(i,j)|}{255}\right) \times 100\%
+  \label{eq:uaci}
+\end{equation}
+
+\subsubsection{Phân tích Entropy}
+Entropy biểu diễn lượng thông tin trung bình trên mỗi bit của ảnh và đánh giá tính ngẫu nhiên của pixel trong ảnh mã hóa (lý tưởng $\approx 8$ với ảnh 8-bit). Entropy được tính như sau:
+\begin{equation}
+  H = -\sum_{i=0}^{L-1} p_i \log_2 p_i
+  \label{eq:entropy}
+\end{equation}
+Trong đó $H$: entropy; $L$: số giá trị pixel có thể có (256 với ảnh grayscale 8-bit); $p_i$: xác suất xuất hiện của giá trị pixel $i$.
+
+\subsubsection{Hệ số tương quan (Correlation Coefficient -- CC)}
+Hệ số tương quan (CC) đánh giá mối quan hệ giữa giá trị pixel của ảnh gốc và ảnh mã hóa. Trong khi ảnh gốc có tương quan pixel mạnh, ảnh mã hóa cần có giá trị \textbf{CC gần 0}, cho thấy tương quan thấp và mã hóa mạnh.
+
+\subsubsection{Phân tích tốc độ}
+Phân tích tốc độ đo thời gian thực thi của một thuật toán để xác định hiệu quả tính toán. Thời gian thực thi càng thấp cho thấy hiệu năng càng tốt.
+
+%--------------------------------------------------------------------
+\section{Kết quả thực nghiệm và thảo luận}
+Thí nghiệm được thực hiện trên \textbf{dataset Linnaeus 5}. Dataset này chứa các ảnh màu kích thước \textbf{$256\times256$} pixel và được tổ chức thành năm lớp: berry, bird, dog, flower và other, như thể hiện ở Hình~\ref{fig:linnaeus}. Mỗi lớp gồm nhiều ảnh thiên nhiên đa dạng. Dataset cung cấp tổng cộng 1200 ảnh training và 400 ảnh test cho mỗi lớp, rất phù hợp để đánh giá các thuật toán xử lý ảnh và machine learning. Toàn bộ \textbf{8.000 ảnh} được sử dụng cho thực nghiệm, và giá trị trung bình của các tham số đánh giá khác nhau được tính để bảo đảm kết quả toàn diện và vững chắc về mặt thống kê.
+
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=0.75\textwidth]{figures/fig3_linnaeus5_cover_samples.jpeg}
+  \caption{Các ảnh cover mẫu từ dataset Linnaeus 5 (mỗi hàng một lớp: berry, bird, dog, flower, other).}
+  \label{fig:linnaeus}
+\end{figure}
+
+\begin{figure}[h]
+  \centering
+  \begin{tabular}{*{2}{>{\centering\arraybackslash}p{0.46\textwidth}}}
+    \includegraphics[height=3.6cm]{figures/fig4a_cover_image.jpeg} &
+    \includegraphics[height=3.6cm]{figures/fig4b_secret_image.png}\\
+    (a) Ảnh cover mẫu (blackberries, $256\times256$ RGB) & (b) Ảnh secret (coins grayscale --- payload)\\[6pt]
+    \includegraphics[width=0.45\textwidth]{figures/fig4c_cover_histogram.jpeg} &
+    \includegraphics[width=0.45\textwidth]{figures/fig4d_secret_histogram.jpeg}\\
+    (c) Histogram của ảnh cover & (d) Histogram của ảnh secret
+  \end{tabular}
+  \caption{Ảnh cover và ảnh secret cùng các histogram của chúng.}
+  \label{fig:cover_secret}
+\end{figure}
+
+Hình~\ref{fig:cover_secret} trình bày các đặc trưng thị giác và thống kê của ảnh cover mẫu và ảnh secret dùng trong thí nghiệm. Ảnh phía trên bên trái là ảnh cover mẫu (một bức ảnh màu tự nhiên chụp quả blackberry). Ảnh này có kích thước $256\times256$ pixel và chứa nhiều thông tin màu sắc, khiến nó là một carrier lý tưởng để giấu dữ liệu nhờ các mẫu pixel phức tạp và đa dạng. Bên cạnh, phía trên bên phải là ảnh secret, một ảnh grayscale chụp các đồng xu, được dùng làm payload để nhúng. Bên dưới mỗi ảnh là histogram tương ứng, phản ánh phân bố cường độ pixel.
+
+Về số liệu, histogram của ảnh cover rộng, trơn, dạng một đỉnh (đạt khoảng 6500 quanh cường độ 100--120, trải khoảng 0--255), còn histogram của ảnh secret có một đỉnh rất nhọn (khoảng 4500) gần cường độ 60--70 (nền tối) và một gò nhỏ thấp ở khoảng 170--220 (các đồng xu).
+
+Hình~\ref{fig:comparison} cho thấy so sánh trực quan và dựa trên histogram giữa ba phương pháp steganographic lai, gồm 3DES-LSB, AES-LSB và Chaotic + PRNG Masking Steganography, minh họa ảnh hưởng của việc mã hóa và nhúng lên các đặc trưng của ảnh.
+
+\begin{figure}[H]
+  \centering
+  \setlength{\tabcolsep}{3pt}
+  \begin{tabular}{@{}m{2.2cm}ccc@{}}
+     & \textbf{3DES-LSB} & \textbf{AES-LSB} & \textbf{Chaotic + PRNG Masking}\\[4pt]
+    \footnotesize Ảnh secret mã hóa &
+    \includegraphics[width=0.235\textwidth]{figures/fig5_3des_encrypted_secret.jpeg} &
+    \includegraphics[width=0.235\textwidth]{figures/fig5_aes_encrypted_secret.jpeg} &
+    \includegraphics[width=0.235\textwidth]{figures/fig5_chaotic_encrypted_secret.jpeg}\\[6pt]
+    \footnotesize Histogram secret mã hóa &
+    \includegraphics[width=0.235\textwidth]{figures/fig5_3des_encrypted_hist.jpeg} &
+    \includegraphics[width=0.235\textwidth]{figures/fig5_aes_encrypted_hist.jpeg} &
+    \includegraphics[width=0.235\textwidth]{figures/fig5_chaotic_encrypted_hist.jpeg}\\[6pt]
+    \footnotesize Histogram ảnh stego &
+    \includegraphics[width=0.235\textwidth]{figures/fig5_3des_stego_hist.jpeg} &
+    \includegraphics[width=0.235\textwidth]{figures/fig5_aes_stego_hist.jpeg} &
+    \includegraphics[width=0.235\textwidth]{figures/fig5_chaotic_stego_hist.jpeg}
+  \end{tabular}
+  \caption{So sánh 3DES-LSB, AES-LSB và ECC Chaotic Steganography (ảnh secret mã hóa và các histogram).}
+  \label{fig:comparison}
+\end{figure}
+
+Diễn giải Hình~\ref{fig:comparison}:
+\begin{itemize}[leftmargin=*]
+  \item \textbf{Hàng 1}: cả ba ảnh secret mã hóa đều trông như nhiễu ngẫu nhiên đồng đều $\rightarrow$ mã hóa mạnh.
+  \item \textbf{Hàng 2}: histogram của secret mã hóa gần như \textbf{phẳng/đồng đều} ở cả ba phương pháp $\rightarrow$ tính ngẫu nhiên cao, chống được các tấn công thống kê.
+  \item \textbf{Hàng 3}: histogram của ảnh stego bám sát histogram của ảnh cover (cùng dạng một đỉnh) $\rightarrow$ méo do nhúng ở mức tối thiểu, xác nhận việc nhúng steganographic gây méo tối thiểu.
+\end{itemize}
+
+Sự so sánh trực quan và thống kê này xác nhận tính bền vững (robustness) và tính không thể nhận biết (imperceptibility) của các kỹ thuật cryptography--steganography kết hợp.
+
+Bảng~\ref{tab:results} tóm tắt kết quả của các độ đo hiệu năng và bảo mật quan trọng cho các thuật toán được thử nghiệm trong nghiên cứu này. Các độ đo gồm MSE, PSNR, SSIM, thời gian mã hóa, NPCR, UACI, correlation và entropy, giúp so sánh chất lượng, tốc độ và độ bảo mật của các phương pháp AES-LSB, 3DES-LSB và chaotic-LSB.
+
+\begin{table}[h]
+  \centering
+  \caption{Hiệu năng thống kê của các thuật toán 3DES, AES và Chaotic (trung bình trên 8.000 ảnh).}
+  \label{tab:results}
+  \begin{tabular}{@{}lccc@{}}
+    \toprule
+    \textbf{Độ đo} & \textbf{3DES} & \textbf{AES} & \textbf{Chaotic + PRNG Masking}\\
+    \midrule
+    Avg. MSE & 0.499975 & 0.500006 & 0.499321\\
+    Avg. PSNR (dB) & 51.15389 & 51.15373 & 51.14436\\
+    Avg. SSIM & 0.998495 & 0.998494 & 0.998099\\
+    Avg. EncTime (s) & 0.003552 & 0.000601 & 3.62E-05\\
+    NPCR (\%) & 99.59214 & 99.61924 & 99.63957\\
+    UACI (\%) & 30.80843 & 30.81756 & 30.96067\\
+    Avg. Correlation & 0.00032 & $-$0.00407 & $-$0.00984\\
+    Avg. Entropy & 7.047627 & 7.047762 & 6.952836\\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\textbf{Nhận xét từ Bảng~\ref{tab:results}:}
+\begin{itemize}[leftmargin=*]
+  \item Chất lượng thị giác gần như giống nhau giữa các phương pháp (PSNR $\approx 51{,}15$ dB, SSIM $\approx 0{,}998$).
+  \item Chaotic nhanh nhất, hơn khoảng 2 bậc độ lớn ($3{,}62\times10^{-5}$ s so với $6{,}01\times10^{-4}$ s của AES và $3{,}55\times10^{-3}$ s của 3DES).
+  \item Chaotic có NPCR/UACI nhỉnh nhất nhưng entropy thấp nhất (6,95 so với $\sim$7,05).
+  \item Lưu ý: toàn bộ giá trị UACI ($\sim$30,8--31,0\%) đều thấp hơn ngưỡng 33,44\% mà chính bài báo nêu; entropy thấp hơn khá nhiều so với giá trị lý tưởng 8.
+\end{itemize}
+
+%--------------------------------------------------------------------
+\section{Kết luận}
+Kết quả thực nghiệm cho thấy cả ba phương pháp mã hóa --- 3DES-LSB, AES-LSB và Chaotic + PRNG Masking LSB --- đều cho chất lượng ảnh xuất sắc và độ bảo mật mạnh, thể hiện qua các giá trị PSNR, SSIM, NPCR và UACI cao. Trong số đó, hướng tiếp cận \textbf{ECC Chaotic} nổi bật nhờ thời gian tính toán thấp hơn đáng kể, đặc biệt hấp dẫn với các ứng dụng đòi hỏi tốc độ. Ngoài ra, mã hóa ECC Chaotic cho thấy độ nhạy cao nhất với thay đổi đầu vào, thể hiện qua NPCR và UACI nhỉnh hơn một chút, mặc dù entropy thấp hơn nhẹ của nó cần được nghiên cứu thêm để loại trừ hoàn toàn các điểm yếu tiềm ẩn về tính ngẫu nhiên của cipher.
+
+Cuối cùng, việc chọn lược đồ mã hóa phụ thuộc vào yêu cầu cụ thể của ứng dụng: \textbf{ECC Chaotic} được khuyến nghị khi ưu tiên hiệu quả và xử lý nhanh, trong khi \textbf{AES} và \textbf{3DES} vẫn là các lựa chọn đáng tin cậy cho các tình huống đòi hỏi giao thức bảo mật đã được thiết lập.
+
+%--------------------------------------------------------------------
+\section{Hướng phát triển}
+Công việc tương lai có thể tập trung tối ưu hơn nữa ECC chaotic steganography bằng cách khám phá việc tinh chỉnh tham số thích nghi (adaptive parameter tuning) để cải thiện độ mạnh mã hóa mà không hy sinh tốc độ. Việc kết hợp SLMM với các kỹ thuật nhúng tiên tiến có thể tăng dung lượng dữ liệu trong khi vẫn giữ imperceptibility. Ngoài ra, việc khảo sát khả năng chống chịu của hệ thống trước các tấn công steganalysis mới nổi sẽ giúp tăng cường an ninh. Mở rộng cách tiếp cận này sang các định dạng đa phương tiện khác như video và audio sẽ mở rộng phạm vi ứng dụng trong giao tiếp an toàn. Cuối cùng, việc xây dựng một hệ thống steganographic toàn diện tích hợp các cải tiến trên là điều thiết yếu để đạt hiệu năng tốt hơn trong các ứng dụng thực tế. Tóm lại, các hướng chính là:
+\begin{itemize}[leftmargin=*]
+  \item Tinh chỉnh tham số thích nghi (adaptive parameter tuning) cho ECC chaotic steganography (mã hóa mạnh hơn mà không giảm tốc độ).
+  \item Kết hợp SLMM với các kỹ thuật nhúng tiên tiến để tăng dung lượng nhưng vẫn giữ imperceptibility.
+  \item Đánh giá khả năng chống chịu trước các tấn công steganalysis mới nổi.
+  \item Mở rộng sang video và audio.
+  \item Xây dựng hệ thống toàn diện tích hợp các cải tiến trên cho ứng dụng thực tế.
+\end{itemize}
+
+%--------------------------------------------------------------------
+\begin{thebibliography}{99}\small
+\bibitem{b1} Abbas, Z., Chong, K. T. (2023). A Novel Approach Towards Fusion of Steganography and Cryptography for Enhanced Data Security Using RGB Image. \emph{IEEE Int. Conf. on Electro Information Technology}, pp. 309--313.
+\bibitem{b2} AL-Shaaby, A. A., AlKharobi, T. (2017). Cryptography and Steganography: New Approach. \emph{Transactions on Networks and Communications} 5(6). doi:10.14738/tnc.56.3914.
+\bibitem{b3} Arora, H., Soni, G. K., Kushwaha, R. K., Prasoon, P. (2021). Digital Image Security Based on the Hybrid Model of Image Hiding and Encryption. \emph{ICCES 2021}, pp. 1153--1157.
+\bibitem{b4} Awadh, W. A., Alasady, A. S., Hamoud, A. K. (2022). Hybrid Information Security System via Combination of Compression, Cryptography, and Image Steganography. \emph{IJECE} 12(6):6574--84. doi:10.11591/ijece.v12i6.pp6574-6584.
+\bibitem{b5} Babu, V. S., Helen K. J. (2015). A Study on Combined Cryptography and Steganography. Vol. 2. arcjournals.org.
+\bibitem{b6} Basri, M., Mawengkang, H., Zamzami, E. M. (2018). Cloud Computing Security Model with Combination of DES and LSB. \emph{J. Phys.: Conf. Series}, Vol. 970.
+\bibitem{b7} Chikouche, S. L., Noureddine, C. (2017). An Improved Approach for LSB-Based Image Steganography Using AES Algorithm. \emph{ICEE-B}, IEEE.
+\bibitem{b8} Karthikeyan, B., Deepak, A., Subalakshmi, K. S. (2017). A Combined Approach of Steganography with LSB Encoding Technique and DES Algorithm. \emph{AEEICB17}, IEEE.
+\bibitem{b9} Kaushik, P., Jain, M., Jain, A. (2018). A Pixel-Based Digital Medical Images Protection Using Genetic Algorithm. Vol. 11. irphouse.com.
+\bibitem{b10} Kotkar, A., Khadapkar, S., Gupta, A., Jangale, S. (2022). Multiple Layered Security Using Combination of Cryptography with Rotational, Flipping Steganography and Message Authentication. \emph{ICDSIS 2022}, IEEE.
+\bibitem{b11} Kumar, S., Nagar, H., Kumar, M. (2020). Comparative Analysis of Different Steganography Technique for Image or Data Security. \emph{IJAST} 29(4):11246--53.
+\bibitem{b12} Mittal, M., Gupta, S., Keserwani, P. K., Govil, M. C. (2023). Security Enhancement Using Vectoring, Cryptography and Steganography. \emph{ISACC 2023}, IEEE.
+\bibitem{b13} Rashmi N., Jyothi K. (2018). An Improved Method for Reversible Data Hiding Steganography Combined with Cryptography. \emph{Int. Conf. on Inventive Systems and Control}, p. 908.
+\bibitem{b14} Pekerti, A. A., Sasongko, A., Indrayanto, A. (2024). Secure End-to-End Voice Communication: A Comprehensive Review of Steganography, Modem-Based Cryptography, and Chaotic Cryptography Techniques. \emph{IEEE Access} 12:75146--68. doi:10.1109/ACCESS.2024.3405317.
+\bibitem{b15} Radha S. Phadte (2017). Enhanced Blend of Image Steganography And Cryptography. IEEE.
+\bibitem{b16} Taha, M. S., Rahim, M. S. M., Lafta, S. A., Hashim, M. M., Alzuabidi, H. M. (2019). Combination of Steganography and Cryptography: A Short Survey. \emph{IOP Conf. Series: MSE}, Vol. 518.
+\bibitem{b17} Tripathi, R., Umrao, L. S., Tripathi, A. (2021). Review on Metamorphic Cryptography: A Combined Approach of Cryptography and Steganography Techniques. \emph{ICACFCT 2021}, pp. 237--242.
+\end{thebibliography}
+
+\noindent\emph{Ghi chú của người dịch:} các công trình Yang và cs. (2014), M. Kumar và cs. (2022) và Ranjan \& Bhosale (2016) được trích dẫn trong bài nhưng không có trong danh mục tài liệu tham khảo của bản gốc.
+
+\end{document}

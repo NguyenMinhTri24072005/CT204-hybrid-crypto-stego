@@ -1,0 +1,118 @@
+\chapter{Mật mã cổ điển và lý thuyết Shannon}
+Mã cổ điển không còn dùng, nhưng phá chúng là cách nhanh nhất để hiểu vì sao mật mã hiện đại được thiết kế như vậy. Cuối chương là lý thuyết Shannon, nền tảng định nghĩa “an toàn tuyệt đối”.
+\section{Hệ mật mã tổng quát}
+Một hệ mật mã gồm không gian bản rõ M, bản mã C, khóa K và hai thuật toán Enc, Dec. Điều kiện đúng đắn:
+\[
+\mathrm{Dec}(k, \mathrm{Enc}(k, m)) = m \quad \text{với mọi } k \in K,\ m \in M
+\]
+\section{Mã dịch chuyển (Caesar) và mã affine}
+Quy ước A=0, B=1, …, Z=25. Mã dịch chuyển dùng c = (m + k) mod 26. Chỉ có 26 khóa nên dò hết (brute force) là xong. Ví dụ k = 3: HELLO → KHOOR.
+Mã affine dùng c = (a·m + b) mod 26 với gcd(a, 26) = 1, tức a thuộc \{1, 3, 5, 7, 9, 11, 15, 17, 19, 21, 23, 25\}. Có 12 × 26 = 312 khóa. Giải mã: m = $a^{-1}$ · (c − b) mod 26. Đây là nơi bạn dùng nghịch đảo modulo ở Chương 0.
+Ví dụ a = 5, b = 8, mã hóa HELLO:
+\begin{Verbatim}
+H=7 -> 5·7+8 = 43 mod 26 = 17 = R
+E=4 -> 5·4+8 = 28 mod 26 = 2  = C
+L=11 -> 5·11+8 = 63 mod 26 = 11 = L
+O=14 -> 5·14+8 = 78 mod 26 = 0  = A
+Bản mã: RCLLA
+Giải mã: 5^-1 mod 26 = 21 (5·21 = 105 = 4·26 + 1). Với R=17:
+    › 21·(17-8) = 189 mod 26 = 7 = H.
+\end{Verbatim}
+\section{Mã thay thế đơn bảng và phân tích tần suất}
+Mã thay thế đơn bảng dùng một hoán vị bất kì của 26 chữ cái làm khóa. Không gian khóa là 26! ≈ 4,03 × $10^{26}$, khoảng $2^{88}$, quá lớn để dò hết. Nhưng nó vẫn bị phá dễ dàng, vì mỗi chữ luôn ánh xạ thành cùng một chữ, nên tần suất chữ cái của tiếng Anh rò rỉ nguyên vẹn (E ≈ 12,7\%, T ≈ 9,1\%, A ≈ 8,2\%). Thêm vào đó là tần suất cặp chữ (TH, HE, IN) và từ ngắn.
+Bài học: khóa rất lớn không đủ an toàn nếu bản mã giữ lại cấu trúc thống kê của bản rõ.
+\section{Mã Vigenère và cách phá}
+Vigenère lặp khóa ngắn theo chu kì: c\_i = (m\_i + k\_(i mod L)) mod 26, với L là độ dài khóa. Ví dụ kinh điển: bản rõ ATTACKATDAWN, khóa LEMON.
+\begin{Verbatim}
+Bản rõ : A T T A C K A T D A W N
+Khóa   : L E M O N L E M O N L E
+Bản mã : L X F O P V E F R N H R
+(ví dụ: T+E = 19+4 = 23 = X;  T+M = 19+12 = 31 mod 26 = 5 = F)
+\end{Verbatim}
+Vigenère từng được gọi là “không thể phá”, nhưng có hai bước phá chuẩn:
+\begin{enumerate}
+  \item Ước lượng độ dài khóa L. Phương pháp Kasiski: các đoạn lặp trong bản mã thường cách nhau một bội số của L. Hoặc dùng chỉ số trùng hợp (index of coincidence).
+  \item Khi đã biết L, tách bản mã thành L cột; mỗi cột là mã dịch chuyển, phá bằng tần suất.
+\end{enumerate}
+Chỉ số trùng hợp của chuỗi dài N, trong đó chữ thứ i xuất hiện n\_i lần:
+\[
+IC = \frac{\sum_{i=0}^{25} n_i (n_i - 1)}{N (N - 1)}
+\]
+Văn bản tiếng Anh có IC ≈ 0,066; chuỗi ngẫu nhiên đều có IC ≈ 0,038. Nếu tách theo đúng độ dài khóa, mỗi cột có IC gần 0,066.
+\section{Mã Hill và mã hoán vị}
+Mã Hill mã hóa theo khối bằng phép nhân ma trận: c = K·m mod 26, với K khả nghịch modulo 26. Nó che được tần suất chữ đơn, nhưng là phép biến đổi tuyến tính nên bị phá hoàn toàn bởi known-plaintext: có đủ n cặp khối độc lập là giải hệ phương trình để ra K. Mã hoán vị (transposition) giữ nguyên chữ nhưng đổi vị trí, nên tần suất chữ không đổi và dễ bị nhận ra.
+Bài học: tuyến tính là điểm yếu chết người. Mã khối hiện đại phải chứa các phép biến đổi $\varphi$ tuyến (S-box).
+\section{An toàn tuyệt đối theo Shannon}
+Hệ mật mã có bí mật hoàn hảo (perfect secrecy) nếu bản mã không cho kẻ tấn công thêm bất kì thông tin nào về bản rõ, với kẻ tấn công có sức mạnh tính toán vô hạn:
+\[
+\Pr[M = m \mid C = c] = \Pr[M = m] \quad \text{với mọi } m \in M,\ c \in C
+\]
+Định lý Shannon: mọi hệ có bí mật hoàn hảo đều cần |K| ≥ |M|, tức khóa phải dài ít nhất bằng thông điệp. One-time pad (OTP) đạt được: c = m XOR k, với k ngẫu nhiên đều, dài bằng m, chỉ dùng một lần.
+\begin{Verbatim}
+m = 1011
+k = 0110
+c = m XOR k = 1101        Giải mã: c XOR k = 1011 = m
+\end{Verbatim}
+Luận điểm chứng minh OTP: với bản mã c bất kì và bản rõ m bất kì, có đúng một khóa k = m XOR c cho ra c, mà mỗi khóa xuất hiện với xác suất $2^{-n}$. Do đó Pr\textbackslash{}[C = c | M = m\textbackslash{}] = $2^{-n}$ không phụ thuộc m.
+Cái giá của OTP: khóa dài bằng dữ liệu và không được dùng lại. Nếu tái sử dụng, c1 XOR c2 = m1 XOR m2, khóa biến mất và kẻ tấn công được phép XOR hai bản rõ với nhau, rất dễ tách. Do đó thực tế dùng mật mã dòng và mã khối, chỉ “gần như” an toàn về mặt tính toán, thay vì tuyệt đối.
+\section{Confusion, diffusion và dư thừa của ngôn ngữ}
+Shannon đề ra hai nguyên tắc thiết kế mã khối: confusion (quan hệ giữa khóa và bản mã phức tạp, thường làm bằng S-box $\varphi$ tuyến) và diffusion (một bit đầu vào ảnh hưởng tới nhiều bit đầu ra, làm bằng hoán vị/trộn tuyến tính). AES và DES xây dựng theo đúng hai nguyên tắc này qua nhiều vòng. Ngôn ngữ tự nhiên có độ dư thừa (redundancy) lớn, nên văn bản đủ dài chỉ khớp với một khóa duy nhất; độ dài tối thiểu để điều đó xảy ra gọi là unicity distance.
+\section{Code: phá Vigenère bằng chỉ số trùng hợp và chi-bình phương}
+\begin{Verbatim}
+FREQ = [8.167, 1.492, 2.782, 4.253, 12.702, 2.228, 2.015, 6.094,
+    › 6.966, 0.153,
+        0.772, 4.025, 2.406, 6.749, 7.507, 1.929, 0.095, 5.987,
+            › 6.327, 9.056,
+        2.758, 0.978, 2.360, 0.150, 1.974, 0.074]   # % tiếng
+            › Anh, A..Z
+
+def clean(s):
+    return [ord(c) - 65 for c in s.upper() if c.isalpha()]
+
+def vig(text, key, sign=1):
+    k = clean(key)
+    return "".join(chr((v + sign * k[i % len(k)]) % 26 + 65)
+                   for i, v in enumerate(clean(text)))
+
+def ic(v):
+    n = len(v)
+    cnt = [v.count(i) for i in range(26)]
+    return sum(c * (c - 1) for c in cnt) / (n * (n - 1))
+
+def key_length(ct, maxlen=15):
+    v = clean(ct)
+    avg = {L: sum(ic(v[j::L]) for j in range(L)) / L for L in
+        › range(1, maxlen + 1)}
+    best = max(avg.values())
+    return min(L for L, s in avg.items() if s > best - 0.005)   #
+        › L nhỏ nhất gần tốt nhất
+
+def crack_column(col):
+    n, best = len(col), (1e18, 0)
+    for k in range(26):
+        dec = [(x - k) % 26 for x in col]
+        chi = sum((dec.count(i) - FREQ[i] / 100 * n) ** 2 /
+            › (FREQ[i] / 100 * n)
+                  for i in range(26))
+        best = min(best, (chi, k))
+    return best[1]
+
+def crack(ct):
+    v = clean(ct)
+    L = key_length(ct)
+    return "".join(chr(crack_column(v[j::L]) + 65) for j in
+        › range(L))
+
+assert vig("ATTACKATDAWN", "LEMON") == "LXFOPVEFRNHR"
+\end{Verbatim}
+Chỉ hoạt động ổn định khi bản mã đủ dài (vài trăm ký tự trở lên). Hãy thử với một đoạn văn tiếng Anh dài tự chọn và một khóa dài 5–8 ký tự.
+\section*{Bài tập chương 2}
+\addcontentsline{toc}{section}{Bài tập chương 2}
+\begin{enumerate}
+  \item Giải mã KHOOR ZRUOG (mã dịch chuyển) bằng brute force và bằng tay.
+  \item Mã affine với a = 7, b = 3: mã hóa từ CRYPTO, tìm $7^{-1}$ mod 26 và giải mã lại.
+  \item Vì sao khóa a = 13 không dùng được trong mã affine mô-đun 26?
+  \item Chứng minh OTP có bí mật hoàn hảo và chỉ ra cụ thể vì sao dùng lại khóa làm nó mất tính chất này.
+  \item Cho mã Hill 2×2 và hai cặp (bản rõ, bản mã) đã biết. Khôi phục ma trận khóa K.
+  \item Chạy mã ở mục 2.8 trên một đoạn văn bản 1000 ký tự; thử giảm dần độ dài và ghi lại độ dài tối thiểu để còn phá đúng.
+\end{enumerate}

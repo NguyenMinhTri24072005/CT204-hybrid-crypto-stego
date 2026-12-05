@@ -1,0 +1,34 @@
+# Phase 8 (Plans/06_PAPER) — evaluation for the journal paper and the lecturer-feedback stage PF.
+# configs/default.yaml and configs/improvements.yaml stay untouched; this file only adds
+# parameters of the new evaluation code (evaluation/, scripts/paper/).
+# Load with evaluation.config.load_paper_config(). Paths are relative to SOURCES/.
+
+feedback:                         # stage PF — 00_SPEC_LECTURER_FEEDBACK.md
+  secret_matlab: data/sample/secret_matlab_coins.png
+  secret_matlab_source: "MATLAB Image Processing Toolbox, coins.png (246x300 uint8) — source to be confirmed by the project owner"
+  secret_old: data/sample/secret.png          # skimage coins resized to 246x300 (Phase 1–7)
+  scenario_b_size: [156, 156]     # scenario B: resize the secret with INTER_AREA (BM-01 kept)
+  ciphers: [3des, aes, chaotic]
+  codecs: [none, png]             # ablation: TH = none+replacement, +C1 = png, +C2 = matching
+  modes: [replacement, matching]
+  out_dir: results/paper/feedback
+  psnr_orig_interpolation: area   # stego -> original cover size for psnr_orig (approximate)
+
+targeted:                         # RS / SPA / WS — 01_SPEC_STEGANALYSIS.md §4
+  rgb_aggregate: mean             # p-hat of an RGB image = mean of the per-channel estimates
+  ws_variance_offset: 5.0         # WS weights w = 1 / (offset + local variance)
+
+kl:
+  eps: 1.0e-10                    # histogram smoothing before KL (then renormalised); log base 2
+
+detection:                        # protocol.py — cover vs stego, split by cover image
+  n_splits: 10
+  train_fraction: 0.5
+  seed: 2026
+
+stats:                            # stats.py
+  bootstrap_n: 10000              # bootstrap resamples for means / paired differences
+  bootstrap_n_auc: 2000           # resamples for AUC (more expensive)
+  ci_level: 0.95
+  seed: 2026
+  close_rel_tol: 0.01             # match label "Sát": |ours - paper| / |paper| < 1 %

@@ -1,0 +1,114 @@
+\chapter{Xác thực, kiểm soát truy cập, an toàn phần mềm, web và mạng}
+Mật mã tốt vẫn thất bại nếu hệ thống xung quanh có lỗ hổng. Chương này chuyển từ toán sang kỹ thuật hệ thống: ai đang nói chuyện với máy (xác thực), được làm gì (phân quyền), và mã nguồn có bị lợi dụng không.
+Quy tắc đạo đức và pháp lý: chỉ thực hành tấn công trên hệ thống của chính bạn, máy ảo cô lập hoặc nền tảng luyện tập được cho phép (DVWA, OWASP Juice Shop, PortSwigger Web Security Academy, OverTheWire, pwn.college). Thử vào hệ thống của người khác khi chưa được cho phép là vi phạm pháp luật.
+\section{Xác thực người dùng}
+Ba loại yếu tố: cái bạn biết (mật khẩu), cái bạn có (điện thoại, khóa phần cứng), cái bạn là (sinh trắc học). Xác thực đa yếu tố (MFA) kết hợp ít nhất hai loại khác nhau.
+\begin{itemize}
+  \item Mật khẩu: lưu dưới dạng băm chậm có salt (Chương 4). Các tấn công điển hình: dò từ điển, credential stuffing (dùng mật khẩu lộ từ trang khác), phishing. Biện pháp: giới hạn số lần thử, kiểm tra mật khẩu bị lộ, không ép đổi mật khẩu định kì vô lý.
+  \item Challenge-response: máy chủ gửi số ngẫu nhiên (nonce), người dùng trả MAC hoặc chữ ký trên nonce đó, nên mỗi lần khác nhau và chống phát lại.
+  \item Mã một lần HOTP/TOTP (RFC 4226, RFC 6238): HMAC của bộ đếm hoặc thời gian rồi cắt ngắn.
+  \item FIDO2/WebAuthn (passkey): thiết bị giữ khóa riêng, trả lời challenge bằng chữ ký, khóa gắn với tên miền nên trang phishing không dùng lại được. Đây là lựa chọn kháng phishing mạnh nhất hiện nay.
+  \item Kerberos (vé do KDC cấp, dùng trong miền Windows) và OAuth 2.0/OpenID Connect (đăng nhập một lần, ủy quyền) là hai giao thức xác thực/ủy quyền quan trọng để đọc tiếp sau.
+\end{itemize}
+Công thức HOTP với d chữ số; TOTP lấy bộ đếm theo thời gian với bước X = 30 giây:
+\[
+\mathrm{HOTP}(K, C) = \mathrm{Truncate}\big(\mathrm{HMAC\text{-}SHA1}(K, C)\big) \bmod 10^{d}, \qquad C = \left\lfloor \frac{T - T_0}{X} \right\rfloor
+\]
+\section{Kiểm soát truy cập}
+\begin{itemize}
+  \item DAC: chủ sở hữu tự quyết định quyền (quyền tệp Unix: chmod, chown).
+  \item MAC (bắt buộc): hệ thống áp chính sách theo nhãn bảo mật (SELinux).
+  \item RBAC: quyền gắn với vai trò, người dùng gắn với vai trò. ABAC: quyền theo thuộc tính (người, tài nguyên, ngữ cảnh).
+  \item ACL (danh sách theo đối tượng) và capability (vé theo chủ thể).
+\end{itemize}
+Hai mô hình cổ điển để suy luận chính thức: Bell-LaPadula bảo vệ bí mật (không đọc lên mức cao hơn, không ghi xuống mức thấp hơn) và Biba bảo vệ toàn vẹn (không đọc xuống mức thấp hơn, không ghi lên mức cao hơn). Hai mô hình ngược chiều nhau vì mục tiêu khác nhau.
+\section{Lỗi bộ nhớ và cơ chế phòng thủ}
+C/C++ không kiểm tra biên mảng. Ghi vào bộ đệm quá kích thước (buffer overflow) trên ngăn xếp có thể ghi đè địa chỉ trả về và chuyển quyền điều khiển. Các lớp lỗi liên quan: tràn số nguyên, chuỗi định dạng, use-after-free, double free.
+Các lớp phòng thủ chính, mỗi lớp chặn một kỹ thuật:
+{\small\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.25}
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.4403\dimexpr\linewidth-4\tabcolsep\relax}>{\raggedright\arraybackslash}p{0.5597\dimexpr\linewidth-4\tabcolsep\relax}}
+\toprule
+\textbf{Biện pháp} & \textbf{Chặn cái gì} \\
+\midrule\endfirsthead
+\toprule
+\textbf{Biện pháp} & \textbf{Chặn cái gì} \\
+\midrule\endhead
+\bottomrule\endlastfoot
+Stack canary & Phát hiện ghi đè trên ngăn xếp trước khi hàm trả về \\
+NX/DEP & Không cho thực thi mã nằm trong vùng dữ liệu \\
+ASLR & Xáo trộn địa chỉ để kẻ tấn công không đoán được vị trí \\
+CFI & Giới hạn luồng điều khiển về các đích hợp lệ \\
+Ngôn ngữ an toàn bộ nhớ (Rust, Go, Java) & Loại bỏ cả lớp lỗi bộ nhớ từ gốc \\
+\end{longtable}}
+Kẻ tấn công đã vòng qua NX bằng cách tái sử dụng mã sẵn có (return-oriented programming, ROP), vì thế các lớp phòng thủ phải dùng cùng nhau. Hãy học phần này qua các bài lab có hướng dẫn (pwn.college, OverTheWire Narnia) thay vì chỉ đọc.
+\section{An toàn ứng dụng web}
+Danh sách OWASP Top 10 tổng hợp rủi ro web phổ biến nhất; các mục bạn nên nắm trước:
+\begin{itemize}
+  \item Kiểm soát truy cập hỏng (broken access control, gồm IDOR: đổi id trên URL để xem dữ liệu người khác). Đây là lỗi phổ biến nhất.
+  \item Tiêm mã (injection): SQL injection, lệnh hệ điều hành. Nguyên nhân: trộn dữ liệu người dùng vào câu lệnh. Cách sửa: truy vấn tham số hóa.
+  \item XSS: chèn script vào trang nạn nhân (lưu trữ, phản chiếu, DOM). Cách sửa: mã hóa đầu ra theo ngữ cảnh, Content-Security-Policy, cookie HttpOnly.
+  \item CSRF: lừa trình duyệt nạn nhân gửi yêu cầu có cookie. Cách sửa: SameSite cookie, token chống CSRF.
+  \item SSRF: lừa máy chủ gọi tới tài nguyên nội bộ. Lỗi cấu hình, thành phần cũ, ghi nhật ký thiếu.
+\end{itemize}
+Ví dụ SQL injection và cách sửa bằng truy vấn tham số hóa (chạy trên SQLite trong bộ nhớ, an toàn):
+\begin{Verbatim}
+import sqlite3
+db = sqlite3.connect(":memory:")
+c = db.cursor()
+c.execute("CREATE TABLE users(name TEXT, pw TEXT)")
+c.execute("INSERT INTO users VALUES('admin', 's3cret')")
+
+def login_sai(n, p):      # nối chuỗi: dễ bị tiêm
+    q = f"SELECT * FROM users WHERE name='{n}' AND pw='{p}'"
+    return c.execute(q).fetchall()
+
+def login_dung(n, p):     # tham số hóa
+    return c.execute("SELECT * FROM users WHERE name=? AND pw=?",
+        › (n, p)).fetchall()
+
+print(login_sai("admin' --", "sai"))     # vào được dù sai mật
+    › khẩu: [('admin', 's3cret')]
+print(login_dung("admin' --", "sai"))    # []
+print(login_dung("admin", "s3cret"))     # [('admin', 's3cret')]
+\end{Verbatim}
+(Trong hệ thật, mật khẩu phải là bản băm có salt chứ không lưu dạng rõ như ví dụ rút gọn này.)
+\section{An toàn mạng}
+\begin{itemize}
+  \item Tường lửa (firewall), IDS/IPS (phát hiện/ngăn xâm nhập), phân vùng mạng.
+  \item VPN: IPsec (các giao thức AH/ESP, trao đổi khóa IKE) và WireGuard (hiện đại, gọn, dùng Curve25519 và ChaCha20-Poly1305).
+  \item Tấn công tầng liên kết/mạng: ARP spoofing, DNS spoofing (phòng bằng DNSSEC, DNS over HTTPS/TLS), SYN flood (phòng bằng SYN cookies), DDoS (phân tán tải, lọc ở nhà mạng).
+  \item Wi-Fi: WPA2 bị KRACK; WPA3 dùng SAE (trao đổi khóa dựa trên mật khẩu, chống dò từ điển ngoại tuyến).
+\end{itemize}
+\section{Quản trị rủi ro và vận hành}
+Quy trình quản trị rủi ro: xác định tài sản → đánh giá mối đe dọa và lỗ hổng → chọn biện pháp (giảm, chuyển giao, chấp nhận, tránh) → theo dõi. Khung tham chiếu: ISO/IEC 27001 (hệ thống quản lý ATTT), NIST Cybersecurity Framework. Vận hành: vá lỗi kịp thời, sao lưu 3-2-1 (3 bản, 2 loại được, 1 bản ngoại tuyến), ghi nhật ký tập trung, quản lý bí mật (không để khóa trong mã nguồn), và kế hoạch ứng phó sự cố.
+\section{Code: HOTP/TOTP tự viết và kiểm bằng test vector RFC}
+\begin{Verbatim}
+import hmac, hashlib, struct, time
+
+def hotp(key: bytes, counter: int, digits: int = 6) -> str:
+    mac = hmac.new(key, struct.pack(">Q", counter),
+        › hashlib.sha1).digest()
+    off = mac[-1] & 0x0F
+    code = (int.from_bytes(mac[off:off + 4], "big") & 0x7FFFFFFF)
+        › % 10 ** digits
+    return str(code).zfill(digits)
+
+def totp(key: bytes, t=None, step=30, digits=6) -> str:
+    t = time.time() if t is None else t
+    return hotp(key, int(t) // step, digits)
+
+K = b"12345678901234567890"
+assert hotp(K, 0) == "755224" and hotp(K, 1) == "287082"     #
+    › RFC 4226
+assert totp(K, 59, digits=8) == "94287082"                    #
+    › RFC 6238
+\end{Verbatim}
+\section*{Bài tập chương 7}
+\addcontentsline{toc}{section}{Bài tập chương 7}
+\begin{enumerate}
+  \item Dùng phòng lab (DVWA hoặc Juice Shop chạy trong máy ảo/Docker) để khai thác SQL injection, XSS phản chiếu và IDOR, rồi sửa mã để chặn từng lỗi.
+  \item Thêm TOTP vào một ứng dụng web nhỏ tự viết và quét mã bằng ứng dụng xác thực để kiểm.
+  \item Giải thích vì sao Bell-LaPadula không đảm bảo toàn vẹn, và Biba không đảm bảo bí mật.
+  \item Phân tích một đoạn mã C có strcpy: chỉ ra lỗi, biện pháp nào trong bảng 7.3 sẽ phát hiện/chặn, và viết lại mã an toàn.
+  \item Dựng một mô hình đe dọa STRIDE cho ứng dụng đăng nhập ở bài 2 và liệt kê biện pháp cho từng mối đe dọa.
+\end{enumerate}

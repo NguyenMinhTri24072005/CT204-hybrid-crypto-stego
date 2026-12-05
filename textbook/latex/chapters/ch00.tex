@@ -1,0 +1,113 @@
+\chapter{Nền tảng toán cho mật mã}
+Hầu hết mật mã hiện đại đứng trên số học modular, nhóm hữu hạn và xác suất. Chương này là điều kiện để hiểu RSA, Diffie-Hellman, ECC và cả AES (AES chạy trên trường GF($2^{8}$)).
+\section{Đồng dư và số học modular}
+Hai số a, b đồng dư theo mô-đun n nếu n chia hết (a − b), viết a ≡ b (mod n). Tập các số dư \{0, 1, …, n−1\} kèm phép cộng và nhân modulo n gọi là $\mathbb{Z}_{n}$. Cộng, trừ, nhân luôn thực hiện được; chia chỉ được khi có nghịch đảo.
+Phần tử a có nghịch đảo nhân modulo n khi và chỉ khi gcd(a, n) = 1. Khi n = p nguyên tố, mọi a khác 0 đều có nghịch đảo, và $\mathbb{Z}_{p}$ thành một trường.
+\section{Thuật toán Euclid mở rộng và nghịch đảo}
+Thuật toán Euclid tìm gcd(a, b) bằng cách lặp gcd(a, b) = gcd(b, a mod b). Bản mở rộng tìm thêm x, y thỏa hệ thức Bézout:
+\[
+ax + by = \gcd(a, b)
+\]
+Nếu gcd(a, n) = 1 thì ax + ny = 1, suy ra ax ≡ 1 (mod n), tức x là nghịch đảo của a.
+Ví dụ tính tay: tìm nghịch đảo của 7 modulo 40.
+\begin{Verbatim}
+40 = 5·7 + 5
+ 7 = 1·5 + 2
+ 5 = 2·2 + 1        -> gcd = 1
+Quay ngược:
+ 1 = 5 - 2·2
+   = 5 - 2·(7 - 5)      = 3·5 - 2·7
+   = 3·(40 - 5·7) - 2·7 = 3·40 - 17·7
+Vậy: 7·(-17) ≡ 1 (mod 40), -17 ≡ 23.   Kiểm tra: 7·23 = 161 =
+    › 4·40 + 1.
+\end{Verbatim}
+\section{Hàm Euler, định lý Fermat và Euler}
+$\varphi$(n) là số các số trong 1..n nguyên tố cùng nhau với n. Với p nguyên tố, $\varphi$(p) = p − 1; với p, q nguyên tố khác nhau, $\varphi$(pq) = (p − 1)(q − 1). Đây chính là con số ở tâm RSA.
+\[
+a^{\varphi(n)} \equiv 1 \pmod n \quad \text{khi } \gcd(a, n) = 1 \qquad \text{(Euler)}
+\]
+\[
+a^{p-1} \equiv 1 \pmod p \quad \text{khi } p \text{ nguyên tố}, \; p \nmid a \qquad \text{(Fermat nhỏ)}
+\]
+Ví dụ: $\varphi$(40) = 40 · (1 − 1/2) · (1 − 1/5) = 16. Có 16 số khả nghịch trong $\mathbb{Z}_{40}$, trong đó có 7.
+\section{Lũy thừa modular nhanh (bình phương và nhân)}
+Tính $a^{e}$ mod n bằng cách duyệt từng bit của e: mỗi bước bình phương, bit 1 thì nhân thêm a. Số phép nhân của thuật toán là O(log e), nên RSA 2048 bit vẫn tính được trong mili-giây.
+Ví dụ tính $7^{13}$ mod 11. Vì 13 = 1101 (nhị phân), $7^{13}$ = $7^{8}$ · $7^{4}$ · $7^{1}$.
+\begin{Verbatim}
+7^1 = 7
+7^2 = 49 ≡ 5
+7^4 = 5^2 = 25 ≡ 3
+7^8 = 3^2 = 9
+7^13 ≡ 9 · 3 · 7 = 189 ≡ 2 (mod 11)
+Kiểm tra bằng Fermat: 7^10 ≡ 1, nên 7^13 ≡ 7^3 = 343 ≡ 2.
+\end{Verbatim}
+\section{Nhóm, phần tử sinh, cấp}
+Nhóm là tập có một phép toán kết hợp, có phần tử đơn vị và mọi phần tử có nghịch đảo. $\mathbb{Z}_{p}^{{*}}$ (các phần tử khác 0 của $\mathbb{Z}_{p}$, phép nhân) là nhóm cấp p − 1. Cấp của phần tử g là số k nhỏ nhất sao cho $g^{k}$ ≡ 1. Nếu cấp của g bằng cấp của nhóm thì g là phần tử sinh.
+Ví dụ: trong $\mathbb{Z}_{7}^{{*}}$, lũy thừa của 3 là 3, 2, 6, 4, 5, 1, nên 3 là phần tử sinh (cấp 6). Ngược lại 2 có cấp 3 (2, 4, 1). Bài toán log rời rạc: cho g, h, tìm x để $g^{x}$ ≡ h. Với nhóm lớn, đây là bài toán khó và là nền tảng của Diffie-Hellman, ElGamal, DSA, ECC.
+\section{Định lý số dư Trung Hoa (CRT)}
+Nếu các mô-đun m1, m2, … đôi một nguyên tố cùng nhau thì hệ x ≡ r1 (mod m1), x ≡ r2 (mod m2), … có nghiệm duy nhất modulo M = m1·m2·…. Ứng dụng: tăng tốc giải mã RSA (tính theo p và q rồi ghép) và nhiều tấn công.
+Ví dụ: x ≡ 2 (mod 3), x ≡ 3 (mod 5), x ≡ 2 (mod 7). Nghiệm x = 23, vì 23 mod 3 = 2, 23 mod 5 = 3, 23 mod 7 = 2, và M = 105.
+\section{Xác suất và entropy}
+Mật mã luôn nói về xác suất đoán trúng của kẻ tấn công. Ba công cụ cần thạo:
+\begin{itemize}
+  \item Phép XOR với một bit ngẫu nhiên đều cho kết quả ngẫu nhiên đều, kể cả khi bit kia đã biết. Đây là lý do one-time pad an toàn.
+  \item Nghịch lý ngày sinh: với hash n bit, chỉ cần khoảng $2^{n/2}$ mẫu là va chạm với xác suất đáng kể. Vì vậy SHA-256 chịu va chạm ở mức $2^{128}$, không phải $2^{256}$.
+  \item Entropy Shannon đo độ bất định của biến ngẫu nhiên X:
+\end{itemize}
+\[
+H(X) = -\sum_{x} p(x) \log_2 p(x)
+\]
+Khóa 128 bit ngẫu nhiên đều có entropy 128 bit; mật khẩu 8 ký tự người dùng tự đặt thường chỉ có entropy rất thấp, vì không ngẫu nhiên.
+\section{Độ phức tạp và “khó về mặt tính toán”}
+Mật mã hiện đại dựa vào hàm một chiều: tính xuôi dễ (thời gian đa thức), đảo ngược khó. Ví dụ nhân hai số nguyên tố lớn thì dễ, phân tích ngược thành thừa số thì cho đến nay chưa có thuật toán đa thức trên máy tính cổ điển. Đây là giả thuyết, chưa được chứng minh. Ba khái niệm cần nắm:
+\begin{itemize}
+  \item Tham số bảo mật (security parameter): kích thước khóa, ví dụ “128 bit an toàn” nghĩa là kẻ tấn công tốt nhất cần khoảng $2^{128}$ phép tính.
+  \item Hàm bỏ qua được (negligible): xác suất giảm nhanh hơn mọi 1/đa thức khi tham số tăng.
+  \item Các bài toán nền: phân tích thừa số nguyên (IFP), log rời rạc (DLP), log rời rạc trên đường cong elliptic (ECDLP), bài toán mạng (LWE).
+\end{itemize}
+\section{Cài đặt Python để kiểm tra bài tay}
+\begin{Verbatim}
+def egcd(a, b):
+    if b == 0:
+        return a, 1, 0
+    g, x, y = egcd(b, a % b)
+    return g, y, x - (a // b) * y
+
+def modinv(a, n):
+    g, x, _ = egcd(a, n)
+    if g != 1:
+        raise ValueError("khong co nghich dao")
+    return x % n
+
+def modpow(a, e, n):
+    r, a = 1, a % n
+    while e:
+        if e & 1:
+            r = r * a % n
+        a = a * a % n
+        e >>= 1
+    return r
+
+def crt(rs, ms):
+    M = 1
+    for m in ms:
+        M *= m
+    x = 0
+    for r, m in zip(rs, ms):
+        Mi = M // m
+        x += r * Mi * modinv(Mi, m)
+    return x % M
+
+assert modinv(7, 40) == 23
+assert modpow(7, 13, 11) == 2 == pow(7, 13, 11)
+assert crt([2, 3, 2], [3, 5, 7]) == 23
+\end{Verbatim}
+\section*{Bài tập chương 0}
+\addcontentsline{toc}{section}{Bài tập chương 0}
+\begin{enumerate}
+  \item Tính tay nghịch đảo của 17 modulo 3120 và kiểm tra bằng code.
+  \item Tính $5^{117}$ mod 19 bằng bình phương-nhân, rồi kiểm tra bằng định lý Fermat.
+  \item Tìm tất cả phần tử sinh của $\mathbb{Z}_{11}^{{*}}$.
+  \item Chứng minh: nếu gcd(a, n) ≠ 1 thì a không có nghịch đảo modulo n.
+  \item Với hash 64 bit, cần khoảng bao nhiêu mẫu để va chạm có xác suất gần 50\%? Giải thích bằng nghịch lý ngày sinh.
+\end{enumerate}

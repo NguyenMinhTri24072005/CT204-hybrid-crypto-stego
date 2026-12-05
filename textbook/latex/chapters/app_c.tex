@@ -1,0 +1,200 @@
+\chapter{Cài đặt tham chiếu AES-128, ChaCha20 và Poly1305}
+Mục tiêu: tự tay viết lại các nguyên thủy hiện đại để hiểu từng bước, rồi đối chiếu với vector kiểm thử chính thức. Code ở đây chỉ để học, không dùng trong sản phẩm (không chống tấn công kênh kề, chậm, không kiểm tra đầu vào). Trong thực tế luôn dùng thư viện đã kiểm toán như \texttt{cryptography}, libsodium hoặc OpenSSL.
+\section{AES-128 từ đầu (FIPS 197)}
+Ba ý chính cần nhớ lại từ chương 3:
+\begin{itemize}
+  \item S-box là phép nghịch đảo trong GF($2^{8}$) (đa thức tối giản $x^{8}$ + $x^{4}$ + $x^{3}$ + x + 1, tức 0x11B) theo sau bởi một phép biến đổi affine cố định cộng hằng 0x63. Code dưới đây tự sinh S-box thay vì chép bảng, nên nếu sai một chi tiết là kết quả sai ngay.
+  \item ShiftRows dịch vòng hàng r sang trái r vị trí. MixColumns nhân mỗi cột với ma trận có hệ số 2, 3, 1, 1 trong GF($2^{8}$).
+  \item Khoá 128 bit mở rộng thành 11 khoá vòng; vòng cuối bỏ MixColumns.
+\end{itemize}
+Trạng thái được lưu theo cột: chỉ số byte = 4 · cột + hàng, đúng thứ tự byte vào của FIPS 197.
+\begin{Verbatim}
+# ---------- AES-128 tham chieu (FIPS 197), chi de hoc ----------
+def xtime(a):
+    a <<= 1
+    return (a ^ 0x11B) & 0xFF if a & 0x100 else a
+
+def gmul(a, b):
+    r = 0
+    while b:
+        if b & 1:
+            r ^= a
+        a = xtime(a)
+        b >>= 1
+    return r
+
+def make_sbox():
+    # nghich dao trong GF(2^8) roi bien doi affine
+    inv = [0] * 256
+    for a in range(1, 256):
+        for b in range(1, 256):
+            if gmul(a, b) == 1:
+                inv[a] = b
+                break
+    sbox = []
+    for a in range(256):
+        x = inv[a]
+        y = x
+        for i in range(1, 5):
+            y ^= ((x << i) | (x >> (8 - i))) & 0xFF
+        sbox.append(y ^ 0x63)
+    return sbox
+
+SBOX = make_sbox()
+INV_SBOX = [0] * 256
+for i, v in enumerate(SBOX):
+    INV_SBOX[v] = i
+
+def expand_key(key):
+    w = [list(key[4 * i:4 * i + 4]) for i in range(4)]
+    rcon = 1
+    for i in range(4, 44):
+        t = w[i - 1][:]
+        if i % 4 == 0:
+            t = t[1:] + t[:1]
+            t = [SBOX[b] for b in t]
+            t[0] ^= rcon
+            rcon = xtime(rcon)
+        w.append([a ^ b for a, b in zip(w[i - 4], t)])
+    return [sum(w[4 * r:4 * r + 4], []) for r in range(11)]
+
+def add_round_key(s, k):
+    return [a ^ b for a, b in zip(s, k)]
+
+def sub_bytes(s, box=SBOX):
+    return [box[b] for b in s]
+
+def shift_rows(s):
+    # s la 16 byte theo cot: chi so = 4*cot + hang
+    return [s[4 * ((c + r) % 4) + r] for c in range(4) for r in
+        › range(4)]
+
+def inv_shift_rows(s):
+    return [s[4 * ((c - r) % 4) + r] for c in range(4) for r in
+        › range(4)]
+
+def mix_columns(s, m=(2, 3, 1, 1)):
+    out = []
+    for c in range(4):
+        col = s[4 * c:4 * c + 4]
+        for r in range(4):
+            out.append(
+                gmul(col[0], m[(0 - r) % 4]) ^ gmul(col[1], m[(1
+                    › - r) % 4]) ^
+                gmul(col[2], m[(2 - r) % 4]) ^ gmul(col[3], m[(3
+                    › - r) % 4]))
+    return out
+
+def inv_mix_columns(s):
+    return mix_columns(s, (14, 11, 13, 9))
+
+def aes128_encrypt_block(block, key):
+    rk = expand_key(key)
+    s = add_round_key(list(block), rk[0])
+    for r in range(1, 10):
+        s = add_round_key(mix_columns(shift_rows(sub_bytes(s))),
+            › rk[r])
+    return bytes(add_round_key(shift_rows(sub_bytes(s)), rk[10]))
+
+def aes128_decrypt_block(block, key):
+    rk = expand_key(key)
+    s = add_round_key(list(block), rk[10])
+    for r in range(9, 0, -1):
+        s = inv_shift_rows(s)
+        s = sub_bytes(s, INV_SBOX)
+        s = inv_mix_columns(add_round_key(s, rk[r]))
+    s = add_round_key(sub_bytes(inv_shift_rows(s), INV_SBOX),
+        › rk[0])
+    return bytes(s)
+\end{Verbatim}
+Vector kiểm thử (FIPS 197, Phụ lục C.1): khoá \texttt{00010203\allowbreak{}04050607\allowbreak{}08090a0b\allowbreak{}0c0d0e0f}, bản rõ \texttt{00112233\allowbreak{}44556677\allowbreak{}8899aabb\allowbreak{}ccddeeff} cho bản mã \texttt{69c4e0d8\allowbreak{}6a7b0430\allowbreak{}d8cdb780\allowbreak{}70b4c55a}. Đã chạy: khớp vector này, khớp ví dụ ở Phụ lục B của FIPS 197 (bản mã \texttt{3925841d\allowbreak{}02dc09fb\allowbreak{}dc118597\allowbreak{}196a0b32}), S-box có SBOX\textbackslash{}[0x00\textbackslash{}] = 0x63, SBOX\textbackslash{}[0x53\textbackslash{}] = 0xED, SBOX\textbackslash{}[0xFF\textbackslash{}] = 0x16, và 200 khối ngẫu nhiên cho kết quả giống hệt thư viện \texttt{cryptography} ở chế độ ECB (cả mã hoá lẫn giải mã).
+\section{ChaCha20 và Poly1305 (RFC 8439)}
+\textbf{ChaCha20} là mã dòng thuộc họ ARX (cộng, xoay bit, XOR), không dùng bảng tra nên tự nhiên chống tấn công thời gian truy cập bộ nhớ đệm. Trạng thái gồm 16 từ 32 bit: 4 hằng số "expand 32-byte k", 8 từ khoá, 1 bộ đếm khối, 3 từ nonce. Mỗi khối chạy 20 vòng (10 cặp vòng cột/đường chéo) của quarter-round rồi cộng lại trạng thái ban đầu, cho 64 byte keystream. Mã hoá chính là XOR keystream với dữ liệu, giống chế độ CTR, nên cũng có bài học cũ: không bao giờ dùng lại cặp (khoá, nonce).
+\textbf{Poly1305} là MAC dùng một lần: khoá 32 bit chia thành r (16 byte, bị "clamp" xoá một số bit) và s (16 byte). Thông điệp cắt thành khối 16 byte, mỗi khối thêm byte 0x01 rồi coi như số nguyên; tích luỹ acc = (acc + khối) · r mod ($2^{130}$ - 5); thẻ là (acc + s) mod $2^{128}$. Vì là MAC dùng một lần, khoá Poly1305 phải khác nhau cho mỗi thông điệp: trong ChaCha20-Poly1305 (AEAD của TLS 1.3) khoá này lấy từ khối ChaCha20 có bộ đếm 0, còn dữ liệu được mã hoá từ bộ đếm 1.
+\begin{Verbatim}
+# ---------- ChaCha20 (RFC 8439) ----------
+def rotl32(x, n):
+    return ((x << n) & 0xFFFFFFFF) | (x >> (32 - n))
+
+def quarter_round(s, a, b, c, d):
+    s[a] = (s[a] + s[b]) & 0xFFFFFFFF; s[d] = rotl32(s[d] ^ s[a],
+        › 16)
+    s[c] = (s[c] + s[d]) & 0xFFFFFFFF; s[b] = rotl32(s[b] ^ s[c],
+        › 12)
+    s[a] = (s[a] + s[b]) & 0xFFFFFFFF; s[d] = rotl32(s[d] ^ s[a],
+        › 8)
+    s[c] = (s[c] + s[d]) & 0xFFFFFFFF; s[b] = rotl32(s[b] ^ s[c],
+        › 7)
+
+def chacha20_block(key, counter, nonce):
+    import struct
+    const = [0x61707865, 0x3320646E, 0x79622D32, 0x6B206574]
+    state = const + list(struct.unpack("<8I", key)) + [counter] +
+        › list(struct.unpack("<3I", nonce))
+    w = state[:]
+    for _ in range(10):
+        quarter_round(w, 0, 4, 8, 12); quarter_round(w, 1, 5, 9,
+            › 13)
+        quarter_round(w, 2, 6, 10, 14); quarter_round(w, 3, 7,
+            › 11, 15)
+        quarter_round(w, 0, 5, 10, 15); quarter_round(w, 1, 6,
+            › 11, 12)
+        quarter_round(w, 2, 7, 8, 13); quarter_round(w, 3, 4, 9,
+            › 14)
+    out = [(a + b) & 0xFFFFFFFF for a, b in zip(w, state)]
+    return struct.pack("<16I", *out)
+
+def chacha20_xor(key, counter, nonce, data):
+    out = bytearray()
+    for i in range(0, len(data), 64):
+        ks = chacha20_block(key, counter + i // 64, nonce)
+        out += bytes(a ^ b for a, b in zip(data[i:i + 64], ks))
+    return bytes(out)
+
+# ---------- Poly1305 (RFC 8439) ----------
+def poly1305(key, msg):
+    r = int.from_bytes(key[:16], "little") &
+        › 0x0FFFFFFC0FFFFFFC0FFFFFFC0FFFFFFF
+    s = int.from_bytes(key[16:], "little")
+    p = (1 << 130) - 5
+    acc = 0
+    for i in range(0, len(msg), 16):
+        n = int.from_bytes(msg[i:i + 16] + b"\x01", "little")
+        acc = (acc + n) * r % p
+    return ((acc + s) & ((1 << 128) - 1)).to_bytes(16, "little")
+\end{Verbatim}
+Đã chạy và khớp vector của RFC 8439: khối ChaCha20 ở mục 2.3.2 (khoá 00..1f, bộ đếm 1, nonce \texttt{00000009\allowbreak{}0000004a\allowbreak{}00000000}, khối bắt đầu bằng \texttt{10f1e7e4\allowbreak{}d13b5915\allowbreak{}500fdd1f\allowbreak{}a32071c4}); mã hoá thông điệp "Ladies and Gentlemen of the class of '99..." ở mục 2.4.2 (bản mã bắt đầu bằng \texttt{6e2e359a\allowbreak{}2568f980\allowbreak{}41ba0728\allowbreak{}dd0d6981}, giải mã ngược lại đúng bản rõ); Poly1305 ở mục 2.5.2 với khoá 85d6be78...f51b và thông điệp "Cryptographic Forum Research Group" cho thẻ \texttt{a8061dc1\allowbreak{}305136c6\allowbreak{}c22b8baf\allowbreak{}0c0127a9}.
+Đoạn kiểm thử tự động gom lại:
+\begin{Verbatim}
+if __name__ == "__main__":
+    key = bytes.fromhex("000102030405060708090a0b0c0d0e0f")
+    pt = bytes.fromhex("00112233445566778899aabbccddeeff")
+    ct = aes128_encrypt_block(pt, key)
+    assert ct.hex() == "69c4e0d86a7b0430d8cdb78070b4c55a"
+    assert aes128_decrypt_block(ct, key) == pt
+    ck = bytes(range(32)); cn =
+        › bytes.fromhex("000000090000004a00000000")
+    assert chacha20_block(ck, 1,
+        › cn).hex().startswith("10f1e7e4d13b5915500fdd1fa32071c4")
+    pk = bytes.fromhex("85d6be7857556d337f4452fe42d506a80103808afb
+        › 0db2fd4abff6af4149f51b")
+    assert poly1305(pk, b"Cryptographic Forum Research
+        › Group").hex() == "a8061dc1305136c6c22b8baf0c0127a9"
+    print("OK")
+\end{Verbatim}
+\section{GCM: ý tưởng và cái bẫy}
+AES-GCM là CTR (mã hoá) cộng GHASH (xác thực). GHASH là đa thức trong GF($2^{128}$) với đa thức tối giản $x^{128}$ + $x^{7}$ + $x^{2}$ + x + 1: khoá băng H = AES\_K($0^{128}$); dữ liệu xác thực thêm (AAD) và bản mã được đệm thành khối 128 bit, cộng với khối độ dài, rồi tính Y\_i = (Y\_\{i-1\} XOR khối\_i) · H. Thẻ cuối là GHASH XOR AES\_K(J0), với J0 là khối đếm khởi đầu dẫn từ nonce 96 bit.
+Hai điểm cần nhớ, cả hai đã nêu ở chương 3 và đáng làm thành bài thực hành:
+\begin{enumerate}
+  \item Nonce 96 bit không bao giờ được lặp với cùng một khoá. Nếu lặp, keystream bị dùng lại (lộ XOR của hai bản rõ) và kẻ tấn công còn khôi phục được H bằng cách giải phương trình đa thức, từ đó giả mạo thẻ tuỳ ý ("forbidden attack").
+  \item Thẻ bị cắt ngắn làm giảm mạnh độ an toàn xác thực; giữ thẻ đủ 128 bit.
+\end{enumerate}
+Vì GHASH cần phép nhân không có hằng thời gian khi cài đặt tay, nên mới có lý do để nhiều giao thức mới chọn ChaCha20-Poly1305 trên thiết bị không có tăng tốc AES.
+\section{Bài tập cho phụ lục C}
+\begin{enumerate}
+  \item Thêm hàm aes128\_ctr(key, nonce, data) dựa trên aes128\_encrypt\_block, kiểm tra với thư viện \texttt{cryptography}.
+  \item Cài đặt AES-128-CBC có đệm PKCS7, rồi viết một padding oracle giả lập tấn công nó (xem chương 3).
+  \item Đo số lần gọi gmul trong một lần mã hoá và đề xuất cách tăng tốc bằng bảng T hoặc bảng nhân sẵn. Thảo luận vì sao bảng tra làm lộ thông tin qua bộ nhớ đệm.
+  \item Ghép chacha20\_block (bộ đếm 0) với poly1305 để cài đặt AEAD ChaCha20-Poly1305 theo RFC 8439 mục 2.8 (nhớ đệm AAD và bản mã về bội của 16 byte và nối độ dài 64 bit của AAD và bản mã), rồi so với \texttt{ChaCha20Poly1305} trong thư viện \texttt{cryptography}.
+  \item Mô phỏng tấn công dùng lại nonce của ChaCha20: mã hoá hai thông điệp bằng cùng (khoá, nonce) và khôi phục một thông điệp khi biết một phần thông điệp kia (crib dragging).
+\end{enumerate}

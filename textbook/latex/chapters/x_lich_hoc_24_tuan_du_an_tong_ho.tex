@@ -1,0 +1,67 @@
+\chapter*{Lịch học 24 tuần, dự án tổng hợp và tiêu chí “thành thạo”}
+\addcontentsline{toc}{chapter}{Lịch học 24 tuần, dự án tổng hợp và tiêu chí “thành thạo”}
+\markboth{Lịch học 24 tuần, dự án tổng hợp và tiêu chí “thành thạo”}{Lịch học 24 tuần, dự án tổng hợp và tiêu chí “thành thạo”}
+Hết 24 tuần (khoảng 8–10 giờ mỗi tuần) bạn sẽ có nền tảng vững, đủ để đọc được paper và bắt đầu nghiên cứu. Thành thạo thực sự còn cần thêm khoảng 1–2 năm đọc paper, làm dự án và được phản biện; không có lộ trình nào rút gọn được điều đó. Nếu đang học CT204 song song, hãy nén tuần 1–5 cho khớp tiến độ trên lớp, nhưng đừng bỏ bước tự cài đặt.
+{\small\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.25}
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.1097\dimexpr\linewidth-8\tabcolsep\relax}>{\raggedright\arraybackslash}p{0.3036\dimexpr\linewidth-8\tabcolsep\relax}>{\raggedright\arraybackslash}p{0.2780\dimexpr\linewidth-8\tabcolsep\relax}>{\raggedright\arraybackslash}p{0.3086\dimexpr\linewidth-8\tabcolsep\relax}}
+\toprule
+\textbf{Tuần} & \textbf{Nội dung} & \textbf{Thực hành} & \textbf{Sản phẩm nộp} \\
+\midrule\endfirsthead
+\toprule
+\textbf{Tuần} & \textbf{Nội dung} & \textbf{Thực hành} & \textbf{Sản phẩm nộp} \\
+\midrule\endhead
+\bottomrule\endlastfoot
+1 & Chương 0: đồng dư, Euclid mở rộng, Euler, Fermat & Bài tập chương 0 (1, 2, 4) & egcd, modinv, modpow, có test \\
+2 & Chương 0: nhóm, phần tử sinh, CRT & Bài tập chương 0 (3), CRT & Hàm tìm phần tử sinh, crt() \\
+3 & Chương 0: xác suất, entropy, độ phức tạp & Bài tập 0 (5); mô phỏng nghịch lý ngày sinh & Đồ thị xác suất va chạm theo kích thước hash \\
+4 & Chương 1: CIA, mô hình đe dọa, Saltzer-Schroeder & Bài tập chương 1 & Sơ đồ luồng dữ liệu + bảng STRIDE \\
+5 & Chương 2: mã cổ điển, Shannon, OTP & Phá Vigenère; Cryptopals set 1 & Mã phá Vigenère + chứng minh OTP \\
+6 & Chương 3: Feistel, DES, GF($2^{8}$) & Feistel 8 bit, nhân GF($2^{8}$) & Hàm gmul + test vector \\
+7 & Chương 3: AES & Cài AES-128 từ đầu & AES khớp FIPS 197 \\
+8 & Chương 3: chế độ, padding oracle & Cryptopals set 2–3 & Máy chủ CBC + tấn công padding oracle ở localhost \\
+9 & Chương 4: hàm băm, MD, length extension & HMAC tự viết, va chạm ngày sinh & HMAC khớp thư viện \\
+10 & Chương 4: MAC, băm mật khẩu, cây Merkle & Đo PBKDF2/bcrypt/Argon2; cây Merkle & Báo cáo tham số băm mật khẩu + Merkle \\
+11 & Chương 5: Diffie-Hellman, RSA & RSA từ đầu và Miller-Rabin & RSA 512 bit chạy đúng \\
+12 & Chương 5: tấn công RSA, đệm OAEP/PSS & CryptoHack (RSA); Fermat, gcd chung & 3 tấn công RSA chạy được \\
+13 & Chương 5: ECC, ECDH & Cài cộng điểm, nhân vô hướng & ECDH trên đường cong nhỏ → P-256 dùng thư viện \\
+14 & Chương 6: chữ ký, ECDSA, lỗi nonce & Bài tập chương 6 (1–3) & ECDSA nhỏ + khôi phục khóa từ nonce lặp \\
+15 & Chương 6: PKI, TLS 1.3 & Wireshark, openssl s\_client, tự tạo CA & Báo cáo một lần bắt tay TLS 1.3 \\
+16 & Chương 7: xác thực, TOTP, kiểm soát truy cập & Thêm TOTP vào web app & App có đăng nhập + TOTP \\
+17 & Chương 7: lỗi bộ nhớ, web, mạng & DVWA/Juice Shop; OverTheWire Narnia & Nhật ký khai thác và bản vá cho 3 lỗi web \\
+18 & Chương 8: LSB, LSB matching, PSNR & Nhúng/trích, đo PSNR theo tỉ lệ nhúng & Thí nghiệm trên ít nhất 100 ảnh thật \\
+19 & Chương 8: mã hóa ảnh, đo NPCR/UACI, RDH & AES-CTR cho ảnh, đo bộ chỉ số & Báo cáo so sánh ECB/CTR và khung lai \\
+20 & Chương 9: an toàn chứng minh được, IND-CPA/CCA & Bài tập chương 9 (1) & Một chứng minh quy dẫn viết tay \\
+21 & Chương 9: hậu lượng tử, LWE & LWE nhỏ, ML-KEM bằng thư viện & So sánh kích thước khóa/chữ ký RSA, ECC, ML-KEM \\
+22 & Chương 9: ZKP, mã hóa đồng cấu, Shamir & Schnorr, Paillier, Shamir & 3 giao thức nhỏ có test \\
+23 & Chương 9: kênh kề, đọc paper & Đọc 3 paper theo ba lượt & 3 bản tóm tắt 1 trang \\
+24 & Tổng hợp & Hoàn thiện dự án tổng hợp & Đề cương nghiên cứu 4–6 trang \\
+\end{longtable}}
+\section*{Ba dự án tổng hợp (chọn ít nhất hai)}
+\addcontentsline{toc}{section}{Ba dự án tổng hợp (chọn ít nhất hai)}
+\begin{enumerate}
+  \item Thư viện mật mã mini: AES-128, SHA-256, HMAC, RSA/ECDSA tự cài, mọi hàm đều có test vector NIST/RFC; ghi rõ phần nào không chạy thời gian hằng.
+  \item Ứng dụng nhắn tin an toàn nhỏ: trao đổi khóa X25519 tạm thời kèm chữ ký Ed25519, dẫn xuất khóa bằng HKDF, mã hóa AES-GCM hoặc ChaCha20-Poly1305, chống replay bằng bộ đếm; viết mô hình đe dọa STRIDE cho nó.
+  \item Dự án nghiên cứu mini về giấu tin: so sánh LSB thay thế, LSB matching và một phương pháp thích nghi trên ít nhất 200 ảnh thật, đo PSNR, SSIM, thống kê cặp và sai số của một bộ phân lớp phát hiện; báo cáo theo mẫu bài báo.
+\end{enumerate}
+\section*{Tiêu chí “thành thạo” để tự kiểm tra}
+\addcontentsline{toc}{section}{Tiêu chí “thành thạo” để tự kiểm tra}
+\begin{itemize}
+  \item Giải thích: trình bày được, không nhìn tài liệu, vì sao RSA đúng, vì sao AES-GCM lặp nonce thảm họa, vì sao ECDSA cần nonce bí mật.
+  \item Cài đặt: viết được AES, SHA-256, RSA, ECDSA, Diffie-Hellman từ đầu và khớp test vector.
+  \item Tấn công: tự thực hiện được padding oracle, nonce reuse, phân tích RSA yếu, tấn công thống kê lên LSB.
+  \item Đánh giá: đọc một đề xuất bảo mật và chỉ ra mô hình kẻ tấn công, khẳng định bị thiếu bằng chứng, và điểm yếu.
+  \item Nghiên cứu: đặt được giả thuyết đo được, thiết kế thí nghiệm đối chứng, viết được báo cáo có thể tái hiện.
+\end{itemize}
+\section*{Cách học cùng Claude}
+\addcontentsline{toc}{section}{Cách học cùng Claude}
+\begin{itemize}
+  \item Mỗi tuần gửi bài làm (lời giải, mã nguồn, kết quả đo) để được chấm và chỉ lỗi, kể cả lỗi trong chứng minh.
+  \item Yêu cầu giảng lại bằng ví dụ số khác khi chưa hiểu, hoặc ra thêm đề ở đúng mức bạn đang yếu.
+  \item Khi đọc paper, dán đoạn khó hiểu để phân tích phương pháp; với bài đầy đủ, hãy tự đọc trước rồi thảo luận.
+\end{itemize}
+Ghi chú về độ tin cậy: các đoạn code Python và ví dụ số trong tài liệu đã được chạy kiểm tra (Python 3, thư viện cryptography 50.0.1); mã phá Vigenère đã thử trên văn bản tiếng Anh độ dài 250 ký tự trở lên. Chưa kiểm tra: hàm chi\_pairs trên ảnh chụp thật (cần bạn tự thí nghiệm) và các lệnh openssl, Wireshark. Danh sách tài liệu, hội nghị, tham số băm mật khẩu lấy từ hiểu biết sẵn có (chưa tra lại); riêng trạng thái chuẩn PQC được tra trực tiếp từ trang NIST. Các phụ lục A, B, C, D (phần DDT/LAT và tấn công một vòng), E (ví dụ CBC-MAC), F và G: code và số liệu đều đã chạy, đối chiếu với vector chuẩn (FIPS 197, RFC 8439, RFC 5869) hoặc thư viện. Chưa kiểm tra bằng máy: các con số về DES/AES ở D.1 và D.3, các hằng số trong E.3, và các phát biểu về Dual\_EC\_DRBG ở F.1 (viết từ kiến thức sẵn có). Các chứng minh ở phụ lục E chỉ ở mức phác thảo. Đáp án chương 8 (mục G.9, bài 4 và 5) đo trên ảnh tổng hợp, chưa chạy trên ảnh chụp thật; ước tính chi phí Grover ở mục G.10 bài 3 là kiến thức sẵn có.
+\section*{Nguồn}
+\addcontentsline{toc}{section}{Nguồn}
+\begin{itemize}
+  \item \href{https://csrc.nist.gov/projects/post-quantum-cryptography/pqc-standardization}{NIST: PQC Standardization Process}, tra cứu ngày 04/12/2026.
+\end{itemize}

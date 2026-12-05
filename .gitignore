@@ -2,9 +2,6 @@
 __pycache__/
 *.py[cod]
 .pytest_cache/
-data/linnaeus5/
-results/*.csv
-results/*.png
 .ipynb_checkpoints/
 # Office temp lock files
 ~$*

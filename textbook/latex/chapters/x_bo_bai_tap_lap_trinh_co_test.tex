@@ -1,0 +1,104 @@
+\chapter*{Bộ bài tập lập trình có test}
+\addcontentsline{toc}{chapter}{Bộ bài tập lập trình có test}
+\markboth{Bộ bài tập lập trình có test}{Bộ bài tập lập trình có test}
+Các bài tập cuối mỗi chương chủ yếu là bài tính tay và câu hỏi. Bộ này là phần lập trình đầy đủ, chạy được, có đáp án để tự chấm. Quy tắc chung: tự viết trước, không dùng thư viện mật mã cho phần lõi; sau khi qua test thì đối chiếu với thư viện (hashlib, cryptography). Mỗi bài nộp ba thứ: mã nguồn, tệp test (pytest), và ghi chú tối đa 10 dòng nêu bài này cho thấy tấn công hay sai lầm nào. Mọi bài chạy trên máy của bạn hoặc localhost.
+{\small\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.25}
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.0835\dimexpr\linewidth-8\tabcolsep\relax}>{\raggedright\arraybackslash}p{0.0835\dimexpr\linewidth-8\tabcolsep\relax}>{\raggedright\arraybackslash}p{0.4175\dimexpr\linewidth-8\tabcolsep\relax}>{\raggedright\arraybackslash}p{0.4155\dimexpr\linewidth-8\tabcolsep\relax}}
+\toprule
+\textbf{Mã} & \textbf{Chương} & \textbf{Đề bài} & \textbf{Tiêu chí đạt} \\
+\midrule\endfirsthead
+\toprule
+\textbf{Mã} & \textbf{Chương} & \textbf{Đề bài} & \textbf{Tiêu chí đạt} \\
+\midrule\endhead
+\bottomrule\endlastfoot
+L0.1 & 0 & Viết egcd, modinv, modpow, crt, is\_prime (Miller-Rabin) & Qua test L0 bên dưới; is\_prime nhận đúng số Carmichael 561 là hợp số \\
+L0.2 & 0 & Mô phỏng va chạm của SHA-256 cắt còn 16, 24, 32 bit; vẽ số lần thử theo $2^{n/2}$ & Số lần thử trung bình (30 lần chạy) nằm trong khoảng 0,5 đến 2 lần $2^{n/2}$ \\
+L1.1 & 2 & Mã dịch chuyển, affine và bộ phân tích tần suất; phá bằng brute force & "KHOOR ZRUOG" giải ra "HELLO WORLD"; affine (a=5, b=8) mã hóa HELLO thành RCLLA \\
+L2.1 & 2 & Mở rộng mã phá Vigenère bằng Kasiski & Đoán đúng khóa độ dài 4 đến 10 trên văn bản 400 ký tự \\
+L2.2 & 2 & Tấn công dùng lại khóa OTP: cho hai bản mã cùng khóa, khôi phục bản rõ bằng crib dragging & Khôi phục được ít nhất 80\% ký tự của hai văn bản tiếng Anh tự chọn \\
+L3.1 & 3 & Hàm gmul trên GF($2^{8}$) & gmul(0x57, 0x13) = 0xFE; gmul(0x57, 0x02) = 0xAE \\
+L3.2 & 3 & AES-128 mã hóa và giải mã một khối, tự viết key schedule & Qua hai test vector FIPS 197 bên dưới, và giải mã đảo đúng \\
+L3.3 & 3 & CBC, CTR và đệm PKCS\#7 trên AES của bạn & Khớp thư viện cryptography trên 1000 dữ liệu ngẫu nhiên độ dài 0 đến 100 byte \\
+L3.4 & 3 & Dựng máy chủ localhost trả “padding đúng/sai” rồi viết tấn công padding oracle & Giải mã được thông điệp 3 khối mà không biết khóa, khoảng 128 truy vấn mỗi byte \\
+L3.5 & 3 & CBC bit-flipping: sửa bản mã để chuỗi “;admin=true;” xuất hiện trong bản rõ & Máy chủ không có MAC chấp nhận; thêm AES-GCM thì tấn công thất bại \\
+L4.1 & 4 & HMAC-SHA256 chỉ dùng hashlib.sha256 & Qua test RFC 4231 case 1 bên dưới \\
+L4.2 & 4 & PBKDF2-HMAC-SHA1 tự viết & Qua hai test vector RFC 6070 bên dưới \\
+L4.3 & 4 & Cây Merkle: build, proof, verify & Sửa 1 byte của 1 tệp thì verify thất bại; proof dài log2(N) \\
+L4.4 & 4 & (Tùy chọn) SHA-256 viết từ đầu & Khớp hashlib trên 1000 chuỗi ngẫu nhiên độ dài 0 đến 300 byte \\
+L5.1 & 5 & RSA keygen 512 bit, mã hóa, giải mã; rồi ba tấn công: gcd chung, Fermat, Håstad với e = 3 & Mã hóa rồi giải mã đúng; cả ba tấn công phá đúng khóa yếu do bạn tự tạo \\
+L5.2 & 5 & Diffie-Hellman và mô phỏng MITM ba tiến trình & Mallory đọc được tin Alice gửi; thêm chữ ký thì Mallory bị phát hiện \\
+L5.3 & 5 & Cộng điểm và nhân vô hướng trên $y^{2}$ = $x^{3}$ + 2x + 2 mod 17; sau đó P-256 bằng số nguyên Python; rồi X25519 & 2G = (6, 3), 19G là điểm vô cực; ECDH P-256 khớp thư viện; X25519 qua test RFC 7748 bên dưới \\
+L6.1 & 6 & ECDSA trên đường cong nhỏ và khôi phục khóa từ nonce lặp & Với d = 7, k = 3, h = 5 và 11, ra (r, s) = (10, 6) và (10, 8), khôi phục được d = 7 \\
+L6.2 & 6 & Máy chủ và client TLS 1.3 cục bộ bằng module ssl với CA tự tạo & In ra phiên bản TLSv1.3 và bộ mã; client từ chối kết nối nếu không tin CA \\
+L7.1 & 7 & HOTP và TOTP & Qua test RFC 4226 và RFC 6238 bên dưới \\
+L7.2 & 7 & Web app nhỏ: đăng nhập với hashlib.scrypt có salt, truy vấn tham số hóa, giới hạn số lần thử & Payload "admin' --" không vào được; sai 5 lần bị khóa tạm \\
+L8.1 & 8 & Nhúng và trích LSB và LSB matching theo khóa, đo PSNR & Trích đúng 100\% bit; PSNR khoảng 51,1 dB ở 1 bpp và khoảng 57,2 dB ở 0,25 bpp trên ảnh ngẫu nhiên \\
+L8.2 & 8 & Matrix embedding Hamming (7,4): 3 bit vào 7 bit vỏ & Với cả 1024 tổ hợp (128 vỏ × 8 tin) trích đúng và sửa tối đa 1 bit \\
+L8.3 & 8 & Đường ống lai: nén zlib → AES-GCM → nhúng → trích → giải mã → giải nén & Ảnh khôi phục giống hệt ảnh gốc; sửa 1 bit ảnh stego thì giải mã báo lỗi; đo PSNR có và không có nén \\
+L8.4 & 8 & Hàm đo entropy, tương quan pixel kề, NPCR, UACI & Với hai ảnh ngẫu nhiên độc lập: NPCR khoảng 99,61\%, UACI khoảng 33,46\%, entropy gần 8 \\
+L9.1 & 9 & Giao thức Schnorr và bộ mô phỏng không tiết lộ tri thức & Với p=23, q=11, g=2, x=7, r=5, c=3 ra s=4 và kiểm tra đúng \\
+L9.2 & 9 & Paillier và tính tổng trên dữ liệu mã & Giải mã tích các bản mã bằng tổng bản rõ của 100 số \\
+L9.3 & 9 & Chia sẻ bí mật Shamir (3, 5) trên GF(p) & Mọi tập 3 phần khôi phục đúng; mọi tập 2 phần không suy ra được bí mật \\
+L9.4 & 9 & LWE 1 bit: đo tỉ lệ giải mã đúng khi nhiễu e trên \{-1,0,1\} rồi \{-50..50\} & Đúng trên 99\% với nhiễu nhỏ; giải thích vì sao tỉ lệ tụt khi nhiễu lớn \\
+\end{longtable}}
+\section*{Tệp test mẫu (pytest)}
+\addcontentsline{toc}{section}{Tệp test mẫu (pytest)}
+Các hằng số dưới đây đã được đối chiếu với thư viện cryptography và hashlib. Tên module (ch0, aes, ...) là gợi ý, hãy đặt theo mã của bạn.
+\begin{Verbatim}
+# test_vectors.py  (chạy: pytest -q)
+from ch0 import modinv, modpow, crt, is_prime
+from aes import aes128_encrypt_block, aes128_decrypt_block, gmul
+from mac import hmac_sha256, pbkdf2_hmac_sha1
+from otp import hotp, totp
+
+def test_ch0():
+    assert modinv(7, 40) == 23
+    assert modpow(7, 13, 11) == 2
+    assert crt([2, 3, 2], [3, 5, 7]) == 23
+    assert not is_prime(561) and is_prime(2**127 - 1)
+
+def test_gf():
+    assert gmul(0x57, 0x13) == 0xFE and gmul(0x57, 0x02) == 0xAE
+
+def test_aes_fips197():
+    k = bytes.fromhex("000102030405060708090a0b0c0d0e0f")
+    p = bytes.fromhex("00112233445566778899aabbccddeeff")
+    c = bytes.fromhex("69c4e0d86a7b0430d8cdb78070b4c55a")      #
+        › Phụ lục C.1
+    assert aes128_encrypt_block(k, p) == c and
+        › aes128_decrypt_block(k, c) == p
+    k = bytes.fromhex("2b7e151628aed2a6abf7158809cf4f3c")
+    p = bytes.fromhex("3243f6a8885a308d313198a2e0370734")
+    c = bytes.fromhex("3925841d02dc09fbdc118597196a0b32")      #
+        › Phụ lục B
+    assert aes128_encrypt_block(k, p) == c
+
+def test_hmac_rfc4231_case1():
+    t = hmac_sha256(b"\x0b" * 20, b"Hi There")
+    assert t.hex() ==
+        › "b0344c61d8db38535ca8afceaf0bf12b881dc200c9833da726e9376
+        › c2e32cff7"
+
+def test_pbkdf2_rfc6070():
+    assert pbkdf2_hmac_sha1(b"password", b"salt", 1, 20).hex() ==
+        › "0c60c80f961f0e71f3a9b524af6012062fe037a6"
+    assert pbkdf2_hmac_sha1(b"password", b"salt", 2, 20).hex() ==
+        › "ea6c014dc72d6f8ccd1ed92ace1d41f0d8de8957"
+
+def test_hotp_rfc():
+    K = b"12345678901234567890"
+    assert hotp(K, 0) == "755224" and hotp(K, 1) == "287082"
+    assert totp(K, 59, digits=8) == "94287082"
+
+def test_x25519_rfc7748():
+    from x25519 import x25519
+    a = bytes.fromhex("77076d0a7318a57d3c16c17251b26645df4c2f87ebc
+        › 0992ab177fba51db92c2a")
+    B = bytes.fromhex("de9edb7d7b7dc1b4d35b61c2ece435373f8343c85b7
+        › 8674dadfc7e146f882b4f")
+    assert x25519(a, B).hex() ==
+        › "4a5d9d5ba4ce2de1728e3bf480350f25e07e21c947d19e3376f09b3
+        › c1e161742"
+\end{Verbatim}
+Ba nhóm bài nên làm kỹ nhất vì đây là nơi mã thực tế hay sai: L3.4 (padding oracle), L6.1 (nonce lặp) và L8.3 (đường ống lai gắn với đề tài của bạn).
+Giới hạn: tệp test trên mới được kiểm phần hằng số (đúng với thư viện), chưa chạy với bài làm nào vì chưa có mã của bạn; các ngưỡng định lượng như “khoảng 0,5 đến 2 lần”, “80\% ký tự”, “99\%” là mức tôi đặt để tự kiểm tra, không phải chuẩn.

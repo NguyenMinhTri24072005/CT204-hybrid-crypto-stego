@@ -1,0 +1,174 @@
+% !TeX program = xelatex
+% !TeX encoding = UTF-8
+%
+% Giáo trình: An toàn và bảo mật thông tin - từ nhập môn đến chuyên sâu
+% Nội dung các chương nằm trong chapters/ (sinh từ ../giao-trinh.md bằng md2tex.py).
+% Biên dịch: xelatex main.tex  (chạy 2 lần để có mục lục / tham chiếu đúng)
+\documentclass[fontsize=13pt,paper=a4,numbers=noenddot,toc=listof,headings=big,
+               DIV=11,BCOR=6mm,twoside=false]{scrbook}
+
+\usepackage{fontspec}
+\setmainfont{TeX Gyre Termes}
+\setsansfont{TeX Gyre Heros}
+\setmonofont{Consolas}[Scale=0.92]
+% ký hiệu toán không có trong font chính -> lấy từ font toán
+\catcode`≡=\active \protected\def≡{\ensuremath{\equiv}}
+\catcode`≈=\active \protected\def≈{\ensuremath{\approx}}
+\catcode`≠=\active \protected\def≠{\ensuremath{\neq}}
+\catcode`≥=\active \protected\def≥{\ensuremath{\geq}}
+\catcode`→=\active \protected\def→{\ensuremath{\rightarrow}}
+\catcode`‖=\active \protected\def‖{\ensuremath{\Vert}}
+\usepackage[vietnamese]{babel}
+
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs,longtable,array}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usepackage{fancyvrb}
+\usepackage{etoolbox}
+\usepackage{scrlayer-scrpage}
+\usepackage[hidelinks,bookmarksnumbered=true,pdfusetitle=false]{hyperref}
+\usepackage{microtype}
+
+\hypersetup{pdftitle={An toàn và bảo mật thông tin: từ nhập môn đến chuyên sâu},
+            pdfauthor={Nguyễn Minh Trí}}
+
+% ---------------------------------------------------------------- màu sắc
+\definecolor{navy}{HTML}{0B2545}
+\definecolor{accent}{HTML}{13A89E}
+\definecolor{softgray}{HTML}{F4F6F8}
+\definecolor{codegray}{HTML}{6B7280}
+\definecolor{codeblue}{HTML}{1D4ED8}
+\definecolor{codegreen}{HTML}{15803D}
+\definecolor{codeorange}{HTML}{B45309}
+
+% ---------------------------------------------------------------- đoạn văn / danh sách
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.55em plus 0.1em}
+\setlist{itemsep=0.15em,topsep=0.3em,parsep=0pt}
+\setlength{\emergencystretch}{3em}
+\renewcommand{\arraystretch}{1.15}
+\raggedbottom
+
+% ---------------------------------------------------------------- tiêu đề
+\setkomafont{disposition}{\color{navy}\sffamily\bfseries}
+\setkomafont{chapter}{\color{navy}\sffamily\bfseries\Huge}
+\setkomafont{section}{\color{navy}\sffamily\bfseries\Large}
+\setkomafont{subsection}{\color{navy}\sffamily\bfseries\large}
+\RedeclareSectionCommand[beforeskip=1.8em,afterskip=0.8em]{section}
+\renewcommand*{\chapterformat}{%
+  \mbox{\chapappifchapterprefix{\nobreakspace}\thechapter\autodot\enskip
+        \textcolor{accent}{\rule[-0.25ex]{2pt}{1.1em}}\enskip}}
+
+% ---------------------------------------------------------------- đầu/chân trang
+\automark[section]{chapter}
+\pagestyle{scrheadings}
+\clearpairofpagestyles
+\ihead{\small\sffamily\color{codegray}\leftmark}
+\ohead{}
+\cfoot{\small\sffamily\pagemark}
+\setkomafont{pageheadfoot}{\small\sffamily\color{codegray}}
+\setkomafont{pagenumber}{\small\sffamily\color{navy}}
+\renewcommand*{\chaptermarkformat}{}
+\renewcommand*{\sectionmarkformat}{}
+\renewcommand*{\chapterpagestyle}{plain.scrheadings}
+
+% ---------------------------------------------------------------- code (fancyvrb, hỗ trợ Unicode)
+\fvset{fontsize=\small,frame=leftline,framerule=2.5pt,rulecolor=\color{accent},
+       framesep=0.6em,xleftmargin=0.6em,baselinestretch=1.0}
+\AtBeginEnvironment{Verbatim}{\vspace{0.4em}}
+\AfterEndEnvironment{Verbatim}{\vspace{0.2em}}
+
+% ---------------------------------------------------------------- bìa
+% Bản bìa thực tế (đặt hẳn trong tikz để định vị chính xác)
+\newcommand{\coverpage}{%
+\begin{titlepage}
+\thispagestyle{empty}
+\begin{tikzpicture}[remember picture,overlay]
+  \def\bandh{15.4cm}
+  \fill[navy] (current page.north west) rectangle ([yshift=-\bandh]current page.north east);
+  \fill[accent] ([yshift=-\bandh]current page.north west) rectangle
+        ([yshift=-\bandh-0.28cm]current page.north east);
+  % lưới bit trang trí
+  \begin{scope}
+    \clip (current page.north west) rectangle ([yshift=-\bandh]current page.north east);
+    \foreach \i in {0,...,33}{\foreach \j in {0,...,26}{
+      \pgfmathsetmacro{\op}{ifthenelse(mod(\i*7+\j*13+\i*\j,3)==0,0.24,0.06)}
+      \pgfmathsetmacro{\vv}{ifthenelse(mod(\i*3+\j*5+\i*\j*2,4)<3,1,0)}
+      \pgfmathtruncatemacro{\bit}{ifthenelse(mod(\i*7+\j*13+\i*\j,3)==0,1,0)}
+      \node[font=\ttfamily\small,text=white,opacity=\op*\vv]
+        at ([xshift=0.6cm+0.62cm*\i,yshift=-0.6cm-0.58cm*\j]current page.north west) {\bit};
+    }}
+  \end{scope}
+  % tiêu đề
+  \node[anchor=west,text=white,align=left,inner sep=0pt]
+    at ([xshift=2.6cm,yshift=-6.4cm]current page.north west)
+    {\fontsize{34}{40}\selectfont\sffamily\bfseries AN TOÀN VÀ\\[4pt]
+     \fontsize{34}{40}\selectfont\sffamily\bfseries BẢO MẬT THÔNG TIN};
+  \fill[accent] ([xshift=2.6cm,yshift=-8.9cm]current page.north west) rectangle
+        ++(3.2cm,0.09cm);
+  \node[anchor=west,text=white,align=left,inner sep=0pt]
+    at ([xshift=2.6cm,yshift=-10.1cm]current page.north west)
+    {\fontsize{18}{22}\selectfont\sffamily Từ nhập môn đến chuyên sâu};
+  \node[anchor=west,text=white!80!navy,align=left,inner sep=0pt,font=\sffamily\fontsize{11}{15}\selectfont]
+    at ([xshift=2.6cm,yshift=-11.5cm]current page.north west)
+    {Toán cho mật mã $\cdot$ Mật mã đối xứng và khóa công khai\\
+     Chữ ký số, PKI, TLS $\cdot$ An toàn hệ thống và web\\
+     Giấu tin và mật mã ảnh $\cdot$ Nâng cao và nghiên cứu};
+  % phần dưới
+  \node[anchor=west,text=navy,align=left,inner sep=0pt]
+    at ([xshift=2.6cm,yshift=-17.7cm]current page.north west)
+    {\fontsize{13}{18}\selectfont\sffamily\bfseries Giáo trình tự học 24 tuần};
+  \node[anchor=west,text=codegray,align=left,inner sep=0pt]
+    at ([xshift=2.6cm,yshift=-18.5cm]current page.north west)
+    {\fontsize{11}{15}\selectfont\sffamily 6 giai đoạn $\cdot$ 10 chương $\cdot$ 7 phụ lục
+     $\cdot$ bài tập kèm code Python};
+  \draw[accent,line width=1.2pt] ([xshift=2.6cm,yshift=-20.4cm]current page.north west) --
+        ([xshift=-2.6cm,yshift=-20.4cm]current page.north east);
+  \node[anchor=west,text=navy,align=left,inner sep=0pt]
+    at ([xshift=2.6cm,yshift=-21.5cm]current page.north west)
+    {\fontsize{15}{19}\selectfont\sffamily\bfseries Nguyễn Minh Trí};
+  \node[anchor=west,text=codegray,align=left,inner sep=0pt]
+    at ([xshift=2.6cm,yshift=-22.4cm]current page.north west)
+    {\fontsize{11}{15}\selectfont\sffamily Học phần CT204 --- Information Security};
+  \node[anchor=east,text=codegray,inner sep=0pt]
+    at ([xshift=-2.6cm,yshift=-22.4cm]current page.north east)
+    {\fontsize{11}{15}\selectfont\sffamily Tháng 12, 2026};
+\end{tikzpicture}
+\end{titlepage}}
+
+% ================================================================ NỘI DUNG
+\begin{document}
+
+\frontmatter
+\coverpage
+
+% trang tên trong (đơn giản)
+\thispagestyle{empty}
+\null\vfill
+\begin{center}
+  {\sffamily\bfseries\Huge\color{navy} An toàn và bảo mật thông tin\par}
+  \vspace{0.6em}
+  {\sffamily\Large\color{codegray} Từ nhập môn đến chuyên sâu\par}
+  \vspace{2.5em}
+  {\sffamily\large Nguyễn Minh Trí\par}
+  \vspace{0.3em}
+  {\sffamily\small\color{codegray} Học phần CT204 --- Information Security \quad$\cdot$\quad Tháng 12, 2026\par}
+\end{center}
+\vfill
+\begin{minipage}{0.85\textwidth}
+\small\color{codegray}
+\textbf{Lưu ý sử dụng.} Mã nguồn trong tài liệu chỉ dùng để học; trong sản phẩm thật phải dùng
+thư viện mật mã đã được kiểm định. Các ghi chú về độ tin cậy của số liệu, tài liệu và đoạn code
+nằm ở cuối tài liệu.
+\end{minipage}
+\clearpage
+
+\tableofcontents
+
+\mainmatter
+\setcounter{chapter}{-1}
+\input{chapters/_list}
+
+\end{document}
